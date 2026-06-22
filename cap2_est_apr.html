@@ -1,0 +1,1621 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Examen de Ascenso - Aprendizaje Organizativo</title>
+    <style>
+        /* ==========================================================================
+           VARIABLES GLOBALES Y RESET
+           ========================================================================== */
+        :root {
+            --primary-dark: #0B2447;
+            --primary-main: #19376D;
+            --primary-light: #576CBC;
+            --accent: #A5D7E8;
+            --bg-body: #F4F7F6;
+            --white: #FFFFFF;
+            --text-main: #2C3E50;
+            --text-muted: #7F8C8D;
+            --success: #27AE60;
+            --success-light: #E8F8F5;
+            --danger: #E74C3C;
+            --danger-light: #FDEDEC;
+            --warning: #F39C12;
+            --border-radius: 12px;
+            --shadow-sm: 0 4px 6px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 10px 25px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ==========================================================================
+           ENCABEZADO Y NAVEGACIÓN STICKY
+           ========================================================================== */
+        header {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-main) 100%);
+            color: var(--white);
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-title h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .header-title p {
+            font-size: 0.9rem;
+            color: var(--accent);
+            opacity: 0.9;
+        }
+
+        .btn-inicio {
+            background: linear-gradient(to right, var(--primary-light), var(--primary-main));
+            color: var(--white);
+            text-decoration: none;
+            padding: 0.6rem 1.5rem;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 0.95rem;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-inicio:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(87, 108, 188, 0.4);
+            border-color: var(--white);
+        }
+
+        .sticky-nav {
+            position: sticky;
+            top: 0;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            z-index: 1000;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #EAECEE;
+        }
+
+        .progress-container {
+            flex-grow: 1;
+            margin: 0 2rem;
+        }
+
+        .progress-bar-bg {
+            height: 8px;
+            background: #EAECEE;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--primary-light);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .nav-stats {
+            display: flex;
+            gap: 1.5rem;
+            font-weight: 600;
+            color: var(--primary-dark);
+            align-items: center;
+        }
+
+        .timer-badge {
+            background: var(--danger-light);
+            color: var(--danger);
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* ==========================================================================
+           CONTENEDOR PRINCIPAL Y TARJETAS
+           ========================================================================== */
+        main {
+            flex-grow: 1;
+            max-width: 1200px;
+            margin: 2rem auto;
+            width: 100%;
+            padding: 0 1.5rem;
+            display: grid;
+            gap: 2rem;
+        }
+
+        .layout-grid {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        .premium-card {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-md);
+            padding: 2.5rem;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ==========================================================================
+           PANTALLA DE INICIO (MODOS)
+           ========================================================================== */
+        .mode-selector {
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .mode-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .mode-card {
+            border: 2px solid #EAECEE;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .mode-card:hover {
+            border-color: var(--primary-light);
+            box-shadow: var(--shadow-md);
+            transform: translateY(-5px);
+        }
+
+        .mode-icon {
+            width: 64px;
+            height: 64px;
+            background: var(--bg-body);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .mode-icon svg {
+            width: 32px;
+            height: 32px;
+            fill: var(--primary-main);
+        }
+
+        .btn-start {
+            margin-top: 1.5rem;
+            background: var(--primary-main);
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-start:hover {
+            background: var(--primary-dark);
+        }
+
+        /* ==========================================================================
+           ÁREA DE PREGUNTAS
+           ========================================================================== */
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--bg-body);
+        }
+
+        .question-number {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+
+        .btn-mark {
+            background: transparent;
+            border: 1px solid var(--warning);
+            color: var(--warning);
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition);
+        }
+
+        .btn-mark:hover,
+        .btn-mark.marked {
+            background: var(--warning);
+            color: white;
+        }
+
+        .question-text {
+            font-size: 1.15rem;
+            color: var(--text-main);
+            margin-bottom: 2rem;
+            font-weight: 500;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .option {
+            background: var(--bg-body);
+            border: 2px solid #EAECEE;
+            border-radius: 8px;
+            padding: 1.2rem 1.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 1.05rem;
+        }
+
+        .option:hover:not(.disabled) {
+            border-color: var(--primary-light);
+            background: #F0F4F8;
+        }
+
+        .option.selected {
+            border-color: var(--primary-main);
+            background: rgba(25, 55, 109, 0.05);
+            box-shadow: 0 0 0 1px var(--primary-main);
+        }
+
+        .option.correct {
+            border-color: var(--success);
+            background: var(--success-light);
+            color: #1E8449;
+        }
+
+        .option.incorrect {
+            border-color: var(--danger);
+            background: var(--danger-light);
+            color: #C0392B;
+        }
+
+        .option.disabled {
+            cursor: default;
+            pointer-events: none;
+        }
+
+        .option-letter {
+            background: var(--white);
+            color: var(--primary-dark);
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-weight: bold;
+            box-shadow: var(--shadow-sm);
+            flex-shrink: 0;
+        }
+
+        .option.selected .option-letter {
+            background: var(--primary-main);
+            color: white;
+        }
+
+        .option.correct .option-letter {
+            background: var(--success);
+            color: white;
+        }
+
+        .option.incorrect .option-letter {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* Controles Inferiores */
+        .quiz-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 2px solid var(--bg-body);
+        }
+
+        .btn-nav {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+        }
+
+        .btn-prev {
+            background: #EAECEE;
+            color: var(--text-main);
+        }
+
+        .btn-prev:hover {
+            background: #D5D8DC;
+        }
+
+        .btn-next {
+            background: var(--primary-main);
+            color: white;
+        }
+
+        .btn-next:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-check {
+            background: var(--success);
+            color: white;
+            margin: 0 auto;
+        }
+
+        .btn-check:hover {
+            background: #219653;
+        }
+
+        /* Panel de Retroalimentación */
+        .feedback-panel {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            border-radius: 8px;
+            display: none;
+            animation: fadeIn 0.4s ease;
+            border-left: 5px solid transparent;
+        }
+
+        .feedback-panel.show {
+            display: block;
+        }
+
+        .feedback-panel.success {
+            background: var(--success-light);
+            border-color: var(--success);
+        }
+
+        .feedback-panel.error {
+            background: var(--danger-light);
+            border-color: var(--danger);
+        }
+
+        .feedback-title {
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .feedback-panel.success .feedback-title {
+            color: var(--success);
+        }
+
+        .feedback-panel.error .feedback-title {
+            color: var(--danger);
+        }
+
+        /* ==========================================================================
+           PANEL LATERAL (NAVEGACIÓN DE PREGUNTAS)
+           ========================================================================== */
+        .sidebar-panel {
+            position: sticky;
+            top: 100px;
+        }
+
+        .sidebar-header {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--primary-dark);
+            text-align: center;
+            border-bottom: 2px solid var(--bg-body);
+            padding-bottom: 0.5rem;
+        }
+
+        .grid-questions {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .grid-item {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-body);
+            border: 2px solid #EAECEE;
+            border-radius: 6px;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .grid-item:hover {
+            border-color: var(--primary-light);
+        }
+
+        .grid-item.active {
+            border-color: var(--primary-main);
+            box-shadow: 0 0 0 2px var(--primary-main);
+            color: var(--primary-dark);
+        }
+
+        .grid-item.answered {
+            background: var(--primary-light);
+            color: white;
+            border-color: var(--primary-light);
+        }
+
+        .grid-item.marked {
+            position: relative;
+        }
+
+        .grid-item.marked::after {
+            content: '';
+            position: absolute;
+            top: -3px;
+            right: -3px;
+            width: 12px;
+            height: 12px;
+            background: var(--warning);
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+
+        /* Colores específicos en modo práctica cuando ya se comprobó */
+        .grid-item.correct-ans {
+            background: var(--success);
+            border-color: var(--success);
+            color: white;
+        }
+
+        .grid-item.incorrect-ans {
+            background: var(--danger);
+            border-color: var(--danger);
+            color: white;
+        }
+
+        .btn-finish-exam {
+            width: 100%;
+            background: var(--primary-dark);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-finish-exam:hover {
+            background: #06152B;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* ==========================================================================
+           RESULTADOS Y ESTADÍSTICAS
+           ========================================================================== */
+        .results-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .results-header h2 {
+            font-size: 2rem;
+            color: var(--primary-dark);
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        /* Gráfico SVG */
+        .chart-container {
+            position: relative;
+            width: 250px;
+            height: 250px;
+            margin: 0 auto;
+        }
+
+        .circular-chart {
+            display: block;
+            margin: 0 auto;
+            max-width: 100%;
+            max-height: 250px;
+        }
+
+        .circle-bg {
+            fill: none;
+            stroke: #EAECEE;
+            stroke-width: 2.5;
+        }
+
+        .circle {
+            fill: none;
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            transition: stroke-dasharray 1.5s ease-out;
+        }
+
+        .percentage {
+            fill: var(--primary-dark);
+            font-family: sans-serif;
+            font-size: 0.5em;
+            text-anchor: middle;
+            font-weight: bold;
+        }
+
+        .status-text {
+            fill: var(--text-muted);
+            font-size: 0.18em;
+            text-anchor: middle;
+            font-weight: 500;
+        }
+
+        .stats-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .stat-box {
+            background: var(--bg-body);
+            padding: 1.5rem;
+            border-radius: 8px;
+            border-left: 5px solid var(--primary-main);
+        }
+
+        .stat-box h4 {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-box p {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary-dark);
+        }
+
+        .stat-box.success {
+            border-color: var(--success);
+        }
+
+        .stat-box.error {
+            border-color: var(--danger);
+        }
+
+        .review-list {
+            margin-top: 3rem;
+        }
+
+        .review-item {
+            border: 1px solid #EAECEE;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            background: #FAFAFA;
+        }
+
+        .review-item.correct-review {
+            border-left: 5px solid var(--success);
+        }
+
+        .review-item.incorrect-review {
+            border-left: 5px solid var(--danger);
+        }
+
+        .review-q {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            color: var(--primary-dark);
+        }
+
+        .review-ans {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 0.8rem;
+        }
+
+        .review-icon {
+            margin-top: 3px;
+        }
+
+        .review-explanation {
+            background: var(--white);
+            padding: 1rem;
+            border-radius: 6px;
+            border: 1px solid #EAECEE;
+            font-size: 0.95rem;
+            color: #34495E;
+        }
+
+        /* ==========================================================================
+           PIE DE PÁGINA
+           ========================================================================== */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-top: auto;
+        }
+
+        /* ==========================================================================
+           RESPONSIVIDAD
+           ========================================================================== */
+        @media (max-width: 900px) {
+            .layout-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar-panel {
+                position: static;
+                margin-top: 2rem;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .mode-cards {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+
+            .sticky-nav {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .progress-container {
+                margin: 0;
+                width: 100%;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Encabezado Principal -->
+    <header>
+        <div class="header-title">
+            <h1>Texto: Estilos de Aprendizaje y metodos de enseñanza.</h1>
+            <p>Capítulo 2: Aprendizaje Organizativo (Cardona, López y Sánchez, Bolívar)</p>
+        </div>
+        <a href="index.html" class="btn-inicio">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
+            INICIO
+        </a>
+    </header>
+
+    <!-- Barra de Navegación Sticky -->
+    <nav class="sticky-nav hidden" id="stickyNav">
+        <div class="nav-stats">
+            <span id="navQuestionCount">Pregunta 1 de 20</span>
+        </div>
+        <div class="progress-container">
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progressBar"></div>
+            </div>
+        </div>
+        <div class="nav-stats">
+            <span class="timer-badge hidden" id="timerBadge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <span id="timerText">20:00</span>
+            </span>
+            <span id="modeBadge"
+                style="background: var(--bg-body); padding: 0.4rem 1rem; border-radius: 20px; font-size: 0.9rem;">Práctica</span>
+        </div>
+    </nav>
+
+    <!-- Contenido Principal -->
+    <main>
+
+        <!-- PANTALLA 1: INICIO Y SELECCIÓN DE MODO -->
+        <section id="screen-start" class="premium-card mode-selector">
+            <h2 style="color: var(--primary-dark); font-size: 2rem; margin-bottom: 1rem;">Capítulo 2: Aprendizaje de las
+                organizaciones educativas.o</h2>
+            <p style="color: var(--text-muted); font-size: 1.1rem;">Basado rigurosamente en el Capítulo 2:
+                <em>Aprendizaje de las organizaciones educativas</em>. Selecciona tu modalidad de preparación.
+            </p>
+
+            <div class="mode-cards">
+                <div class="mode-card" onclick="app.startApp('practice')">
+                    <div class="mode-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+                        </svg>
+                    </div>
+                    <h3 style="color: var(--primary-main); margin-bottom: 0.5rem;">Modo Práctica</h3>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">Sin límite de tiempo. Obtén
+                        retroalimentación inmediata y explicaciones técnicas tras cada pregunta.</p>
+                    <button class="btn-start">Iniciar Práctica</button>
+                </div>
+
+                <div class="mode-card" onclick="app.startApp('exam')">
+                    <div class="mode-icon">
+                        <svg viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="10" />
+                            <polyline points="12 6 12 12 16 14" />
+                        </svg>
+                    </div>
+                    <h3 style="color: var(--primary-main); margin-bottom: 0.5rem;">Modo Simulacro</h3>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">Contrarreloj (30 min). Ambiente real de
+                        examen. Resultados y análisis detallado al finalizar.</p>
+                    <button class="btn-start" style="background: var(--danger);">Iniciar Simulacro</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- PANTALLA 2: ÁREA DE CUESTIONARIO -->
+        <section id="screen-quiz" class="layout-grid hidden">
+            <!-- Columna Izquierda: Pregunta -->
+            <div class="premium-card" id="questionCard">
+                <div class="question-header">
+                    <span class="question-number" id="qNumberDisplay">Pregunta 1</span>
+                    <button class="btn-mark" id="btnMark" onclick="app.toggleMark()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>
+                            <line x1="4" y1="22" x2="4" y2="15"></line>
+                        </svg>
+                        Marcar para revisión
+                    </button>
+                </div>
+
+                <div class="question-text" id="qText">Cargando pregunta...</div>
+
+                <div class="options-grid" id="optionsContainer">
+                    <!-- Las opciones se inyectan dinámicamente -->
+                </div>
+
+                <!-- Panel de Retroalimentación (Solo modo Práctica) -->
+                <div class="feedback-panel" id="feedbackPanel">
+                    <div class="feedback-title" id="feedbackTitle">Respuesta Correcta</div>
+                    <p class="feedback-text" id="feedbackText">Explicación técnica aquí...</p>
+                </div>
+
+                <!-- Controles de Navegación -->
+                <div class="quiz-controls">
+                    <button class="btn-nav btn-prev" id="btnPrev" onclick="app.prevQuestion()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <polyline points="15 18 9 12 15 6"></polyline>
+                        </svg> Anterior
+                    </button>
+
+                    <button class="btn-nav btn-check hidden" id="btnCheck" onclick="app.checkPracticeAnswer()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg> Comprobar Respuesta
+                    </button>
+
+                    <button class="btn-nav btn-next" id="btnNext" onclick="app.nextQuestion()">
+                        Siguiente <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Columna Derecha: Panel Lateral -->
+            <div class="premium-card sidebar-panel">
+                <div class="sidebar-header">Panel de Navegación</div>
+                <div class="grid-questions" id="sidebarGrid">
+                    <!-- Cuadricula generada dinámicamente -->
+                </div>
+                <button class="btn-finish-exam" onclick="app.confirmFinish()">Finalizar Evaluación</button>
+            </div>
+        </section>
+
+        <!-- PANTALLA 3: RESULTADOS -->
+        <section id="screen-results" class="premium-card hidden">
+            <div class="results-header">
+                <h2>Análisis de Resultados</h2>
+                <p style="color: var(--text-muted); font-size: 1.1rem; margin-top: 0.5rem;" id="resultSubtitle">Has
+                    completado el Simulacro.</p>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- Gráfico SVG -->
+                <div class="chart-container">
+                    <svg viewBox="0 0 36 36" class="circular-chart">
+                        <path class="circle-bg"
+                            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        <path class="circle" id="svgCircle" stroke-dasharray="0, 100"
+                            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        <text x="18" y="17.5" class="percentage" id="scorePercentage">0%</text>
+                        <text x="18" y="23" class="status-text" id="scoreStatus">EVALUANDO</text>
+                    </svg>
+                </div>
+
+                <!-- Estadísticas -->
+                <div class="stats-details">
+                    <div class="stat-box">
+                        <h4>Aciertos</h4>
+                        <p id="statCorrect">0 / 20</p>
+                    </div>
+                    <div class="stat-box">
+                        <h4>Errores u Omitidas</h4>
+                        <p id="statIncorrect">0</p>
+                    </div>
+                    <div class="stat-box">
+                        <h4>Tiempo Empleado</h4>
+                        <p id="statTime">00:00</p>
+                    </div>
+                    <div class="stat-box" id="statCardFinal">
+                        <h4>Condición</h4>
+                        <p id="statCondition" style="font-size: 1.4rem;">-</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Revisión Detallada -->
+            <div class="review-list" id="reviewContainer">
+                <h3
+                    style="border-bottom: 2px solid var(--bg-body); padding-bottom: 1rem; margin-bottom: 2rem; color: var(--primary-dark);">
+                    Revisión Técnica Detallada</h3>
+                <!-- Inyectado dinámicamente -->
+            </div>
+
+            <div style="text-align: center; margin-top: 2rem;">
+                <button class="btn-start" onclick="location.reload()">Volver a Intentar</button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Pie de Página Obligatorio -->
+    <footer>
+        Créditos: camino hacia la excelencia-67366949
+    </footer>
+
+    <script>
+        /* ==========================================================================
+           BASE DE DATOS DE PREGUNTAS (Extraídas estrictamente del PDF adjunto)
+           ========================================================================== */
+        const rawQuestions = [
+            {
+                q: '¿Qué implicación directa tiene la asunción de la metáfora del "hospital" para comprender la escuela como organización educativa, según el texto?',
+                opts: [
+                    { t: 'Supone que los docentes deben "curar" las deficiencias cognitivas de los estudiantes de forma generalizada.', c: false },
+                    { t: 'Establece que la atención educativa individualizada a cada educando se corresponde con el tratamiento médico adaptado a cada paciente.', c: true },
+                    { t: 'Determina que la escuela debe operar bajo protocolos de emergencia estrictos y jerarquizados.', c: false },
+                    { t: 'Compara el sistema de evaluación del alumnado con los triajes médicos de selección.', c: false }
+                ],
+                exp: 'El texto señala que "nos parece acertada la metáfora del hospital, en tanto que la atención educativa individualizada a cada educando se corresponde con el tratamiento de aquel a cada uno de sus pacientes" (Pág. 2).'
+            },
+            {
+                q: 'Un centro educativo se caracteriza por tener profesores con gran estabilidad, quienes se resisten a la innovación argumentando que sus métodos tradicionales ya les han dado éxito en el pasado. Según la tipología citada por López y Sánchez (2004), ¿a qué tipo de centro corresponde?',
+                opts: [
+                    { t: 'Estancado', c: false },
+                    { t: 'Dinámico', c: false },
+                    { t: 'Desencaminado', c: false },
+                    { t: 'Paseante', c: true }
+                ],
+                exp: 'Los centros "Paseantes" son descritos como "muy tradicionales, en los que sus profesores gozan de estabilidad y se mantienen de los éxitos pasados, siendo reticentes a nuevos cambios" (Pág. 4).'
+            },
+            {
+                q: '¿Cuál es la carencia fundamental que define a los centros "desencaminados" y que les impide consolidarse como organizaciones que aprenden?',
+                opts: [
+                    { t: 'La falta de percepción de sus propios fracasos y el aislamiento de sus aulas.', c: false },
+                    { t: 'El exceso de tradicionalismo y el conformismo con sus éxitos históricos.', c: false },
+                    { t: 'La falta de claridad en sus metas y la dispersión de esfuerzos al intentar cambiar en demasiados ámbitos simultáneamente.', c: true },
+                    { t: 'La ausencia total de voluntad de cambio por parte del equipo directivo.', c: false }
+                ],
+                exp: 'Los desencaminados "se esfuerzan en una dirección de cambio aunque en demasiados ámbitos... adolecen de falta de claridad en sus objetivos y metas, y, sobre todo, en la prioridad de cada una de ellas" (Pág. 4).'
+            },
+            {
+                q: 'Si una organización educativa resuelve sus conflictos basándose únicamente en las rutinas y estrategias que históricamente le han funcionado, sin cuestionar el origen sistémico de los mismos, ¿qué tipo de aprendizaje está aplicando predominantemente?',
+                opts: [
+                    { t: 'Aprendizaje generativo.', c: false },
+                    { t: 'Aprendizaje tecnológico-científico.', c: false },
+                    { t: 'Aprendizaje acumulativo.', c: true },
+                    { t: 'Aprendizaje divergente.', c: false }
+                ],
+                exp: 'El aprendizaje acumulativo (citando a Senge, 1992) "ayuda a resolver los problemas en función de las formas que se han empleado habitualmente, por lo que... limita una forma de proceder más imaginativa" (Pág. 5).'
+            },
+            {
+                q: 'Según Cardona (2014), el Aprendizaje Organizativo (AO) técnico-práctico presenta una limitación fundamental frente a las demandas de innovación. ¿Cuál es esta limitación?',
+                opts: [
+                    { t: 'Requiere de un excesivo control mediante el método científico, lo que ralentiza las decisiones.', c: false },
+                    { t: 'Se fundamenta en saberes experienciales y repetitivos, siendo normativo y escasamente reflexivo, lo que cuestiona la innovación.', c: true },
+                    { t: 'Traspasa los límites de la legislación educativa ignorando las prescripciones formales del currículo.', c: false },
+                    { t: 'Se centra excesivamente en buscar el "por qué" de las cosas, descuidando la práctica del aula.', c: false }
+                ],
+                exp: 'El AO técnico-práctico produce un "saber experiencial... mediante una serie de acciones repetitivas... este estilo de aprendizaje, en nuestra opinión, cuestiona seriamente la innovación" (Pág. 7).'
+            },
+            {
+                q: '¿Qué característica epistemológica define al Aprendizaje Organizativo tecnológico-científico frente al puramente técnico, según los fundamentos de Bunge (1985)?',
+                opts: [
+                    { t: 'Se basa en la mera acumulación empírica de datos sin contrastación.', c: false },
+                    { t: 'Supera el ámbito de "hacer bien por experiencia" para conducir al conocimiento de "por qué se hace" y buscar alternativas fundamentadas.', c: true },
+                    { t: 'Prioriza el desarrollo de destrezas manuales y habilidades procedimentales por encima de la comprensión teórica.', c: false },
+                    { t: 'Elimina la necesidad de planificar al permitir que la organización se adapte espontáneamente.', c: false }
+                ],
+                exp: 'El estilo tecnológico-científico "supera el ámbito del hacer, incluso del hacer bien por mera experiencia, y nos conduce al saber por qué se hace" (Pág. 8).'
+            },
+            {
+                q: 'Cuando Backman y Secord (1968) definen la escuela como una "micro-sociedad", ¿qué elementos destacan como determinantes de la conducta de sus miembros?',
+                opts: [
+                    { t: 'Exclusivamente las normativas impuestas por la administración educativa.', c: false },
+                    { t: 'La cultura propia, el clima particular y las múltiples subculturas integradas en ella.', c: true },
+                    { t: 'Los recursos materiales y las infraestructuras físicas del centro.', c: false },
+                    { t: 'El organigrama prescriptivo y formal establecido en el reglamento orgánico.', c: false }
+                ],
+                exp: 'Se concibe como "micro-sociedad con cultura propia y clima particular, a su vez integrados en múltiples subculturas que influyen en la conducta y actividad de sus miembros" (Pág. 2 y esquema Pág. 3).'
+            },
+            {
+                q: 'Para que una organización educativa desarrolle verdaderos procesos de aprendizaje, Martín (2003) señala que debe ser "saludable". ¿Cuál de las siguientes acciones NO corresponde a este concepto según el autor?',
+                opts: [
+                    { t: 'Promover activamente la autoestima de cada alumno.', c: false },
+                    { t: 'Fomentar la competitividad individual extrema entre docentes para elevar la calidad.', c: true },
+                    { t: 'Favorecer las buenas relaciones entre profesores y alumnos.', c: false },
+                    { t: 'Facilitar vías para la información, la participación y lazos con la comunidad.', c: false }
+                ],
+                exp: 'Las organizaciones saludables deben "promover activamente la autoestima... favorecer las buenas relaciones... facilitar vías para la información... y fomentar lazos sólidos", en ningún momento promueven competitividad extrema (Pág. 5).'
+            },
+            {
+                q: 'Entre los principios propuestos por Cardona (2000) para facilitar el aprendizaje organizativo, se menciona la necesidad de construir un tipo específico de organigrama que trascienda el formal. ¿A qué tipo de organigrama se refiere?',
+                opts: [
+                    { t: 'Organigrama jerárquico-lineal.', c: false },
+                    { t: 'Organigrama burocrático.', c: false },
+                    { t: 'Organigrama adhocrático.', c: true },
+                    { t: 'Organigrama staff-directivo.', c: false }
+                ],
+                exp: 'Cardona propone "posibilitando la construcción de un organigrama adhocrático, que, trascendiéndolo, dote de la debida consistencia, racionalidad y eficiencia al organigrama prescriptivo y formal" (Pág. 9).'
+            },
+            {
+                q: 'La "escuela que aprende", al asumir la singularidad de cada alumno, se ve abocada a aplicar un enfoque educativo específico frente a la pluralidad de culturas en el aula. ¿A qué enfoque se refiere el texto?',
+                opts: [
+                    { t: 'Educación compensatoria segregada.', c: false },
+                    { t: 'Educación asimilacionista.', c: false },
+                    { t: 'Educación intercultural.', c: true },
+                    { t: 'Educación estandarizada global.', c: false }
+                ],
+                exp: 'El texto afirma: "la pluralidad de culturas que, habitualmente, conviven en la mayoría de las aulas, invitan a caminar hacia una educación intercultural" (Pág. 10).'
+            },
+            {
+                q: 'Uno de los indicadores de una organización que aprende es que actúa desde las experiencias estudiando el entorno para evitar un fenómeno que ha influido en el fracaso de programas formativos. ¿Cómo denomina el texto a este fenómeno?',
+                opts: [
+                    { t: 'Fractura metodológica.', c: false },
+                    { t: 'Brecha digital educativa.', c: false },
+                    { t: 'Discontinuidad horizontal.', c: true },
+                    { t: 'Desfase curricular vertical.', c: false }
+                ],
+                exp: 'Se busca estudiar el entorno "en un intento de evitar lo que se ha venido denominando discontinuidad horizontal y que tanto ha influido en el fracaso de ciertos programas formativos" (Pág. 11).'
+            },
+            {
+                q: 'Cuando la escuela se percibe como una "comunidad profesional de aprendizaje", ¿qué visión adopta respecto a la figura del docente?',
+                opts: [
+                    { t: 'Lo concibe como un operario ejecutor de las instrucciones de la administración.', c: false },
+                    { t: 'Lo ve como un técnico que reflexiona sobre su práctica, un "práctico reflexivo" que hace de la escuela objeto de conocimiento.', c: true },
+                    { t: 'Lo considera un investigador académico desvinculado de la práctica cotidiana del aula.', c: false },
+                    { t: 'Lo define como un mediador pasivo de los conflictos de la comunidad.', c: false }
+                ],
+                exp: 'Se percibe "desde una visión del docente como un técnico que reflexiona sobre su práctica... esto es, el profesor como práctico reflexivo que vive intensamente su escuela como objeto y lugar de conocimiento" (Pág. 11).'
+            },
+            {
+                q: 'Según Santos (1993), la dimensión auto-evaluadora es crucial en el aprendizaje organizativo. ¿Cuál de las siguientes afirmaciones refleja uno de sus aportes directos?',
+                opts: [
+                    { t: 'Permite sancionar económicamente a los docentes menos productivos.', c: false },
+                    { t: 'Sustituye la necesidad de elaborar el proyecto educativo institucional.', c: false },
+                    { t: 'Impulsa el diálogo, corrige errores tomando decisiones racionales y refuerza la coherencia de los equipos.', c: true },
+                    { t: 'Externaliza la toma de decisiones hacia instancias administrativas superiores.', c: false }
+                ],
+                exp: 'La dimensión auto-evaluadora "impulsa el diálogo y la participación, suscita el aprendizaje... permite tomar decisiones más racionales (corrigiendo errores), refuerza la coherencia de los equipos docentes" (Pág. 9).'
+            },
+            {
+                q: '¿Cuál es la concepción del "error" dentro del marco de una organización educativa que aprende?',
+                opts: [
+                    { t: 'Un fracaso punitivo que debe ser ocultado para mantener el prestigio de la institución.', c: false },
+                    { t: 'Una desviación inaceptable del organigrama prescriptivo.', c: false },
+                    { t: 'Un desafío para mejorar, una oportunidad valiosa para la retroalimentación y la perfectibilidad.', c: true },
+                    { t: 'Una consecuencia inevitable del trabajo colaborativo que debe ser ignorada.', c: false }
+                ],
+                exp: 'Asume aprender de sus errores "considera que un error es siempre un desafío para mejorar corrigiendo, una oportunidad valiosa para la retroalimentación, para el feed-back esperanzado" (Pág. 12).'
+            },
+            {
+                q: '¿Cómo concibe la "calidad educativa" la escuela que aprende, según los indicadores de Cardona (2014)?',
+                opts: [
+                    { t: 'Como un punto de llegada definitivo e inamovible tras superar las auditorías externas.', c: false },
+                    { t: 'Como una tensión utópica que mueve a la mejora permanente, un perfeccionamiento constante más que un punto de llegada.', c: true },
+                    { t: 'Exclusivamente como la obtención de los más altos puntajes en pruebas estandarizadas nacionales.', c: false },
+                    { t: 'Como un concepto obsoleto que ha sido reemplazado por la mera convivencia pacífica.', c: false }
+                ],
+                exp: 'Concibe la calidad "como esa tensión utópica que mueve y motiva hacia la mejora permanente... no tiene necesariamente que constituir un punto de llegada, sino... una trayectoria... un perfeccionamiento constante" (Pág. 12).'
+            },
+            {
+                q: 'Bolívar establece cuatro condiciones (dos externas y dos internas) para que el centro se configure como una Organización que Aprende (OA). ¿Cuáles son las dos condiciones internas?',
+                opts: [
+                    { t: 'Cambios en el entorno y política educativa.', c: false },
+                    { t: 'Liderazgo directivo y financiación.', c: false },
+                    { t: 'Experiencia anterior de desarrollo, e historia y cultura escolar.', c: true },
+                    { t: 'Evaluación de inspectores y presión de las familias.', c: false }
+                ],
+                exp: 'Bolívar considera "dos externos, cambios en el entorno, y en la política educativa, y dos internos, experiencia anterior de desarrollo, e historia y cultura escolar" (Pág. 9-10).'
+            },
+            {
+                q: 'Al analizar el término de Aprendizaje Organizativo, se debate el uso de "habilidad" versus "capacidad". ¿Por qué se argumenta que "capacidad" es un término más apropiado y profundo?',
+                opts: [
+                    { t: 'Porque se relaciona con destreza manual y práctica mecánica rutinaria.', c: false },
+                    { t: 'Porque indica conceptos cercanos a inteligencia, pensamiento divergente y talento para buscar el principio de causalidad sistémico.', c: true },
+                    { t: 'Porque la capacidad no requiere reflexión, permitiendo decisiones más rápidas.', c: false },
+                    { t: 'Porque se alinea exclusivamente con el cumplimiento normativo exigido.', c: false }
+                ],
+                exp: 'El término capacidad "establece una sinonimia más profunda con talento, competencia, aptitud... muy cercanos a inteligencia, más próximos a lo que se denomina pensamiento divergente" frente a habilidad que connota "destreza, especialmente manual" (Pág. 5-6).'
+            },
+            {
+                q: 'La tipología de centros de López y Sánchez (2004) destaca a los "Dinámicos". ¿Cuál es su rasgo característico que los posiciona para lograr un auténtico aprendizaje organizativo?',
+                opts: [
+                    { t: 'El equilibrio entre la financiación pública y la privada.', c: false },
+                    { t: 'La armonía entre estabilidad y cambio, con metas claras y trabajo colaborativo.', c: true },
+                    { t: 'El balance estricto entre el tiempo de ocio y el tiempo de instrucción en el aula.', c: false },
+                    { t: 'La igual proporción entre docentes noveles y docentes próximos a la jubilación.', c: false }
+                ],
+                exp: 'Los dinámicos "han conseguido la deseable armonía entre estabilidad y cambio, tienen claras sus metas... apoyan su actividad en el trabajo en equipo o colaborativo... están en condiciones adecuadas para conseguir un aprendizaje organizativo" (Pág. 4).'
+            },
+            {
+                q: 'Al promover el desarrollo profesional de los docentes, ¿qué dimensiones debe abarcar este proceso pluridimensional según Howey (1985)?',
+                opts: [
+                    { t: 'Únicamente la dimensión laboral y salarial.', c: false },
+                    { t: 'Las dimensiones administrativa, legal, punitiva y sindical.', c: false },
+                    { t: 'Las dimensiones pedagógica, cognitiva, teórica, profesional y la profundización en el conocimiento de sí mismo.', c: true },
+                    { t: 'Exclusivamente la dimensión tecnológica referida al uso de ordenadores.', c: false }
+                ],
+                exp: 'El desarrollo se entiende centrado "en las dimensiones pedagógica, cognitiva, teórica, profesional y, además, profundizando en el conocimiento y comprensión de sí mismo (Howey, 1985)" (Pág. 10).'
+            },
+            {
+                q: 'Para la escuela que aprende, fomentar una metodología colaborativa no es simplemente usar un término de moda, sino que representa fundamentalmente (Medina, 1996):',
+                opts: [
+                    { t: 'Una estrategia para reducir el número de horas lectivas de cada profesor.', c: false },
+                    { t: 'Un modo riguroso y posible de comprender las realidades educativas y actuar en consecuencia.', c: true },
+                    { t: 'Un requisito burocrático exigido para la aprobación de la Programación General Anual.', c: false },
+                    { t: 'Un sistema para delegar todas las responsabilidades directivas en los docentes de base.', c: false }
+                ],
+                exp: 'Fomentar una metodología colaborativa (Medina, 1996) "no es simplemente un término apropiado... sino que es, esencialmente, un modo riguroso y posible de comprender las realidades educativas y de actuar en consecuencia" (Pág. 11).'
+            }
+        ];
+
+        /* ==========================================================================
+           LÓGICA DE LA APLICACIÓN (STATE & CONTROLLER)
+           ========================================================================== */
+        const app = {
+            state: {
+                mode: null, // 'practice' | 'exam'
+                questions: [],
+                currentIndex: 0,
+                answers: {}, // index -> selectOptionIndex
+                checked: {}, // index -> true (solo para modo práctica)
+                marked: new Set(),
+                timeRemaining: 30 * 60, // 30 minutos
+                timerInterval: null
+            },
+
+            elements: {
+                screens: {
+                    start: document.getElementById('screen-start'),
+                    quiz: document.getElementById('screen-quiz'),
+                    results: document.getElementById('screen-results')
+                },
+                nav: document.getElementById('stickyNav'),
+                qNumber: document.getElementById('qNumberDisplay'),
+                qText: document.getElementById('qText'),
+                options: document.getElementById('optionsContainer'),
+                sidebar: document.getElementById('sidebarGrid'),
+                btnPrev: document.getElementById('btnPrev'),
+                btnNext: document.getElementById('btnNext'),
+                btnCheck: document.getElementById('btnCheck'),
+                btnMark: document.getElementById('btnMark'),
+                feedback: document.getElementById('feedbackPanel'),
+                progressBar: document.getElementById('progressBar'),
+                navCount: document.getElementById('navQuestionCount'),
+                modeBadge: document.getElementById('modeBadge'),
+                timerBadge: document.getElementById('timerBadge'),
+                timerText: document.getElementById('timerText')
+            },
+
+            // Utilidad: Mezclar array (Fisher-Yates)
+            shuffleArray(array) {
+                let curId = array.length, randomId;
+                while (0 !== curId) {
+                    randomId = Math.floor(Math.random() * curId);
+                    curId -= 1;
+                    let tmp = array[curId];
+                    array[curId] = array[randomId];
+                    array[randomId] = tmp;
+                }
+                return array;
+            },
+
+            initQuestions() {
+                // Copiar y mezclar las preguntas, y mezclar opciones internamente
+                let qCopy = JSON.parse(JSON.stringify(rawQuestions));
+                qCopy = this.shuffleArray(qCopy);
+
+                qCopy.forEach(q => {
+                    q.opts = this.shuffleArray(q.opts);
+                });
+                this.state.questions = qCopy;
+            },
+
+            startApp(selectedMode) {
+                this.state.mode = selectedMode;
+                this.initQuestions();
+                this.state.currentIndex = 0;
+                this.state.answers = {};
+                this.state.checked = {};
+                this.state.marked.clear();
+
+                // Configurar Interfaz según modo
+                this.elements.screens.start.classList.add('hidden');
+                this.elements.screens.quiz.classList.remove('hidden');
+                this.elements.nav.classList.remove('hidden');
+
+                if (selectedMode === 'practice') {
+                    this.elements.modeBadge.innerText = 'Modo Práctica';
+                    this.elements.modeBadge.style.color = 'var(--primary-main)';
+                    this.elements.btnCheck.classList.remove('hidden');
+                    this.elements.timerBadge.classList.add('hidden');
+                } else {
+                    this.elements.modeBadge.innerText = 'Modo Simulacro';
+                    this.elements.modeBadge.style.color = 'var(--danger)';
+                    this.elements.modeBadge.style.background = 'var(--danger-light)';
+                    this.elements.btnCheck.classList.add('hidden');
+                    this.elements.timerBadge.classList.remove('hidden');
+                    this.startTimer();
+                }
+
+                this.renderSidebar();
+                this.loadQuestion();
+            },
+
+            startTimer() {
+                this.state.timeRemaining = 30 * 60; // 30 mins
+                this.updateTimerDisplay();
+                this.state.timerInterval = setInterval(() => {
+                    this.state.timeRemaining--;
+                    this.updateTimerDisplay();
+                    if (this.state.timeRemaining <= 0) {
+                        clearInterval(this.state.timerInterval);
+                        this.forceFinishExam();
+                    }
+                }, 1000);
+            },
+
+            updateTimerDisplay() {
+                const m = Math.floor(this.state.timeRemaining / 60).toString().padStart(2, '0');
+                const s = (this.state.timeRemaining % 60).toString().padStart(2, '0');
+                this.elements.timerText.innerText = `${m}:${s}`;
+
+                if (this.state.timeRemaining < 300) { // Menos de 5 mins
+                    this.elements.timerBadge.style.animation = 'pulse 1s infinite alternate';
+                }
+            },
+
+            loadQuestion() {
+                const idx = this.state.currentIndex;
+                const q = this.state.questions[idx];
+
+                // Actualizar Header
+                this.elements.qNumber.innerText = `Pregunta ${idx + 1}`;
+                this.elements.navCount.innerText = `Pregunta ${idx + 1} de 20`;
+
+                // Botón Marcar
+                if (this.state.marked.has(idx)) {
+                    this.elements.btnMark.classList.add('marked');
+                } else {
+                    this.elements.btnMark.classList.remove('marked');
+                }
+
+                // Texto Pregunta
+                this.elements.qText.innerText = q.q;
+
+                // Render Opciones
+                this.elements.options.innerHTML = '';
+                const labels = ['A', 'B', 'C', 'D'];
+
+                const isCheckedPractice = this.state.mode === 'practice' && this.state.checked[idx];
+
+                q.opts.forEach((opt, oIdx) => {
+                    const div = document.createElement('div');
+                    div.className = 'option';
+
+                    if (this.state.answers[idx] === oIdx) div.classList.add('selected');
+
+                    if (isCheckedPractice) {
+                        div.classList.add('disabled');
+                        if (opt.c) div.classList.add('correct');
+                        if (this.state.answers[idx] === oIdx && !opt.c) div.classList.add('incorrect');
+                    }
+
+                    div.onclick = () => {
+                        if (isCheckedPractice) return;
+                        this.selectOption(oIdx);
+                    };
+
+                    div.innerHTML = `
+                        <div class="option-letter">${labels[oIdx]}</div>
+                        <div class="option-text">${opt.t}</div>
+                    `;
+                    this.elements.options.appendChild(div);
+                });
+
+                // Botones Nav
+                this.elements.btnPrev.style.visibility = idx === 0 ? 'hidden' : 'visible';
+
+                if (idx === this.state.questions.length - 1) {
+                    this.elements.btnNext.innerHTML = 'Finalizar <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l5 5l10 -10"></path></svg>';
+                    this.elements.btnNext.classList.replace('btn-next', 'btn-check'); // Reusa estilo verde
+                    this.elements.btnNext.onclick = () => this.confirmFinish();
+                } else {
+                    this.elements.btnNext.innerHTML = 'Siguiente <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>';
+                    this.elements.btnNext.className = 'btn-nav btn-next';
+                    this.elements.btnNext.onclick = () => this.nextQuestion();
+                }
+
+                // Controlar Panel Feedback Práctica
+                this.elements.feedback.classList.remove('show');
+                if (this.state.mode === 'practice') {
+                    if (isCheckedPractice) {
+                        this.showFeedback(idx);
+                        this.elements.btnCheck.classList.add('hidden');
+                    } else {
+                        this.elements.btnCheck.classList.remove('hidden');
+                        this.elements.btnCheck.disabled = (this.state.answers[idx] === undefined);
+                        this.elements.btnCheck.style.opacity = this.elements.btnCheck.disabled ? '0.5' : '1';
+                    }
+                }
+
+                this.updateProgressBar();
+                this.updateSidebarUI();
+            },
+
+            selectOption(oIdx) {
+                this.state.answers[this.state.currentIndex] = oIdx;
+
+                // Update UI visually
+                const opts = this.elements.options.querySelectorAll('.option');
+                opts.forEach(o => o.classList.remove('selected'));
+                opts[oIdx].classList.add('selected');
+
+                if (this.state.mode === 'practice') {
+                    this.elements.btnCheck.disabled = false;
+                    this.elements.btnCheck.style.opacity = '1';
+                }
+
+                this.updateSidebarUI();
+            },
+
+            toggleMark() {
+                const idx = this.state.currentIndex;
+                if (this.state.marked.has(idx)) {
+                    this.state.marked.delete(idx);
+                    this.elements.btnMark.classList.remove('marked');
+                } else {
+                    this.state.marked.add(idx);
+                    this.elements.btnMark.classList.add('marked');
+                }
+                this.updateSidebarUI();
+            },
+
+            nextQuestion() {
+                if (this.state.currentIndex < this.state.questions.length - 1) {
+                    this.state.currentIndex++;
+                    this.loadQuestion();
+                }
+            },
+
+            prevQuestion() {
+                if (this.state.currentIndex > 0) {
+                    this.state.currentIndex--;
+                    this.loadQuestion();
+                }
+            },
+
+            jumpToQuestion(idx) {
+                this.state.currentIndex = idx;
+                this.loadQuestion();
+            },
+
+            checkPracticeAnswer() {
+                const idx = this.state.currentIndex;
+                if (this.state.answers[idx] === undefined) return;
+
+                this.state.checked[idx] = true;
+                this.loadQuestion(); // Reloads with correct styling and shows feedback
+            },
+
+            showFeedback(idx) {
+                const q = this.state.questions[idx];
+                const selectedIdx = this.state.answers[idx];
+                const isCorrect = q.opts[selectedIdx].c;
+
+                const fb = this.elements.feedback;
+                const fbTitle = document.getElementById('feedbackTitle');
+                const fbText = document.getElementById('feedbackText');
+
+                fb.className = 'feedback-panel show ' + (isCorrect ? 'success' : 'error');
+
+                const icon = isCorrect
+                    ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>'
+                    : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>';
+
+                fbTitle.innerHTML = icon + (isCorrect ? '¡Respuesta Correcta!' : 'Respuesta Incorrecta');
+                fbText.innerHTML = `<strong>Fundamento técnico:</strong> ${q.exp}`;
+            },
+
+            renderSidebar() {
+                this.elements.sidebar.innerHTML = '';
+                for (let i = 0; i < this.state.questions.length; i++) {
+                    const div = document.createElement('div');
+                    div.className = 'grid-item';
+                    div.innerText = i + 1;
+                    div.id = `sideGrid-${i}`;
+                    div.onclick = () => this.jumpToQuestion(i);
+                    this.elements.sidebar.appendChild(div);
+                }
+            },
+
+            updateSidebarUI() {
+                for (let i = 0; i < this.state.questions.length; i++) {
+                    const el = document.getElementById(`sideGrid-${i}`);
+                    if (!el) continue;
+
+                    el.className = 'grid-item'; // reset
+
+                    if (this.state.currentIndex === i) el.classList.add('active');
+                    if (this.state.answers[i] !== undefined) {
+                        el.classList.add('answered');
+                        // Si es modo práctica y ya evaluó
+                        if (this.state.mode === 'practice' && this.state.checked[i]) {
+                            const isCorrect = this.state.questions[i].opts[this.state.answers[i]].c;
+                            el.classList.add(isCorrect ? 'correct-ans' : 'incorrect-ans');
+                        }
+                    }
+                    if (this.state.marked.has(i)) el.classList.add('marked');
+                }
+            },
+
+            updateProgressBar() {
+                const total = this.state.questions.length;
+                let answered = 0;
+                for (let i = 0; i < total; i++) {
+                    if (this.state.answers[i] !== undefined) answered++;
+                }
+                const pct = (answered / total) * 100;
+                this.elements.progressBar.style.width = pct + '%';
+            },
+
+            confirmFinish() {
+                const total = this.state.questions.length;
+                let answered = Object.keys(this.state.answers).length;
+
+                if (answered < total) {
+                    if (!confirm(`Has respondido ${answered} de ${total} preguntas. ¿Estás seguro de finalizar?`)) {
+                        return;
+                    }
+                }
+                this.finishExam();
+            },
+
+            forceFinishExam() {
+                alert("¡El tiempo ha finalizado! Tus respuestas han sido enviadas automáticamente.");
+                this.finishExam();
+            },
+
+            finishExam() {
+                if (this.state.timerInterval) clearInterval(this.state.timerInterval);
+
+                this.elements.screens.quiz.classList.add('hidden');
+                this.elements.nav.classList.add('hidden');
+                this.elements.screens.results.classList.remove('hidden');
+
+                this.calculateResults();
+            },
+
+            calculateResults() {
+                const total = this.state.questions.length;
+                let correct = 0;
+
+                this.state.questions.forEach((q, i) => {
+                    const ansIdx = this.state.answers[i];
+                    if (ansIdx !== undefined && q.opts[ansIdx].c) {
+                        correct++;
+                    }
+                });
+
+                const percentage = Math.round((correct / total) * 100);
+                const isApproved = percentage >= 70;
+
+                // Animar SVG Chart
+                setTimeout(() => {
+                    document.getElementById('svgCircle').style.strokeDasharray = `${percentage}, 100`;
+                    document.getElementById('svgCircle').style.stroke = isApproved ? 'var(--success)' : 'var(--danger)';
+                    document.getElementById('scorePercentage').style.fill = isApproved ? 'var(--success)' : 'var(--danger)';
+                    document.getElementById('scorePercentage').innerText = percentage + '%';
+
+                    const statusText = document.getElementById('scoreStatus');
+                    statusText.innerText = isApproved ? 'APROBADO' : 'REPROBADO';
+                    statusText.style.fill = isApproved ? 'var(--success)' : 'var(--danger)';
+                }, 100);
+
+                // Stats Dashboard
+                document.getElementById('statCorrect').innerText = `${correct} / ${total}`;
+                document.getElementById('statIncorrect').innerText = total - correct;
+
+                const timeUsed = (30 * 60) - this.state.timeRemaining;
+                const m = Math.floor(timeUsed / 60).toString().padStart(2, '0');
+                const s = (timeUsed % 60).toString().padStart(2, '0');
+                document.getElementById('statTime').innerText = this.state.mode === 'exam' ? `${m}:${s}` : 'N/A';
+
+                const cardFinal = document.getElementById('statCardFinal');
+                const condText = document.getElementById('statCondition');
+                if (isApproved) {
+                    cardFinal.className = 'stat-box success';
+                    condText.innerText = 'Competente';
+                    condText.style.color = 'var(--success)';
+                } else {
+                    cardFinal.className = 'stat-box error';
+                    condText.innerText = 'En Desarrollo';
+                    condText.style.color = 'var(--danger)';
+                }
+
+                // Generar Reporte Detallado
+                const reviewContainer = document.getElementById('reviewContainer');
+
+                this.state.questions.forEach((q, i) => {
+                    const ansIdx = this.state.answers[i];
+                    const isAnsCorrect = ansIdx !== undefined ? q.opts[ansIdx].c : false;
+
+                    let userText = ansIdx !== undefined ? q.opts[ansIdx].t : "<em>Pregunta Omitida</em>";
+                    let correctText = q.opts.find(o => o.c).t;
+
+                    const div = document.createElement('div');
+                    div.className = 'review-item ' + (isAnsCorrect ? 'correct-review' : 'incorrect-review');
+
+                    const iconSvg = isAnsCorrect
+                        ? '<svg class="review-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>'
+                        : '<svg class="review-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+
+                    div.innerHTML = `
+                        <div class="review-q">${i + 1}. ${q.q}</div>
+                        <div class="review-ans">
+                            ${iconSvg}
+                            <div>
+                                <span style="color: var(--text-muted); font-size: 0.9rem;">Tu respuesta:</span><br>
+                                <strong style="color: ${isAnsCorrect ? 'var(--success)' : 'var(--danger)'}">${userText}</strong>
+                            </div>
+                        </div>
+                        ${!isAnsCorrect ? `
+                            <div class="review-ans" style="margin-top:0.5rem">
+                                <svg class="review-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary-main)" stroke-width="3"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                                <div>
+                                    <span style="color: var(--text-muted); font-size: 0.9rem;">Respuesta Correcta:</span><br>
+                                    <strong style="color: var(--primary-main)">${correctText}</strong>
+                                </div>
+                            </div>
+                        ` : ''}
+                        <div class="review-explanation" style="margin-top: 1rem;">
+                            <strong>Justificación Teórica:</strong> ${q.exp}
+                        </div>
+                    `;
+                    reviewContainer.appendChild(div);
+                });
+            }
+        };
+
+        // Agregar animación simple de CSS extra
+        const style = document.createElement('style');
+        style.innerHTML = `
+            @keyframes pulse {
+                0% { background-color: var(--danger-light); transform: scale(1); }
+                100% { background-color: #FADBD8; transform: scale(1.05); }
+            }
+        `;
+        document.head.appendChild(style);
+
+    </script>
+<script src="protect.js"></script>
+</body>
+
+</html>

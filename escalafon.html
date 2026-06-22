@@ -1,0 +1,1062 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Examen - Escalafón Nacional (D.S. 4688)</title>
+    <!-- Tailwind CSS para diseño responsivo y utilidades -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts para tipografía clara y académica -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+
+        /* Degradado personalizado para el encabezado */
+        .gradient-header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0284c7 100%);
+        }
+
+        /* Estilo para las tarjetas interactivas */
+        .premium-card {
+            background: #ffffff;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03), 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .premium-card:hover {
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        /* Estilos personalizados para las opciones de respuesta */
+        .option-button {
+            transition: all 0.2s ease-in-out;
+            border: 2px solid #e5e7eb;
+        }
+
+        .option-button:hover:not(:disabled) {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+            transform: translateY(-1px);
+        }
+
+        .option-button.selected {
+            border-color: #2563eb;
+            background-color: #dbeafe;
+            color: #1e40af;
+            font-weight: 600;
+        }
+
+        .option-button.correct {
+            border-color: #10b981;
+            background-color: #ecfdf5;
+            color: #065f46;
+            font-weight: 600;
+        }
+
+        .option-button.incorrect {
+            border-color: #ef4444;
+            background-color: #fef2f2;
+            color: #991b1b;
+        }
+
+        /* Animaciones */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        /* Anillo de progreso de puntuación circular */
+        .progress-ring__circle {
+            transition: stroke-dashoffset 0.35s;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+
+        /* Barra de navegación adhesiva */
+        .sticky-nav {
+            position: -webkit-sticky;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col justify-between">
+
+    <!-- CABECERA PRINCIPAL -->
+    <header class="gradient-header text-white py-8 px-4 text-center shadow-lg relative overflow-hidden">
+        <div
+            class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-sky-400/20 via-transparent to-transparent pointer-events-none">
+        </div>
+        <!-- Botón Inicio en la esquina superior derecha -->
+        <div class="absolute top-4 right-4 z-20">
+            <a href="index.html"
+                class="bg-white text-blue-600 font-bold py-2 px-4 rounded-lg hover:bg-sky-100 transition-colors shadow-md">
+                inicio
+            </a>
+        </div>
+        <div class="max-w-4xl mx-auto relative z-10">
+            <span
+                class="bg-sky-500/20 text-sky-200 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider mb-2 inline-block">Bolivia
+                - Ascenso de Categoría 2026</span>
+            <h1 class="text-2xl md:text-4xl font-extrabold tracking-tight">Simulador del Escalafón Nacional</h1>
+            <p class="text-sm md:text-base text-sky-100 mt-2 font-medium max-w-2xl mx-auto">
+                Evaluación interactiva de la normativa vigente: Decreto Supremo Nº 04688 (Reglamento del Escalafón
+                Nacional del Servicio de Educación)
+            </p>
+        </div>
+    </header>
+
+    <!-- BARRA DE NAVEGACIÓN STICKY -->
+    <nav class="sticky-nav bg-white border-b border-gray-200 py-3 px-4" id="stickyNav" style="display: none;">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center space-x-4">
+                <span id="navModeBadge" class="bg-blue-100 text-blue-800 text-xs font-bold px-2.5 py-1 rounded">Modo
+                    Práctica</span>
+                <span class="text-gray-500 text-sm font-medium">Pregunta: <span id="currentQuestionNum"
+                        class="text-gray-900 font-bold">1</span>/14</span>
+            </div>
+
+            <!-- Barra de Progreso Fluida -->
+            <div class="flex-1 max-w-md mx-4 hidden md:block">
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div id="progressBar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-300"
+                        style="width: 7%"></div>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-4">
+                <!-- Cronómetro -->
+                <div class="flex items-center text-gray-700 bg-gray-100 px-3 py-1 rounded-lg text-sm font-semibold">
+                    <svg class="w-4 h-4 mr-1.5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 8v4l3 3m6-3a9 9 0 11-12 0 9 9 0 0112 0z"></path>
+                    </svg>
+                    <span id="timerDisplay">00:00</span>
+                </div>
+                <!-- Botón de Salida Directa -->
+                <button onclick="confirmExit()"
+                    class="text-red-600 hover:text-red-800 text-sm font-bold flex items-center gap-1 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1">
+                        </path>
+                    </svg>
+                    Terminar
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <main class="flex-grow max-w-6xl mx-auto px-4 py-8 w-full">
+
+        <!-- PANTALLA DE BIENVENIDA -->
+        <section id="welcomeScreen" class="animate-fade-in max-w-2xl mx-auto premium-card p-6 md:p-10 text-center">
+            <div class="w-20 h-20 mx-auto bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mb-6">
+                <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253">
+                    </path>
+                </svg>
+            </div>
+            <h2 class="text-2xl md:text-3xl font-bold text-gray-800 mb-4">¡Bienvenido!</h2>
+            <p class="text-gray-600 mb-6 text-justify leading-relaxed">
+                Este simulador interactivo está diseñado para maestras, maestros y personal administrativo del Sistema
+                Educativo Plurinacional de Bolivia que se preparan para el examen de ascenso de categoría 2026.
+                Consta de <strong>14 preguntas interactivas</strong> meticulosamente extraídas del Reglamento del
+                Escalafón (D.S. 4688).
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                <!-- Tarjeta Modo Práctica -->
+                <button onclick="selectMode('practice')"
+                    class="text-left p-5 border-2 border-blue-200 rounded-xl hover:border-blue-500 hover:bg-blue-50/50 transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center space-x-2 mb-2">
+                            <span class="w-3 h-3 bg-blue-500 rounded-full"></span>
+                            <h3 class="font-bold text-lg text-blue-900">Modo Práctica</h3>
+                        </div>
+                        <p class="text-xs text-gray-500">Perfecto para estudiar. Muestra si tu respuesta es correcta o
+                            incorrecta de manera inmediata junto a una explicación detallada de la norma.</p>
+                    </div>
+                    <span class="text-xs font-semibold text-blue-600 mt-4 inline-block">Seleccionar &rarr;</span>
+                </button>
+
+                <!-- Tarjeta Modo Simulacro -->
+                <button onclick="selectMode('exam')"
+                    class="text-left p-5 border-2 border-purple-200 rounded-xl hover:border-purple-500 hover:bg-purple-50/50 transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center space-x-2 mb-2">
+                            <span class="w-3 h-3 bg-purple-500 rounded-full"></span>
+                            <h3 class="font-bold text-lg text-purple-900">Modo Simulacro</h3>
+                        </div>
+                        <p class="text-xs text-gray-500">Simula el examen real. Corre el tiempo, puedes marcar preguntas
+                            para revisar después y verás tus resultados desglosados al finalizar.</p>
+                    </div>
+                    <span class="text-xs font-semibold text-purple-600 mt-4 inline-block">Seleccionar &rarr;</span>
+                </button>
+            </div>
+
+            <!-- Botón Inicial -->
+            <button id="startBtn" disabled
+                class="w-full bg-gray-300 text-gray-500 font-bold py-3.5 px-6 rounded-xl cursor-not-allowed transition-all"
+                onclick="startExam()">
+                Selecciona un modo de juego para comenzar
+            </button>
+        </section>
+
+        <!-- AREA DE EXAMEN ACTIVO -->
+        <section id="quizScreen" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+            <!-- SECCIÓN IZQUIERDA: TARJETA DE PREGUNTA -->
+            <div class="lg:col-span-2 space-y-6">
+
+                <!-- Pregunta Activa -->
+                <div class="premium-card p-6 md:p-8 animate-fade-in" id="questionCard">
+                    <!-- Cabecera de pregunta -->
+                    <div class="flex justify-between items-center mb-4">
+                        <span id="questionCategory"
+                            class="text-xs font-semibold bg-blue-100 text-blue-800 px-2.5 py-1 rounded-full">Normativa
+                            Docente y Administrativa</span>
+                        <button onclick="toggleFlag()" id="flagBtn"
+                            class="flex items-center text-xs font-semibold text-gray-400 hover:text-amber-500 transition-colors">
+                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 5a5 5 0 017-5a2 2 0 010 4H5v16h2V5z"></path>
+                            </svg>
+                            <span>Marcar para revisión</span>
+                        </button>
+                    </div>
+
+                    <!-- Enunciado -->
+                    <h3 id="questionText" class="text-lg md:text-xl font-bold text-gray-800 mb-6 leading-relaxed">
+                        Cargando pregunta...
+                    </h3>
+
+                    <!-- Opciones de respuesta -->
+                    <div id="optionsContainer" class="space-y-3">
+                        <!-- Opciones dinámicas -->
+                    </div>
+
+                    <!-- Explicación (Modo Práctica) -->
+                    <div id="explanationContainer"
+                        class="hidden mt-6 p-4 bg-amber-50 border-l-4 border-amber-500 text-amber-900 rounded-r-lg text-sm animate-fade-in">
+                        <h4 class="font-bold flex items-center mb-1">
+                            <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0112 0z"></path>
+                            </svg>
+                            Fundamento Jurídico:
+                        </h4>
+                        <p id="explanationText">Detalle de la normativa...</p>
+                    </div>
+
+                    <!-- Acciones de la pregunta -->
+                    <div class="flex flex-wrap items-center justify-between gap-4 mt-8 pt-6 border-t border-gray-100">
+                        <button id="checkBtn" onclick="checkAnswer()"
+                            class="hidden bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-6 rounded-lg transition-colors">
+                            Comprobar Respuesta
+                        </button>
+                        <div class="flex space-x-2 ml-auto">
+                            <button id="prevBtn" onclick="prevQuestion()"
+                                class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-2.5 px-4 rounded-lg transition-colors flex items-center">
+                                &larr; Anterior
+                            </button>
+                            <button id="nextBtn" onclick="nextQuestion()"
+                                class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-lg transition-colors flex items-center">
+                                Siguiente &rarr;
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN DERECHA: PANEL DE CONTROL Y NAVEGACIÓN -->
+            <div class="lg:col-span-1 space-y-6">
+                <!-- Tarjeta de estado -->
+                <div class="premium-card p-6">
+                    <h3 class="font-bold text-gray-800 text-lg mb-4 pb-2 border-b border-gray-100">Panel de Control</h3>
+
+                    <!-- Resumen del Estado actual -->
+                    <div class="grid grid-cols-2 gap-4 text-center mb-6">
+                        <div class="bg-slate-50 p-3 rounded-lg">
+                            <span class="text-xs text-gray-500 block uppercase font-bold">Respondidas</span>
+                            <span id="statAnswered" class="text-xl font-bold text-blue-600">0/14</span>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-lg">
+                            <span class="text-xs text-gray-500 block uppercase font-bold">Marcadas</span>
+                            <span id="statFlagged" class="text-xl font-bold text-amber-500">0</span>
+                        </div>
+                    </div>
+
+                    <!-- Cuadrícula de navegación directa -->
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">Navegación Directa</h4>
+                    <div class="grid grid-cols-5 gap-2 mb-6" id="questionsGrid">
+                        <!-- Botones de la cuadrícula generados dinámicamente -->
+                    </div>
+
+                    <!-- Botones Generales de Acción -->
+                    <button onclick="finishExamPrompt()"
+                        class="w-full bg-gradient-to-r from-blue-600 to-sky-600 hover:from-blue-700 hover:to-sky-700 text-white font-bold py-3 px-4 rounded-xl transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0112 0z"></path>
+                        </svg>
+                        Finalizar y Calificar
+                    </button>
+                </div>
+
+                <!-- Información del Decreto -->
+                <div class="premium-card p-6 bg-slate-50 border border-slate-200">
+                    <h4 class="font-bold text-slate-800 mb-2 flex items-center text-sm">
+                        <svg class="w-4 h-4 mr-1 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0112 0z"></path>
+                        </svg>
+                        ¿Sabías que?
+                    </h4>
+                    <p class="text-xs text-slate-600 leading-relaxed text-justify">
+                        El Reglamento del Escalafón Nacional fue promulgado con el propósito de regular de manera
+                        sistemática la carrera del magisterio y personal del servicio educativo nacional, normando el
+                        ingreso, ascensos de categorías y garantías de inamovilidad docente en Bolivia.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN DE RESULTADOS -->
+        <section id="resultsScreen" class="hidden animate-fade-in max-w-4xl mx-auto space-y-8">
+            <div class="premium-card p-8 md:p-12 text-center relative overflow-hidden">
+                <div class="absolute inset-0 bg-gradient-to-b from-blue-50/50 to-transparent pointer-events-none"></div>
+
+                <h2 class="text-3xl font-extrabold text-gray-800 mb-2">Resultados Obtenidos</h2>
+                <p class="text-gray-500 mb-8" id="resultsDate">Examen finalizado</p>
+
+                <!-- Panel de Score Principal -->
+                <div class="flex flex-col md:flex-row items-center justify-center gap-8 mb-10">
+                    <!-- Círculo de porcentaje animado -->
+                    <div class="relative flex items-center justify-center">
+                        <svg class="w-36 h-36">
+                            <circle class="text-gray-200" stroke-width="8" stroke="currentColor" fill="transparent"
+                                r="58" cx="72" cy="72" />
+                            <circle id="scoreRing" class="progress-ring__circle text-blue-600" stroke-width="8"
+                                stroke-dasharray="364.4" stroke-dashoffset="364.4" stroke-linecap="round"
+                                stroke="currentColor" fill="transparent" r="58" cx="72" cy="72" />
+                        </svg>
+                        <div class="absolute text-center">
+                            <span id="scorePercentage" class="text-3xl font-extrabold text-gray-800">0%</span>
+                            <span class="block text-xs uppercase font-bold text-gray-400">Puntaje</span>
+                        </div>
+                    </div>
+
+                    <!-- Estadísticas descriptivas -->
+                    <div class="text-left space-y-3">
+                        <div class="flex items-center space-x-3">
+                            <span class="w-4 h-4 bg-emerald-500 rounded-full"></span>
+                            <span class="text-gray-600 font-medium">Respuestas Correctas:</span>
+                            <span id="resultsCorrect" class="font-bold text-emerald-600 text-lg">0</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <span class="w-4 h-4 bg-red-500 rounded-full"></span>
+                            <span class="text-gray-600 font-medium">Respuestas Incorrectas:</span>
+                            <span id="resultsIncorrect" class="font-bold text-red-600 text-lg">0</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <span class="w-4 h-4 bg-gray-400 rounded-full"></span>
+                            <span class="text-gray-600 font-medium">Tiempo Transcurrido:</span>
+                            <span id="resultsTime" class="font-bold text-gray-700 text-lg">00:00</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <span class="w-4 h-4 bg-blue-400 rounded-full"></span>
+                            <span class="text-gray-600 font-medium">Estado Final:</span>
+                            <span id="resultsVerdict"
+                                class="font-bold uppercase px-3 py-1 rounded text-xs">Reprobado</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botones finales -->
+                <div class="flex flex-wrap justify-center gap-4">
+                    <button onclick="restartExam()"
+                        class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-xl transition-all shadow-md flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.253 8H18.2"></path>
+                        </svg>
+                        Intentar de Nuevo
+                    </button>
+                    <button onclick="window.location.reload()"
+                        class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-3 px-6 rounded-xl transition-colors">
+                        Ir al Inicio
+                    </button>
+                </div>
+            </div>
+
+            <!-- REVISIÓN DETALLADA DE PREGUNTAS -->
+            <div class="premium-card p-6 md:p-8">
+                <h3 class="text-xl font-bold text-gray-800 mb-6 pb-3 border-b border-gray-100 flex items-center gap-2">
+                    <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01">
+                        </path>
+                    </svg>
+                    Revisión de Preguntas
+                </h3>
+                <div id="detailedReviewContainer" class="space-y-6">
+                    <!-- Se inyectará dinámicamente el análisis de cada pregunta -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODALES / DIALOGOS PERSONALIZADOS -->
+    <div id="customModal"
+        class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 animate-fade-in text-center">
+            <div id="modalIcon"
+                class="w-16 h-16 mx-auto bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mb-4">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z">
+                    </path>
+                </svg>
+            </div>
+            <h3 id="modalTitle" class="text-xl font-bold text-gray-800 mb-2">Atención</h3>
+            <p id="modalMessage" class="text-gray-600 mb-6">Mensaje del modal...</p>
+            <div class="flex space-x-3 justify-center">
+                <button id="modalCancelBtn"
+                    class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-2.5 px-5 rounded-lg transition-colors">Cancelar</button>
+                <button id="modalConfirmBtn"
+                    class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-5 rounded-lg transition-colors">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="bg-slate-900 text-slate-400 py-6 border-t border-slate-800 text-center text-xs">
+        <div class="max-w-6xl mx-auto px-4">
+            <p class="mb-2">Simulador pedagógico interactivo de libre distribución para fines académicos.</p>
+            <p class="text-slate-200 font-bold text-sm tracking-wide">Créditos: Camino hacia la excelencia-67366949</p>
+            <p class="mt-1 text-[10px] text-slate-500">Desarrollado en base al D.S. Nº 04688 del Estado Plurinacional de
+                Bolivia</p>
+        </div>
+    </footer>
+
+    <!-- SCRIPT DEL SIMULADOR -->
+    <script>
+        // Banco de Preguntas extraído y estructurado del archivo H5P original
+        const rawQuestions = [
+            {
+                question: "Es el registro sistemático, permanente y centralizado, de los datos personales y profesionales referentes a los maestros y funcionarios de servicio educativo.",
+                answers: [
+                    { text: "El Escalafón Nacional del Servicio de Educación", correct: true },
+                    { text: "Registro docente administrativo", correct: false },
+                    { text: "Es el departamento de archivo del Ministerio de Educación y Cultura", correct: false },
+                    { text: "Ninguno", correct: false }
+                ],
+                explanation: "De acuerdo con el Reglamento, el Escalafón Nacional es el registro sistemático, permanente y centralizado de los datos referentes a los maestros y funcionarios de servicio del país."
+            },
+            {
+                question: "¿Cuál de las siguientes opciones no corresponde a una de las finalidades del escalafón nacional?",
+                answers: [
+                    { text: "será financiado por el Estado Plurinacional, a través de recursos del Tesoro General del Estado y de las entidades territoriales autónomas", correct: true },
+                    { text: "Regula el ingreso y garantiza la continuidad de los maestros y funcionarios del ramo.", correct: false },
+                    { text: "Establece la Escala de Categoría y la Escala Jerárquica para el desarrollo de la carrera docente y de la administrativa.", correct: false },
+                    { text: "Determina las normas que rigen las promociones de categoría y los ascensos jerárquicos.", correct: false }
+                ],
+                explanation: "La financiación del sistema educativo es una obligación económica del Estado y no constituye una finalidad técnica o carrera profesional del Escalafón."
+            },
+            {
+                question: "Es la Agencia Central encargada de atender el Escalafón Nacional del Servicio de Educación mediante las siguientes funciones específicas.",
+                answers: [
+                    { text: "El Departamento de Estadística y Personal, dependiente del Ministerio de Educación", correct: true },
+                    { text: "el departamento de archivo del Ministerio de Educación y Cultura", correct: false },
+                    { text: "El viceministerio de educación regular ", correct: false },
+                    { text: "Ninguno ", correct: false }
+                ],
+                explanation: "La administración directa del Escalafón está delegada por reglamento al Departamento de Estadística y Personal del Ministerio de Educación."
+            },
+            {
+                question: "Según el Escalafón Nacional del Servicio de Educación, ¿Cuales son los dos sectores que comprenden el servicio educativo?",
+                answers: [
+                    { text: "1.el docente, encargado de atender el sistema educativo del país, en todos sus ciclos y áreas y 2.el administrativo, encargado de desempeñar funciones no docentes en todas las reparticiones del ramo.", correct: true },
+                    { text: "1.el docente, encargado de atender el sistema educativo del país,  2.el administrativo, encargado de desempeñar funciones no docentes en todas las reparticiones del ramo. ", correct: false },
+                    { text: "Y el de servicio encargado del mantenimiento y cuidad de la infraestructura.\n\nDocente administrativo y de servicio", correct: false },
+                    { text: "Todos los incisos son correctos", correct: false }
+                ],
+                explanation: "El Escalafón Nacional divide explícitamente el universo del magisterio en dos grandes ramos: el sector docente (enseñanza) y el sector administrativo (funciones no docentes)."
+            },
+            {
+                question: "De acuerdo al Escalafón Nacional del Servicio de Educación, uno de los siguientes enunciados no corresponde como requisito para ingresar al sector docente:",
+                answers: [
+                    { text: "Ser necesariamente maestro normalista con título profesional", correct: true },
+                    { text: "Ser boliviano o, en caso de ser extranjero con capacidad profesional comprobada, estar sujeto a contratado ;", correct: false },
+                    { text: "Acreditar capacidad para el desempeño del cargo ;", correct: false },
+                    { text: "Tener no menos de 18 ni más de 50 años de edad", correct: false }
+                ],
+                explanation: "La normativa permite el ingreso excepcional y de emergencia de maestros interinos (no normalistas) bajo ciertas condiciones reguladas, por lo que ser normalista no es el único canal inicial posible."
+            },
+            {
+                question: "En el contexto del Decreto Supremo N° 4688 Escalafón Nacional del Servicio de Educación, ¿qué se entiende por \"maestro titular\"?",
+                answers: [
+                    { text: "Aquel interino que después de 10 años de servicios docentes, aprueban un examen de capacidad para obtener mediante Resolución Suprema el título que determina su incorporación definitiva en la carrera del magisterio.", correct: true },
+                    { text: "Los profesionales egresados de las normales superiores", correct: false },
+                    { text: "los interinos que después de 5 años de servicios docentes, obtienen mediante Resolución Suprema el título que determina su incorporación definitiva en la carrera del magisterio.", correct: false },
+                    { text: "Ninguno", correct: false }
+                ],
+                explanation: "El maestro titular es aquel interino que, cumpliendo 10 años de servicios y rindiendo prueba de idoneidad, obtiene su incorporación definitiva mediante Resolución Suprema."
+            },
+            {
+                question: "Según el Reglamento del Escalafón Nacional del Servicio de Educación, ¿qué requisito es necesario para ingresar al sector administrativo?",
+                answers: [
+                    { text: "Tener no menos de 18 ni más de 50 años de edad.", correct: true },
+                    { text: "Tener no menos de 20 ni más de 50 años de edad", correct: false },
+                    { text: "Tener no menos de 18 ni más de 60 años de edad.", correct: false },
+                    { text: "Ninguna de las alternativas es correcta", correct: false }
+                ],
+                explanation: "La edad legal de admisión al sector administrativo de apoyo educativo se establece en un rango de entre los 18 años cumplidos hasta un tope de 50 años."
+            },
+            {
+                question: "¿Cuál es la finalidad del Reglamento del Escalafón Nacional del Servicio de Educación?",
+                answers: [
+                    { text: "Regular el ingreso y garantizar la continuidad de maestros y funcionarios del ramo", correct: true },
+                    { text: "Condecorar a  los maestros por sus servicios.", correct: false },
+                    { text: "Generar una base de datos.", correct: false },
+                    { text: "Ninguno de los anteriores.", correct: false }
+                ],
+                explanation: "La finalidad suprema de este reglamento es establecer la carrera docente y administrativa, asegurando el ingreso regulado y la estabilidad en el cargo de los funcionarios."
+            },
+            {
+                question: "Para que el maestro goce de las garantías, los derechos y las recompensas como al cómputo de antigüedad, de méritos y al beneficio de las categorías, el requisito indispensable es:",
+                answers: [
+                    { text: "Inscribirse al Escalafón.", correct: true },
+                    { text: "Contar con el registro del RDA.", correct: false },
+                    { text: "Ninguna de las respuestas anteriores.", correct: false },
+                    { text: "Ser de signado con memorándum de designación por la DDE.", correct: false }
+                ],
+                explanation: "La inscripción formal en el Escalafón Nacional es el acto jurídico indispensable que habilita al personal para gozar de todos los derechos de carrera, ascensos y categorías."
+            },
+            {
+                question: "Para recompensar la antigüedad en el servicio nacional de educación, se establece promoción periódica del personal docente y administrativo a las categorías sucesivas de acuerdo a una escala, a los acreedores a la 3da. Categoría, el porcentaje de bonificación que se asigna sobre el haber básico, es de:",
+                answers: [
+                    { text: "60%", correct: true },
+                    { text: "30%", correct: false },
+                    { text: "45%", correct: false },
+                    { text: "75%", correct: false }
+                ],
+                explanation: "La escala de bonificaciones por antigüedad del Reglamento de Escalafón asigna un incremento del 60% sobre el haber básico a quienes ascienden a la 3ra Categoría."
+            },
+            {
+                question: "los maestros inscritos en el Escalafón son inamovibles en la función docente. No podrán ser destituidos ni suspendidos en el ejercicio de sus funciones, salvo:",
+                answers: [
+                    { text: "por comisión de actos inmorales, indisciplinarios o delictuosos, previa sentencia después del proceso respectivo, en que se reconocerá defensa al acusado bajo pena de nulidad.", correct: true },
+                    { text: "Por atrasos frecuentes y expendio de bebidas alcohólicas ", correct: false },
+                    { text: "por comisión de actos inmorales, indisciplinarios o delictuosos, sin sentencia después del proceso respectivo, en que se reconocerá defensa al acusado bajo pena de nulidad.", correct: false },
+                    { text: "Ninguno", correct: false }
+                ],
+                explanation: "La inamovilidad docente es una garantía constitucional, la cual solo puede romperse mediante un proceso administrativo disciplinario formal con derecho a defensa y sentencia firme."
+            },
+            {
+                question: "De acuerdo al Escalafón Nacional del Servicio de Educación, Son maestros normalistas: :",
+                answers: [
+                    { text: "los que siguen el curso regular de formación pedagógica, en las escuelas o los institutos normales del Estado, y obtienen certificado profesional que los habilita para el ejercicio de la docencia, en los diversos ciclos del sistema escolar.", correct: true },
+                    { text: "careciendo de formación pedagógica regular, ingresan en el servicio docente en forma provisional, por razones de emergencia y a falta de elemento debidamente capacitado.", correct: false },
+                    { text: "los que después de 10 años de servicios docentes, aprueban un examen de capacidad para obtener mediante Resolución Suprema el título que determina su incorporación definitiva en la carrera del magisterio.", correct: false },
+                    { text: "Los egresados de las ex INS EIB", correct: false }
+                ],
+                explanation: "El maestro normalista es el egresado con formación técnica y metodológica completa de las Escuelas Superiores de Formación de Maestros (antiguas Normales)."
+            },
+            {
+                question: "De acuerdo al Escalafón Nacional del Servicio de Educación, Son maestros interinos: :",
+                answers: [
+                    { text: "careciendo de formación pedagógica regular, ingresan en el servicio docente en forma provisional, por razones de emergencia y a falta de elemento debidamente capacitado.", correct: true },
+                    { text: "los que siguen el curso regular de formación pedagógica, en las escuelas o los institutos normales del Estado, y obtienen certificado profesional que los habilita para el ejercicio de la docencia, en los diversos ciclos del sistema escolar.", correct: false },
+                    { text: "los que después de 10 años de servicios docentes, aprueban un examen de capacidad para obtener mediante Resolución Suprema el título que determina su incorporación definitiva en la carrera del magisterio.", correct: false },
+                    { text: "Los egresados de las ex INS EIB", correct: false }
+                ],
+                explanation: "Se consideran interinos a las personas que, sin poseer título pedagógico de normalista, asumen funciones de manera temporal ante la falta de personal titulado."
+            },
+            {
+                question: "De acuerdo al Escalafón Nacional del Servicio de Educación, Son maestros titulares :",
+                answers: [
+                    { text: "los maestros que después de 10 años de servicios docentes, aprueban un examen de capacidad para obtener mediante Resolución Suprema el título que determina su incorporación definitiva en la carrera del magisterio.", correct: true },
+                    { text: "los que siguen el curso regular de formación pedagógica, en las escuelas o los institutos normales del Estado, y obtienen certificado profesional que los habilita para el ejercicio de la docencia, en los diversos ciclos del sistema escolar.", correct: false },
+                    { text: "careciendo de formación pedagógica regular, ingresan en el servicio docente en forma provisional, por razones de emergencia y a falta de elemento debidamente capacitado.", correct: false },
+                    { text: "Los egresados de las ex INS EIB", correct: false }
+                ],
+                explanation: "Define la condición de titularidad para aquellos interinos consolidados a través de exámenes de capacidad aprobados tras una década de servicio comprobado."
+            }
+        ];
+
+        // Estado del Juego
+        let questions = [];
+        let currentIndex = 0;
+        let selectedMode = ''; // 'practice' o 'exam'
+        let userAnswers = {}; // Almacena índice de opción elegida { questionIndex: optionIndex }
+        let checkedAnswers = {}; // Para modo Práctica, si ya se comprobó { questionIndex: true }
+        let flaggedQuestions = {}; // Almacena estados de banderas { questionIndex: true/false }
+        let timerInterval;
+        let secondsElapsed = 0;
+
+        // Mezclar aleatoriamente las opciones para mayor reto pedagógico
+        function shuffle(array) {
+            return array.sort(() => Math.random() - 0.5);
+        }
+
+        // Inicializar preguntas
+        function initQuestions() {
+            questions = rawQuestions.map((q, index) => {
+                // Generamos copias de las respuestas y las mezclamos
+                const shuffeledAnswers = shuffle([...q.answers]);
+                return {
+                    id: index,
+                    question: q.question,
+                    answers: shuffeledAnswers,
+                    explanation: q.explanation
+                }
+            });
+        }
+
+        // Selección de Modo de Juego
+        function selectMode(mode) {
+            selectedMode = mode;
+            const startBtn = document.getElementById('startBtn');
+            startBtn.disabled = false;
+            startBtn.classList.remove('bg-gray-300', 'text-gray-500', 'cursor-not-allowed');
+            startBtn.classList.add('bg-blue-600', 'text-white', 'hover:bg-blue-700', 'shadow-md');
+            startBtn.innerText = `Iniciar en ${mode === 'practice' ? 'Modo Práctica' : 'Modo Simulacro'}`;
+
+            // Actualizar Badge en la barra de navegación
+            const badge = document.getElementById('navModeBadge');
+            if (mode === 'practice') {
+                badge.innerText = 'Modo Práctica';
+                badge.className = 'bg-blue-100 text-blue-800 text-xs font-bold px-2.5 py-1 rounded';
+            } else {
+                badge.innerText = 'Modo Simulacro';
+                badge.className = 'bg-purple-100 text-purple-800 text-xs font-bold px-2.5 py-1 rounded';
+            }
+        }
+
+        // Iniciar Examen
+        function startExam() {
+            initQuestions();
+            document.getElementById('welcomeScreen').classList.add('hidden');
+            document.getElementById('stickyNav').style.display = 'block';
+            document.getElementById('quizScreen').classList.remove('hidden');
+
+            // Iniciar Reloj
+            secondsElapsed = 0;
+            clearInterval(timerInterval);
+            timerInterval = setInterval(updateTimer, 1000);
+
+            // Cargar barra de navegación e interfaz
+            buildQuestionsGrid();
+            showQuestion(0);
+            updateStats();
+        }
+
+        // Actualizar Cronómetro
+        function updateTimer() {
+            secondsElapsed++;
+            const mins = Math.floor(secondsElapsed / 60).toString().padStart(2, '0');
+            const secs = (secondsElapsed % 60).toString().padStart(2, '0');
+            document.getElementById('timerDisplay').innerText = `${mins}:${secs}`;
+        }
+
+        // Construcción de la cuadrícula de preguntas
+        function buildQuestionsGrid() {
+            const grid = document.getElementById('questionsGrid');
+            grid.innerHTML = '';
+            questions.forEach((q, index) => {
+                const btn = document.createElement('button');
+                btn.id = `grid-btn-${index}`;
+                btn.className = 'w-10 h-10 rounded-lg text-sm font-bold border-2 flex items-center justify-center transition-all bg-white border-gray-200 text-gray-700 hover:border-blue-400';
+                btn.innerText = index + 1;
+                btn.onclick = () => showQuestion(index);
+                grid.appendChild(btn);
+            });
+        }
+
+        // Mostrar Pregunta Específica
+        function showQuestion(index) {
+            // Guardar índice actual
+            currentIndex = index;
+            const q = questions[index];
+
+            // Renderizar datos del nav sticky
+            document.getElementById('currentQuestionNum').innerText = index + 1;
+            const progressPct = ((index + 1) / questions.length) * 100;
+            document.getElementById('progressBar').style.width = `${progressPct}%`;
+
+            // Enunciado
+            document.getElementById('questionText').innerText = q.question;
+
+            // Renderizar Opciones de respuesta
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+
+            const isChecked = checkedAnswers[index] || false;
+            const userChoice = userAnswers[index];
+
+            q.answers.forEach((ans, optIndex) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-button w-full text-left p-4 rounded-xl flex items-center justify-between text-sm md:text-base';
+                btn.disabled = (selectedMode === 'practice' && isChecked);
+
+                // Texto de la opción
+                const textSpan = document.createElement('span');
+                textSpan.innerText = ans.text;
+                btn.appendChild(textSpan);
+
+                // Íconos e indicadores de estado
+                const iconContainer = document.createElement('div');
+                iconContainer.className = 'flex items-center space-x-2';
+                btn.appendChild(iconContainer);
+
+                // Lógica de coloreado
+                if (selectedMode === 'practice' && isChecked) {
+                    if (ans.correct) {
+                        btn.classList.add('correct');
+                        iconContainer.innerHTML = `
+                            <span class="text-xs text-emerald-600 font-bold uppercase mr-1">Correcto</span>
+                            <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0112 0z"></path></svg>
+                        `;
+                    } else if (optIndex === userChoice) {
+                        btn.classList.add('incorrect');
+                        iconContainer.innerHTML = `
+                            <span class="text-xs text-red-600 font-bold uppercase mr-1">Incorrecto</span>
+                            <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0112 0z"></path></svg>
+                        `;
+                    }
+                } else {
+                    if (optIndex === userChoice) {
+                        btn.classList.add('selected');
+                    }
+                }
+
+                btn.onclick = () => selectOption(optIndex);
+                container.appendChild(btn);
+            });
+
+            // Control de visibilidad del botón Comprobar (Solo Modo Práctica)
+            const checkBtn = document.getElementById('checkBtn');
+            if (selectedMode === 'practice' && userChoice !== undefined && !isChecked) {
+                checkBtn.classList.remove('hidden');
+            } else {
+                checkBtn.classList.add('hidden');
+            }
+
+            // Control de la visibilidad de la explicación
+            const expContainer = document.getElementById('explanationContainer');
+            if (selectedMode === 'practice' && isChecked) {
+                document.getElementById('explanationText').innerText = q.explanation;
+                expContainer.classList.remove('hidden');
+            } else {
+                expContainer.classList.add('hidden');
+            }
+
+            // Actualizar botones de navegación inferior
+            document.getElementById('prevBtn').disabled = (index === 0);
+            document.getElementById('prevBtn').className = index === 0
+                ? 'bg-gray-100 text-gray-400 font-bold py-2.5 px-4 rounded-lg cursor-not-allowed'
+                : 'bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-2.5 px-4 rounded-lg transition-colors';
+
+            const nextBtn = document.getElementById('nextBtn');
+            if (index === questions.length - 1) {
+                nextBtn.innerText = 'Verificar Todo';
+                nextBtn.className = 'bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-6 rounded-lg transition-colors';
+                nextBtn.onclick = () => finishExamPrompt();
+            } else {
+                nextBtn.innerText = 'Siguiente ➔';
+                nextBtn.className = 'bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-lg transition-colors';
+                nextBtn.onclick = () => nextQuestion();
+            }
+
+            // Actualizar botón de bandera/revisión
+            const flagBtn = document.getElementById('flagBtn');
+            if (flaggedQuestions[index]) {
+                flagBtn.classList.add('text-amber-500');
+                flagBtn.classList.remove('text-gray-400');
+                flagBtn.querySelector('svg').setAttribute('fill', 'currentColor');
+            } else {
+                flagBtn.classList.remove('text-amber-500');
+                flagBtn.classList.add('text-gray-400');
+                flagBtn.querySelector('svg').setAttribute('fill', 'none');
+            }
+
+            // Estilos del grid de navegación directa
+            updateGridStyles();
+        }
+
+        // Seleccionar una opción
+        function selectOption(optIndex) {
+            if (selectedMode === 'practice' && checkedAnswers[currentIndex]) return;
+            userAnswers[currentIndex] = optIndex;
+            showQuestion(currentIndex);
+            updateStats();
+        }
+
+        // Comprobar respuesta de forma inmediata (Modo Práctica)
+        function checkAnswer() {
+            checkedAnswers[currentIndex] = true;
+            showQuestion(currentIndex);
+            updateStats();
+        }
+
+        // Pregunta Anterior
+        function prevQuestion() {
+            if (currentIndex > 0) {
+                showQuestion(currentIndex - 1);
+            }
+        }
+
+        // Siguiente Pregunta
+        function nextQuestion() {
+            if (currentIndex < questions.length - 1) {
+                showQuestion(currentIndex + 1);
+            }
+        }
+
+        // Alternar Bandera de Revisión
+        function toggleFlag() {
+            flaggedQuestions[currentIndex] = !flaggedQuestions[currentIndex];
+            showQuestion(currentIndex);
+            updateStats();
+        }
+
+        // Actualizar estadísticas del panel
+        function updateStats() {
+            const answeredCount = Object.keys(userAnswers).length;
+            document.getElementById('statAnswered').innerText = `${answeredCount}/14`;
+
+            const flaggedCount = Object.values(flaggedQuestions).filter(Boolean).length;
+            document.getElementById('statFlagged').innerText = flaggedCount;
+        }
+
+        // Estilos del mapa de preguntas en la barra lateral
+        function updateGridStyles() {
+            questions.forEach((q, index) => {
+                const btn = document.getElementById(`grid-btn-${index}`);
+                if (!btn) return;
+
+                const isCurrent = index === currentIndex;
+                const isAnswered = userAnswers[index] !== undefined;
+                const isFlagged = flaggedQuestions[index];
+
+                // Limpiar clases
+                btn.className = 'w-10 h-10 rounded-lg text-sm font-bold border-2 flex items-center justify-center transition-all ';
+
+                if (isCurrent) {
+                    btn.classList.add('border-blue-600', 'bg-blue-50', 'text-blue-600', 'ring-2', 'ring-blue-200');
+                } else if (isFlagged) {
+                    btn.classList.add('border-amber-400', 'bg-amber-50', 'text-amber-600');
+                } else if (isAnswered) {
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-700');
+                } else {
+                    btn.classList.add('border-gray-200', 'bg-white', 'text-gray-700', 'hover:border-blue-400');
+                }
+            });
+        }
+
+        // Modal de Diálogo Personalizado
+        function showCustomModal(title, msg, onConfirm, onCancel = null) {
+            const modal = document.getElementById('customModal');
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalMessage').innerText = msg;
+
+            const confirmBtn = document.getElementById('modalConfirmBtn');
+            const cancelBtn = document.getElementById('modalCancelBtn');
+
+            confirmBtn.onclick = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                if (onConfirm) onConfirm();
+            };
+
+            cancelBtn.onclick = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                if (onCancel) onCancel();
+            };
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        // Aviso de salida de examen
+        function confirmExit() {
+            showCustomModal(
+                "¿Terminar Examen?",
+                "¿Está seguro de que desea abandonar el simulador? Perderá el progreso acumulado en esta sesión.",
+                () => {
+                    clearInterval(timerInterval);
+                    window.location.reload();
+                }
+            );
+        }
+
+        // Preguntar al usuario antes de calificar
+        function finishExamPrompt() {
+            const unanswered = questions.length - Object.keys(userAnswers).length;
+            let message = "¿Estás listo para finalizar y calificar tus respuestas?";
+            if (unanswered > 0) {
+                message = `Tienes todavía ${unanswered} preguntas sin responder. ¿Estás seguro de que deseas finalizar de todos modos?`;
+            }
+
+            showCustomModal(
+                "Finalizar Simulador",
+                message,
+                () => calculateAndShowResults()
+            );
+        }
+
+        // Cálculo de Resultados
+        function calculateAndShowResults() {
+            clearInterval(timerInterval);
+
+            // Ocultar sección de test
+            document.getElementById('quizScreen').classList.add('hidden');
+            document.getElementById('stickyNav').style.display = 'none';
+
+            // Calcular respuestas correctas
+            let correctCount = 0;
+            questions.forEach((q, index) => {
+                const userChoice = userAnswers[index];
+                if (userChoice !== undefined && q.answers[userChoice].correct) {
+                    correctCount++;
+                }
+            });
+
+            const totalQuestions = questions.length;
+            const percentage = Math.round((correctCount / totalQuestions) * 100);
+            const incorrectCount = totalQuestions - correctCount;
+
+            // Renderizar datos básicos
+            document.getElementById('resultsCorrect').innerText = correctCount;
+            document.getElementById('resultsIncorrect').innerText = incorrectCount;
+
+            // Tiempo finalizado
+            const mins = Math.floor(secondsElapsed / 60).toString().padStart(2, '0');
+            const secs = (secondsElapsed % 60).toString().padStart(2, '0');
+            document.getElementById('resultsTime').innerText = `${mins}:${secs}`;
+
+            // Puntuación en formato circular
+            document.getElementById('scorePercentage').innerText = `${percentage}%`;
+            const circle = document.getElementById('scoreRing');
+            const radius = circle.r.baseVal.value;
+            const circumference = radius * 2 * Math.PI;
+            const offset = circumference - (percentage / 100) * circumference;
+            circle.style.strokeDashoffset = offset;
+
+            // Definir veredicto
+            const verdict = document.getElementById('resultsVerdict');
+            if (percentage >= 70) {
+                verdict.innerText = 'Aprobado (Excelente)';
+                verdict.className = 'bg-emerald-100 text-emerald-800 font-bold uppercase px-3 py-1 rounded text-xs';
+            } else {
+                verdict.innerText = 'Reprobado (Requiere Repaso)';
+                verdict.className = 'bg-red-100 text-red-800 font-bold uppercase px-3 py-1 rounded text-xs';
+            }
+
+            // Fecha de finalización
+            const now = new Date();
+            document.getElementById('resultsDate').innerText = `Simulacro finalizado el ${now.toLocaleDateString()} a las ${now.toLocaleTimeString()}`;
+
+            // Mostrar pantalla de resultados
+            document.getElementById('resultsScreen').classList.remove('hidden');
+
+            // Renderizar el desglose de preguntas
+            renderDetailedReview();
+        }
+
+        // Renderizado del desglose detallado de las respuestas de examen
+        function renderDetailedReview() {
+            const container = document.getElementById('detailedReviewContainer');
+            container.innerHTML = '';
+
+            questions.forEach((q, index) => {
+                const userChoice = userAnswers[index];
+                const isCorrect = userChoice !== undefined && q.answers[userChoice].correct;
+
+                const itemDiv = document.createElement('div');
+                itemDiv.className = `p-5 rounded-xl border-l-4 ${isCorrect ? 'bg-emerald-50 border-emerald-500' : 'bg-red-50 border-red-500'} space-y-3`;
+
+                // Título e indicador de estado de pregunta
+                const header = document.createElement('div');
+                header.className = 'flex justify-between items-start';
+                header.innerHTML = `
+                    <h4 class="font-bold text-gray-800 text-sm md:text-base">Pregunta ${index + 1}: ${q.question}</h4>
+                    <span class="px-2 py-1 text-xs font-bold rounded uppercase ${isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">
+                        ${isCorrect ? 'Correcta' : 'Incorrecta'}
+                    </span>
+                `;
+                itemDiv.appendChild(header);
+
+                // Opciones del desglose
+                const optionsDiv = document.createElement('div');
+                optionsDiv.className = 'space-y-2 mt-2';
+                q.answers.forEach((ans, optIndex) => {
+                    const optSpan = document.createElement('div');
+                    optSpan.className = 'p-3 rounded-lg text-xs md:text-sm flex items-center justify-between ';
+
+                    if (ans.correct) {
+                        optSpan.className += 'bg-emerald-100 text-emerald-950 font-medium border border-emerald-300';
+                        optSpan.innerHTML = `<span>${ans.text}</span> <span class="text-xs font-bold text-emerald-700">(Correcta)</span>`;
+                    } else if (optIndex === userChoice && !ans.correct) {
+                        optSpan.className += 'bg-red-100 text-red-950 border border-red-200';
+                        optSpan.innerHTML = `<span>${ans.text}</span> <span class="text-xs font-bold text-red-700">(Tu selección)</span>`;
+                    } else {
+                        optSpan.className += 'bg-white text-gray-600 border border-gray-100';
+                        optSpan.innerText = ans.text;
+                    }
+
+                    optionsDiv.appendChild(optSpan);
+                });
+                itemDiv.appendChild(optionsDiv);
+
+                // Explicación
+                const explanation = document.createElement('div');
+                explanation.className = 'mt-3 p-3 bg-white/70 rounded-lg text-xs md:text-sm text-gray-700 border border-gray-200/50';
+                explanation.innerHTML = `<strong>Análisis técnico:</strong> ${q.explanation}`;
+                itemDiv.appendChild(explanation);
+
+                container.appendChild(itemDiv);
+            });
+        }
+
+        // Reiniciar Examen
+        function restartExam() {
+            userAnswers = {};
+            checkedAnswers = {};
+            flaggedQuestions = {};
+            currentIndex = 0;
+            document.getElementById('resultsScreen').classList.add('hidden');
+            startExam();
+        }
+    </script>
+<script src="protect.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,1649 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Examen de Ascenso - Currículum</title>
+    <style>
+        :root {
+            --primary-dark: #0A2342;
+            --primary-light: #173F5F;
+            --secondary: #3B82F6;
+            --accent: #10B981;
+            /* Verde éxito */
+            --danger: #EF4444;
+            /* Rojo error */
+            --warning: #F59E0B;
+            /* Amarillo revisión */
+            --bg-body: #F4F6F9;
+            --bg-card: #FFFFFF;
+            --text-main: #1F2937;
+            --text-muted: #6B7280;
+            --shadow-soft: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --shadow-hover: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* --- Header & Navbar --- */
+        header {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary-light));
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            position: relative;
+            z-index: 10;
+        }
+
+        .header-title h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .header-title p {
+            font-size: 0.85rem;
+            color: #D1D5DB;
+        }
+
+        .btn-inicio {
+            background: linear-gradient(135deg, #2563EB, #1D4ED8);
+            color: white;
+            text-decoration: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            transition: var(--transition);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-inicio:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(135deg, #1D4ED8, #1E3A8A);
+        }
+
+        .navbar-sticky {
+            position: sticky;
+            top: 0;
+            background: var(--bg-card);
+            padding: 0.8rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-soft);
+            z-index: 9;
+            border-bottom: 2px solid #E5E7EB;
+            display: none;
+            /* Visible only during quiz */
+        }
+
+        .progress-container {
+            flex-grow: 1;
+            margin: 0 2rem;
+        }
+
+        .progress-bar-bg {
+            background-color: #E5E7EB;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background-color: var(--secondary);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .timer {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            background: #F3F4F6;
+            padding: 0.4rem 1rem;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .timer.danger {
+            color: var(--danger);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        /* --- Main Layout --- */
+        main {
+            flex-grow: 1;
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* --- Screen 1: Home/Mode Selection --- */
+        #screen-home {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 60vh;
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .mode-cards {
+            display: flex;
+            gap: 2rem;
+            margin-top: 3rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .mode-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 2.5rem;
+            width: 320px;
+            box-shadow: var(--shadow-soft);
+            cursor: pointer;
+            transition: var(--transition);
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mode-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: linear-gradient(90deg, var(--secondary), var(--primary-light));
+        }
+
+        .mode-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+
+        .mode-card h2 {
+            color: var(--primary-dark);
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .mode-card p {
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+
+        .btn-mode {
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: var(--transition);
+        }
+
+        .btn-mode:hover {
+            background-color: #2563EB;
+        }
+
+        /* --- Screen 2: Quiz --- */
+        #screen-quiz {
+            display: none;
+            gap: 2rem;
+            align-items: flex-start;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .quiz-main {
+            flex-grow: 1;
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 2.5rem;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .quiz-sidebar {
+            width: 300px;
+            flex-shrink: 0;
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-soft);
+            position: sticky;
+            top: 100px;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid #E5E7EB;
+            padding-bottom: 1rem;
+        }
+
+        .question-number {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+
+        .mark-review {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: var(--warning);
+            font-weight: 600;
+            user-select: none;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 500;
+            margin-bottom: 2rem;
+            color: var(--text-main);
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: flex-start;
+            padding: 1rem 1.5rem;
+            border: 2px solid #E5E7EB;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: var(--transition);
+            background: #F9FAFB;
+        }
+
+        .option-label:hover:not(.disabled) {
+            border-color: #93C5FD;
+            background: #EFF6FF;
+        }
+
+        .option-label.selected {
+            border-color: var(--secondary);
+            background: #EFF6FF;
+        }
+
+        .option-label.correct {
+            border-color: var(--accent);
+            background: #ECFDF5;
+        }
+
+        .option-label.incorrect {
+            border-color: var(--danger);
+            background: #FEF2F2;
+        }
+
+        .option-label input[type="radio"] {
+            margin-top: 0.3rem;
+            margin-right: 1rem;
+            transform: scale(1.2);
+            cursor: pointer;
+        }
+
+        .option-text {
+            font-size: 1rem;
+            flex-grow: 1;
+        }
+
+        .feedback-panel {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            border-radius: var(--radius-md);
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+
+        .feedback-panel.success {
+            background-color: #ECFDF5;
+            border-left: 4px solid var(--accent);
+        }
+
+        .feedback-panel.error {
+            background-color: #FEF2F2;
+            border-left: 4px solid var(--danger);
+        }
+
+        .feedback-title {
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .feedback-title.success {
+            color: #065F46;
+        }
+
+        .feedback-title.error {
+            color: #991B1B;
+        }
+
+        .feedback-text {
+            font-size: 0.95rem;
+            color: var(--text-main);
+        }
+
+        .quiz-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2.5rem;
+            border-top: 1px solid #E5E7EB;
+            padding-top: 1.5rem;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            font-size: 0.95rem;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #D1D5DB;
+            color: var(--text-muted);
+        }
+
+        .btn-outline:hover:not(:disabled) {
+            border-color: var(--secondary);
+            color: var(--secondary);
+        }
+
+        .btn-primary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #2563EB;
+        }
+
+        .btn-check {
+            background: #8B5CF6;
+            color: white;
+        }
+
+        .btn-check:hover:not(:disabled) {
+            background: #7C3AED;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Sidebar Grid */
+        .sidebar-title {
+            font-size: 1rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .grid-questions {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .grid-item {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border-radius: 4px;
+            background: #F3F4F6;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: var(--transition);
+            border: 2px solid transparent;
+        }
+
+        .grid-item:hover {
+            border-color: var(--secondary);
+        }
+
+        .grid-item.active {
+            border-color: var(--primary-dark);
+            transform: scale(1.1);
+        }
+
+        .grid-item.answered {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .grid-item.review {
+            background: var(--warning);
+            color: white;
+        }
+
+        .sidebar-legend {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+        }
+
+        /* --- Screen 3: Results --- */
+        #screen-results {
+            display: none;
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 3rem;
+            box-shadow: var(--shadow-soft);
+            animation: fadeIn 0.5s ease;
+        }
+
+        .results-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .results-title {
+            font-size: 2rem;
+            color: var(--primary-dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .score-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 3rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 200px;
+            height: 200px;
+        }
+
+        .chart-svg {
+            transform: rotate(-90deg);
+            width: 100%;
+            height: 100%;
+        }
+
+        .chart-bg {
+            fill: none;
+            stroke: #E5E7EB;
+            stroke-width: 10;
+        }
+
+        .chart-progress {
+            fill: none;
+            stroke-width: 10;
+            stroke-linecap: round;
+            transition: stroke-dasharray 1.5s ease-out;
+        }
+
+        .chart-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .chart-percentage {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            line-height: 1;
+        }
+
+        .chart-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 0.2rem;
+        }
+
+        .stats-details {
+            background: #F9FAFB;
+            padding: 1.5rem 2.5rem;
+            border-radius: var(--radius-md);
+            border: 1px solid #E5E7EB;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+            gap: 2rem;
+        }
+
+        .stat-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .stat-val {
+            font-weight: 700;
+        }
+
+        .val-correct {
+            color: var(--accent);
+        }
+
+        .val-incorrect {
+            color: var(--danger);
+        }
+
+        .verdict {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-top: 2rem;
+            padding: 1rem;
+            border-radius: var(--radius-md);
+        }
+
+        .verdict.aprobado {
+            background: #ECFDF5;
+            color: #065F46;
+        }
+
+        .verdict.reprobado {
+            background: #FEF2F2;
+            color: #991B1B;
+        }
+
+        .detailed-review {
+            margin-top: 4rem;
+        }
+
+        .detailed-review h3 {
+            font-size: 1.5rem;
+            color: var(--primary-dark);
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #E5E7EB;
+            padding-bottom: 0.5rem;
+        }
+
+        .review-item {
+            background: #F9FAFB;
+            border: 1px solid #E5E7EB;
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .review-q-text {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .review-options p {
+            margin-bottom: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            font-size: 0.95rem;
+        }
+
+        .review-options .tu-respuesta {
+            border: 1px solid var(--danger);
+            background: #FEF2F2;
+        }
+
+        .review-options .respuesta-correcta {
+            border: 1px solid var(--accent);
+            background: #ECFDF5;
+            font-weight: 600;
+        }
+
+        .review-explanation {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px dashed #D1D5DB;
+            font-size: 0.9rem;
+            color: #4B5563;
+        }
+
+        /* --- Footer --- */
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-top: auto;
+        }
+
+        /* Animations & Responsiveness */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 992px) {
+            #screen-quiz {
+                flex-direction: column-reverse;
+            }
+
+            .quiz-sidebar {
+                width: 100%;
+                position: static;
+            }
+
+            .grid-questions {
+                grid-template-columns: repeat(10, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .grid-questions {
+                grid-template-columns: repeat(5, 1fr);
+            }
+
+            .header-title h1 {
+                font-size: 1.2rem;
+            }
+
+            .quiz-main {
+                padding: 1.5rem;
+            }
+
+            .score-container {
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+
+            header {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="header-title">
+            <h1>Diseño, desarrollo e innovación del currículum</h1>
+            <p>Capitulo Segundo-¿Qué significa el currículum? (J. Gimeno Sacristán)</p>
+        </div>
+        <a href="index.html" class="btn-inicio">INICIO</a>
+    </header>
+
+    <div class="navbar-sticky" id="navbar">
+        <div class="progress-info" style="font-weight: 600; color: var(--primary-dark);">
+            Progreso: <span id="nav-progress-text">0/30</span>
+        </div>
+        <div class="progress-container">
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="nav-progress-bar"></div>
+            </div>
+        </div>
+        <div class="timer" id="nav-timer">
+            ⏱️ <span id="time-display">00:00</span>
+        </div>
+    </div>
+
+    <main>
+        <!-- SCREEN 1: Home Selection -->
+        <section id="screen-home">
+            <h2 style="font-size: 2.2rem; color: var(--primary-dark); margin-bottom: 1rem;">Capitulo Segundo-¿Qué
+                significa el currículum? (J. Gimeno Sacristán)</h2>
+            <p style="color: var(--text-muted); max-width: 600px; font-size: 1.1rem;">
+                Selecciona el modo de evaluación. Las 30 preguntas han sido extraídas meticulosamente del texto "¿Qué
+                significa el currículum?" y estructuradas con un alto nivel de complejidad cognitiva.
+            </p>
+
+            <div class="mode-cards">
+                <div class="mode-card" onclick="startQuiz('practica')">
+                    <h2>Modo Práctica 📖</h2>
+                    <p>Ideal para el estudio profundo. Recibe retroalimentación inmediata, explicaciones técnicas por
+                        cada pregunta y sin límite de tiempo estricto.</p>
+                    <button class="btn-mode">Iniciar Práctica</button>
+                </div>
+
+                <div class="mode-card" onclick="startQuiz('simulacro')">
+                    <h2>Modo Simulacro ⏱️</h2>
+                    <p>Evalúa tus conocimientos bajo presión. 45 minutos de límite, sin respuestas reveladas hasta el
+                        final y reporte estadístico detallado.</p>
+                    <button class="btn-mode" style="background-color: var(--primary-light);">Iniciar Simulacro</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCREEN 2: Quiz -->
+        <section id="screen-quiz">
+            <div class="quiz-main">
+                <div class="question-header">
+                    <div class="question-number">Pregunta <span id="q-current">1</span> de <span id="q-total">30</span>
+                    </div>
+                    <label class="mark-review">
+                        <input type="checkbox" id="chk-review" onchange="toggleReview()"> Marcar para revisión 🚩
+                    </label>
+                </div>
+
+                <div class="question-text" id="question-text">
+                    <!-- Pregunta cargada por JS -->
+                </div>
+
+                <div class="options-grid" id="options-container">
+                    <!-- Opciones cargadas por JS -->
+                </div>
+
+                <div class="feedback-panel" id="feedback-panel">
+                    <div class="feedback-title" id="feedback-title"></div>
+                    <div class="feedback-text" id="feedback-text"></div>
+                </div>
+
+                <div class="quiz-controls">
+                    <button class="btn btn-outline" id="btn-prev" onclick="navigate(-1)">Anterior</button>
+                    <button class="btn btn-check" id="btn-check" onclick="checkAnswer()" style="display:none;">Comprobar
+                        Respuesta</button>
+                    <button class="btn btn-primary" id="btn-next" onclick="navigate(1)">Siguiente</button>
+                    <button class="btn btn-primary" id="btn-finish" onclick="finishQuiz()"
+                        style="display:none; background-color: var(--accent);">Finalizar Examen</button>
+                </div>
+            </div>
+
+            <aside class="quiz-sidebar">
+                <div class="sidebar-title">Panel de Navegación</div>
+                <div class="grid-questions" id="grid-container">
+                    <!-- Cuadrícula generada por JS -->
+                </div>
+
+                <div class="sidebar-legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #F3F4F6; border: 1px solid #D1D5DB;"></div> Sin
+                        responder
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: var(--secondary);"></div> Respondida
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: var(--warning);"></div> En revisión
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color"
+                            style="background: transparent; border: 2px solid var(--primary-dark);"></div> Actual
+                    </div>
+                </div>
+            </aside>
+        </section>
+
+        <!-- SCREEN 3: Results -->
+        <section id="screen-results">
+            <div class="results-header">
+                <h2 class="results-title">Reporte de Resultados</h2>
+                <p>Análisis de tu desempeño en el Simulador de Ascenso</p>
+            </div>
+
+            <div class="score-container">
+                <div class="chart-container">
+                    <svg class="chart-svg" viewBox="0 0 100 100">
+                        <circle class="chart-bg" cx="50" cy="50" r="40"></circle>
+                        <circle class="chart-progress" id="svg-progress" cx="50" cy="50" r="40" strokeDasharray="251.2"
+                            strokeDashoffset="251.2" stroke="#10B981"></circle>
+                    </svg>
+                    <div class="chart-text">
+                        <div class="chart-percentage" id="res-percentage">0%</div>
+                        <div class="chart-label">Aciertos</div>
+                    </div>
+                </div>
+
+                <div class="stats-details">
+                    <div class="stat-row">
+                        <span>Total de Preguntas:</span>
+                        <span class="stat-val">30</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>Respuestas Correctas:</span>
+                        <span class="stat-val val-correct" id="res-correct">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>Respuestas Incorrectas/Omitidas:</span>
+                        <span class="stat-val val-incorrect" id="res-incorrect">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>Tiempo Utilizado:</span>
+                        <span class="stat-val" id="res-time">00:00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="verdict" id="res-verdict"></div>
+
+            <div class="detailed-review" id="detailed-review-container">
+                <h3>Revisión Rigurosa de Preguntas</h3>
+                <div id="review-list">
+                    <!-- Lista de revisión generada por JS -->
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 3rem;">
+                <button class="btn btn-primary" onclick="location.reload()">Volver a Intentar</button>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        Créditos: camino hacia la excelencia-67366949
+    </footer>
+
+    <script>
+        // --- BASE DE DATOS DE PREGUNTAS (Estrictamente basadas en el PDF) ---
+        const rawQuestions = [
+            {
+                q: "Desde su origen en la época romana referido al 'cursus honorum', ¿cómo se bifurcó conceptualmente el término currículum en el idioma?",
+                options: [
+                    "Se limitó exclusivamente a los logros pasados de un ciudadano en el ámbito laboral.",
+                    "Se bifurcó en el recorrido de la vida (currículum vitae) y en la carrera del estudiante, referida a los contenidos ordenados que debe superar.",
+                    "Se dividió en el Trivium para la enseñanza básica y el Cuadrivium para la enseñanza superior.",
+                    "Derivó en un sentido puramente burocrático para la administración de las magistraturas romanas y los comicios."
+                ],
+                correctIndex: 1,
+                explanation: "El texto indica explícitamente que el concepto se bifurca en dos sentidos: por un lado, el recorrido de la vida y logros (currículum vitae); por otro, la carrera del estudiante, referida a los contenidos, su organización y el orden para superarlos."
+            },
+            {
+                q: "Según Gimeno Sacristán, ¿cuál es la paradoja principal que produce el currículum en la práctica pedagógica?",
+                options: [
+                    "Une a los docentes y alumnos en un proyecto común, pero los aísla de las demandas de la sociedad exterior.",
+                    "Promueve la asimilación cultural igualitaria, pero genera disparidad en los resultados académicos.",
+                    "Desempeña una función organizadora y unificadora de la enseñanza, pero simultáneamente refuerza las fronteras y murallas que delimitan sus componentes (las asignaturas).",
+                    "Fomenta la autonomía profesional del maestro, pero restringe la capacidad de decisión metodológica del estudiante."
+                ],
+                correctIndex: 2,
+                explanation: "El autor menciona textualmente que el currículum desempeña una doble función (organizadora y unificadora), a la vez que produce la paradoja de que en él se refuerzan las fronteras que delimitan sus componentes, como la separación entre asignaturas."
+            },
+            {
+                q: "En el contexto de la escolarización moderna, el currículum, junto con los conceptos de clase, método y grado, estructuraron una maquinaria reguladora. ¿Cuál fue el aporte específico del hallazgo del 'grado' o curso?",
+                options: [
+                    "Establecer unidades de tiempo menores dentro de la escolaridad total para regular los contenidos en un orden secuencial correspondido con la edad.",
+                    "Clasificar a los alumnos exclusivamente según sus aptitudes intelectuales.",
+                    "Proporcionar un esquema de actividad regulada reproducible y transmisible para el docente.",
+                    "Delimitar los territorios de las asignaturas científicas separándolas de las humanísticas."
+                ],
+                correctIndex: 0,
+                explanation: "El grado o curso permitió establecer una sucesión de tramos ordenados (como una escalera) que corresponden a la edad, regulando el tiempo global de la escolaridad y dando coherencia vertical."
+            },
+            {
+                q: "¿Por qué el autor afirma que el currículum es un 'contenedor no neutro'?",
+                options: [
+                    "Porque su diseño siempre requiere la aprobación de todos los sectores políticos sin excepción.",
+                    "Porque está constituido por ciencias exactas que no admiten interpretaciones subjetivas.",
+                    "Porque definir sus contenidos no es sólo un problema técnico, sino que conlleva opciones respecto a intereses, modelos de sociedad y valoraciones del conocimiento.",
+                    "Porque se aplica de manera uniforme a todos los estudiantes sin considerar su contexto sociocultural."
+                ],
+                correctIndex: 2,
+                explanation: "El autor sostiene que el currículum no es algo neutro o inamovible, sino un territorio controvertido donde tomar decisiones implica opciones ideológicas, intereses y modelos de sociedad, no siendo un mero problema técnico."
+            },
+            {
+                q: "Respecto a la cultura escolar, el texto menciona que el conocimiento de un tema (por ejemplo, 'La atmósfera') impartido en clase no es idéntico a la ciencia abstracta. ¿Por qué ocurre esto?",
+                options: [
+                    "Debido a la falta de preparación científica del profesorado en las diferentes especialidades.",
+                    "Porque la ciencia en abstracto no posee valor real hasta que es evaluada con pruebas objetivas.",
+                    "Porque los alumnos carecen de las estructuras cognitivas necesarias para comprender la ciencia pura.",
+                    "Porque sufre una intermediación didáctica donde es modelado por usos y contextos escolares, creando configuraciones cognitivas específicas."
+                ],
+                correctIndex: 3,
+                explanation: "La cultura que ocupa el currículum es una construcción 'curricularizada'. Forquin y el autor señalan que la intermediación didáctica impone saberes escolares específicos modelados por códigos institucionales, no ciencia en abstracto."
+            },
+            {
+                q: "En el abismo teleológico entre el proyecto educativo ideado y la realidad del currículum, ¿qué suele ocurrir con los fines generales de la educación (ej. emancipación, liberación)?",
+                options: [
+                    "Se alcanzan de manera silente a través de la instrucción dogmática.",
+                    "Chocan con prácticas escolares más preocupadas por el éxito académico, quedando reducidos a referentes transversales grandilocuentes pero a menudo inútiles.",
+                    "Se convierten en el único criterio de evaluación válido para medir el progreso del sistema educativo.",
+                    "Son completamente eliminados por las normativas de la Administración educativa."
+                ],
+                correctIndex: 1,
+                explanation: "El autor señala que la carga utópica del proyecto choca con las prácticas escolares enclaustradas en el éxito escolar, concediendo a los fines generales apenas el papel inútil de 'referentes transversales'."
+            },
+            {
+                q: "Siguiendo la visión procesual del currículum (Grundy), ¿en qué fase el currículum deja de ser un mero plan propuesto?",
+                options: [
+                    "Cuando se establecen las normativas por parte del Ministerio de Educación.",
+                    "Cuando se traduce en efectos comprobables y comprobados en el rendimiento escolar.",
+                    "Cuando es interpretado y asumido por el profesorado y plasmado en los materiales curriculares.",
+                    "Cuando los estudiantes asimilan las concepciones previas."
+                ],
+                correctIndex: 2,
+                explanation: "El texto indica que el currículum (plano oficial/proyecto) deja de ser un plan cuando se interpreta y es asumido o traducido por el profesorado y los materiales curriculares."
+            },
+            {
+                q: "Si la influencia efectiva sobre los estudiantes difiere de las intenciones de quienes diseñan la enseñanza, ¿hacia dónde debe desplazar su centro de gravedad una teoría del currículum?",
+                options: [
+                    "Desde el aprendizaje hacia la enseñanza y los métodos disciplinarios.",
+                    "Desde la planificación burocrática hacia la inspección educativa.",
+                    "Desde la enseñanza al aprendizaje, de lo que se pretende a lo que se logra en la realidad.",
+                    "Desde la elaboración de textos escolares a la creación de normativas más estrictas."
+                ],
+                correctIndex: 2,
+                explanation: "El autor argumenta que para apreciar lo que de verdad se consigue, la atención debe desplazarse 'desde la enseñanza al aprendizaje, de los que enseñan a quienes aprenden, de lo que se pretende a lo que se logra'."
+            },
+            {
+                q: "En el contexto de la 'orientación racional moderna' y apoyándose en Habermas, ¿dónde tiende a encontrar su reflejo el valor práctico del saber en la actualidad?",
+                options: [
+                    "En su capacidad emancipadora y para mejorar la moral de las personas.",
+                    "En la productividad económica y su aplicación utilitaria a actividades laborales y tecnológicas.",
+                    "En la contemplación filosófica y el desarrollo de la racionalidad pura.",
+                    "En la preservación dogmática de la cultura clásica."
+                ],
+                correctIndex: 1,
+                explanation: "Habermas (citado en el texto) advierte que el valor práctico del saber ya no reside en mejorar a las personas para una vida libre, sino que se ha vuelto utilitario, encontrando reflejo en la productividad económica."
+            },
+            {
+                q: "¿Qué función deben cumplir las Administraciones educativas respecto al texto curricular, en lugar de suplir las funciones de los intérpretes (profesores), según Gimeno Sacristán?",
+                options: [
+                    "Imponer métodos pedagógicos estandarizados inflexibles.",
+                    "Fiscalizar exclusivamente los efectos comprobables del alumno.",
+                    "Crear un buen texto, establecer condiciones y proporcionar medios, ilustrando con ejemplos convincentes.",
+                    "Sustituir los libros de texto por normativas técnicas vinculantes."
+                ],
+                correctIndex: 2,
+                explanation: "Se afirma que las administraciones no pueden ir más allá de crear un buen texto; en vez de suplir a los intérpretes, tendrían que 'crear condiciones y proporcionar medios', además de ilustrar con ejemplos."
+            },
+            {
+                q: "Dentro de las orientaciones curriculares básicas, ¿qué elemento es central en el enfoque 'reproductor tradicional' como agente de desarrollo del currículum?",
+                options: [
+                    "La experiencia previa y subjetiva del estudiante.",
+                    "El debate democrático en el aula.",
+                    "El libro de texto y su posición monopolística de la información.",
+                    "La asimilación de competencias tecnológicas utilitarias."
+                ],
+                correctIndex: 2,
+                explanation: "En la pulsión reproductora tradicional, el texto destaca el papel central del 'libro de texto en el desarrollo del currículum, su posición monopolística de la información o del conocimiento en las aulas'."
+            },
+            {
+                q: "Según el texto, ¿qué provocan las dimensiones o aspectos estructuradores del currículum (tiempo, especialización, clasificaciones) en la práctica escolar?",
+                options: [
+                    "Son invisibles en la práctica, formando un 'habitus' que prefigura lo que parece normal hacer.",
+                    "Generan un rechazo inmediato por parte de los docentes debido a su rigidez.",
+                    "Fomentan la interdisciplinariedad eliminando de inmediato las asignaturas.",
+                    "Dependen exclusivamente de la voluntad momentánea del profesor."
+                ],
+                correctIndex: 0,
+                explanation: "Las dimensiones estructurantes tienen su origen en la tradición, cristalizan en la formación del 'habitus' y, en buena medida, son 'implícitas para quienes actúan en la práctica; son invisibles' (se dan por sentadas)."
+            },
+            {
+                q: "En el análisis histórico, ¿en qué universidad hace su primera aparición el término currículum en el ámbito pedagógico, impulsado por académicos calvinistas?",
+                options: [
+                    "Universidad de París.",
+                    "Universidad de Bolonia.",
+                    "Universidad de Glasgow.",
+                    "Universidad de Oxford."
+                ],
+                correctIndex: 2,
+                explanation: "El texto cita específicamente que su aparición y uso en el ámbito pedagógico se sitúa en la 'Universidad de Glasgow a la cual llegó de la mano de académicos calvinistas procedentes de Ginebra'."
+            },
+            {
+                q: "¿Qué crítica formula el autor a los enfoques de carácter tecnocrático sobre el currículum?",
+                options: [
+                    "Que son demasiado flexibles y carecen de rigor científico.",
+                    "Que esconden sus opciones culturales, epistémicas y políticas detrás de argumentos técnicos que no aclaran los conflictos subyacentes.",
+                    "Que promueven abiertamente la lucha de clases dentro de la escuela.",
+                    "Que se centran excesivamente en las concepciones constructivistas del aprendizaje."
+                ],
+                correctIndex: 1,
+                explanation: "Gimeno Sacristán (apoyándose en Apple) argumenta que los enfoques tecnocráticos 'esconden sus opciones culturales, epistémicas y políticas en argumentos técnicos' en un currículum que en realidad es un campo de batalla."
+            },
+            {
+                q: "Desde el 'giro constructivista' mencionado en el texto (Bruner, Dewey), ¿cómo debe ser concebido el aprendizaje frente a la cultura escolar?",
+                options: [
+                    "Como una asimilación mecánica y pasiva del canon cultural incuestionable.",
+                    "Como un proceso exclusivo de preparación para la inserción laboral inmediata.",
+                    "Como un proceso de depuración y enriquecimiento donde lo nuevo interacciona con los significados previos y la cultura de referencia del sujeto.",
+                    "Como una tabula rasa donde la cultura escolar borra las concepciones erróneas del alumno."
+                ],
+                correctIndex: 2,
+                explanation: "El texto señala que el aprendizaje en el constructivismo es un proceso de 'elaboración y reconstrucción interna en el que lo nuevo interacciona con los significados previos', partiendo de donde esté el alumno."
+            },
+            {
+                q: "¿Qué comprende el concepto de currículum desde la perspectiva de Bernstein citada en el texto?",
+                options: [
+                    "Exclusivamente el plan de estudios publicado en los boletines oficiales.",
+                    "Todo lo que ocupa el tiempo escolar, superando los límites de los contenidos tradicionales de las asignaturas.",
+                    "Las normas de comportamiento dictadas por la dirección escolar.",
+                    "El recorrido académico de los profesores."
+                ],
+                correctIndex: 1,
+                explanation: "El autor cita a Bernstein para indicar que el currículum, en términos prácticos, lo conforma 'todo lo que ocupa el tiempo escolar', siendo algo más que los contenidos de las áreas escolares."
+            },
+            {
+                q: "Respecto a la mediación cultural, ¿qué dos tradiciones amparan a los profesores y a los libros de texto, respectivamente?",
+                options: [
+                    "Las corrientes psicológicas y las normativas estatales.",
+                    "Las especialidades disciplinarias (para profesores) y una política editorial y cultural que trasciende la enseñanza (para los textos).",
+                    "El dogmatismo pedagógico y la libertad de cátedra.",
+                    "La pedagogía crítica y la filosofía analítica."
+                ],
+                correctIndex: 1,
+                explanation: "El texto especifica que los profesores se nutren de tradiciones asentadas en las 'disciplinas escolares en las que están socializados', mientras que tras los textos hay 'una política editorial y cultural más allá de las intenciones de servir a la enseñanza'."
+            },
+            {
+                q: "Según el texto, la ideología progresista en educación introdujo una paradoja al universalizar la escolaridad. ¿Cuál fue el resultado sociológico de esta prolongación?",
+                options: [
+                    "La homogenización absoluta de los resultados académicos.",
+                    "La entrada al sistema educativo de capas de población con orígenes, aspiraciones y destinos socioculturales distintos, creando un magma diverso.",
+                    "La desaparición de los fracasos escolares.",
+                    "La abolición del concepto de currículum oficial."
+                ],
+                correctIndex: 1,
+                explanation: "Al defender la universalización, 'ha dado lugar a que en el sistema educativo tengan cabida capas de población con orígenes socioculturales distintos, con posibilidades, aspiraciones y destinos diferentes'."
+            },
+            {
+                q: "En la Edad Media, el currículum se prefiguró mediante el 'Trivium' y el 'Cuadrivium'. ¿Qué diferenciaba fundamentalmente a estos dos grupos de saberes?",
+                options: [
+                    "El Trivium era para la nobleza y el Cuadrivium para el clero.",
+                    "El Trivium se enfocaba en los modos de adquirir el conocimiento (instrumentales), mientras que el Cuadrivium tenía un carácter más aplicado.",
+                    "El Trivium era estrictamente teológico y el Cuadrivium literario.",
+                    "El Trivium se impartía en latín y el Cuadrivium en lenguas vernáculas."
+                ],
+                correctIndex: 1,
+                explanation: "El texto diferencia: el Trivium (Gramática, Retórica, Dialéctica) refiere a modos de adquirir conocimiento (instrumentales), y el Cuadrivium (Astronomía, Geometría, Aritmética, Música) tenía un fin más pragmático/aplicado."
+            },
+            {
+                q: "¿Cuál fue uno de los efectos de regular el tiempo y agrupar a los sujetos en clases durante la génesis de la escolarización moderna?",
+                options: [
+                    "Se diluyeron las fronteras de las asignaturas creando una única ciencia global.",
+                    "Facilitó la regulación de la variedad del alumnado y delimitó lo normal de lo anormal estableciendo estándares de éxito y fracaso.",
+                    "Eliminó la necesidad de contar con métodos pedagógicos reproducibles.",
+                    "Permitió a cada estudiante avanzar sin restricciones temporales según su ritmo biológico."
+                ],
+                correctIndex: 1,
+                explanation: "La agrupación en clases y la graduación proporcionó un estándar respecto al cual 'se juzgará lo que se considerará el éxito y el fracaso, lo normal y lo anormal' facilitando regular la variedad del alumnado."
+            },
+            {
+                q: "¿En qué década cobra su máxima presencia el término currículum en la producción literaria española (según registros ISBN mencionados)?",
+                options: [
+                    "En los años setenta, con la Ley General de Educación.",
+                    "En los años ochenta, impulsado por la Real Academia.",
+                    "En la década de los noventa, coincidiendo con la LOGSE y traducciones anglosajonas.",
+                    "A partir del año 2006, impulsado por la LOE."
+                ],
+                correctIndex: 2,
+                explanation: "El gráfico y texto indican que el salto más destacable 'tiene lugar en la década de los noventa' debido a la LOGSE (1990) y a influencias anglosajonas."
+            },
+            {
+                q: "La distinción entre 'sentido' y 'significado' en el proceso educativo (enseñar vs aprender) nos lleva a concluir que:",
+                options: [
+                    "La enseñanza garantiza matemáticamente el aprendizaje deseado.",
+                    "El resultado de la educación depende únicamente de la voluntad del maestro.",
+                    "La asimilación de la cultura es simétrica a la intención de transmitirla.",
+                    "El sentido para quien educa no produce efectos exactamente simétricos en el significado construido por quien recibe la influencia."
+                ],
+                correctIndex: 3,
+                explanation: "El texto argumenta que 'la proposición y el despliegue de los contenidos e intenciones de la enseñanza no lleva aparejados procesos exactamente simétricos en la adquisición de aprendizajes'."
+            },
+            {
+                q: "¿A qué se refiere el autor cuando afirma que el conocimiento escolar es una 'intermediación'?",
+                options: [
+                    "A que los estudiantes deben mediar en los conflictos de aula.",
+                    "A que no se transmite ciencia pura, sino una cultura elaborada didácticamente para ser asimilable por receptores determinados.",
+                    "A que el profesor es un actor pasivo entre el Estado y la familia.",
+                    "A que la escuela funciona como intermediaria laboral para las empresas."
+                ],
+                correctIndex: 1,
+                explanation: "Señala que 'la ciencia, el saber, exigen de alguna elaboración didáctica para su transmisión eficaz', creando saberes escolares específicos; es decir, no se enseña la ciencia abstracta directamente."
+            },
+            {
+                q: "Frente a las críticas al conocimiento escolar, ¿qué error han cometido algunos sectores 'progresistas' según el autor?",
+                options: [
+                    "Defender a ultranza el aprendizaje memorístico.",
+                    "Equiparar la escuela con una empresa capitalista y exigir productividad.",
+                    "Al identificar conocimiento escolar con cultura, han negado el valor de toda cultura al rechazar una cultura escolar empobrecida.",
+                    "Proponer el monopolio del libro de texto."
+                ],
+                correctIndex: 2,
+                explanation: "El autor advierte que al identificar las formas escolares con la cultura general, algunos progresistas 'han arrojado a la criatura al agua sucia... han negado el valor de toda cultura al rechazar una mala y empobrecida cultura escolar'."
+            },
+            {
+                q: "En el esquema de la 'Visión procesual del currículum', ¿cuál es el nivel número 5?",
+                options: [
+                    "Currículum interpretado por el profesorado.",
+                    "Proyecto educativo o texto curricular.",
+                    "Currículum realizado en prácticas.",
+                    "Efectos comprobables y comprobados (rendimiento escolar)."
+                ],
+                correctIndex: 3,
+                explanation: "Basado en la explicación de las fases y la Figura 4, el último plano (5) se refiere a 'los resultados educativos escolares comprobables y comprobados que se reflejan en el rendimiento escolar'."
+            },
+            {
+                q: "La incorporación del concepto currículum en la modernidad tuvo lugar bajo qué tipo de supuestos predominantes de la sociedad:",
+                options: [
+                    "Supuestos libertarios e individualistas.",
+                    "Supuestos eficientistas acerca de la escolarización y la sociedad.",
+                    "Supuestos puramente lúdicos y de recreación.",
+                    "Supuestos místicos sobre el desarrollo espiritual."
+                ],
+                correctIndex: 1,
+                explanation: "El autor establece explícitamente: 'La incorporación del concepto currículum tiene lugar bajo los supuestos eficientistas acerca de la escolarización y de la eficiencia de la sociedad, en general'."
+            },
+            {
+                q: "¿Qué implica la 'pulsión utópica' inherente a la educación cuando se plasma en el currículum?",
+                options: [
+                    "Garantiza el éxito estadístico en las pruebas estandarizadas.",
+                    "Genera una dinámica estática y de estricta conformidad con el status quo.",
+                    "Introduce una dinámica conflictiva por el choque entre el afán transformador del proyecto ideado y las prácticas reduccionistas de la escuela.",
+                    "Elimina automáticamente la brecha entre el currículum oficial y el realizado."
+                ],
+                correctIndex: 2,
+                explanation: "Se menciona que 'esa carga utópica introduce una dinámica conflictiva' porque los propósitos generales chocan con las prácticas educativas encerradas en los moldes dominantes de la escolaridad."
+            },
+            {
+                q: "Desde el punto de vista del autor, proponer una educación que afiance 'principios de racionalidad' o capacite para la 'deliberación democrática' es un ejemplo de:",
+                options: [
+                    "Demandas tecnocráticas inalcanzables.",
+                    "El currículum más allá de los límites estrictos de los contenidos de asignaturas.",
+                    "Un error del constructivismo psicológico.",
+                    "Los métodos disciplinarios heredados del calvinismo."
+                ],
+                correctIndex: 1,
+                explanation: "Estas son acciones propuestas en la sección 'Más allá de los contenidos. El currículum entre el ser y el deber ser', justificando que los objetivos educativos superan las asignaturas académicas tradicionales."
+            },
+            {
+                q: "En la lectura se vincula la emergencia de 'configuraciones cognitivas específicas' o 'saberes escolares' con el concepto de:",
+                options: [
+                    "Abismo teleológico.",
+                    "Intermediación didáctica.",
+                    "Orientación racional moderna.",
+                    "Currículum nulo."
+                ],
+                correctIndex: 1,
+                explanation: "Se cita a Forquin señalando que 'La intermediación didáctica (...) impone la emergencia de configuraciones cognitivas específicas, los típicos saberes escolares'."
+            },
+            {
+                q: "¿Cuál de los siguientes no es considerado un agente mediador inmediato de la cultura escolar según el texto?",
+                options: [
+                    "El libro de texto.",
+                    "El profesorado.",
+                    "Las Administraciones públicas al nivel de la inspección fiscal.",
+                    "Los materiales didácticos."
+                ],
+                correctIndex: 2,
+                explanation: "El autor subraya que 'existen agentes culturales mediadores, como los profesores, los libros de texto y demás materiales didácticos'. La Administración dicta normas, pero los mediadores inmediatos entre saber abstracto y el alumno son los mencionados."
+            }
+        ];
+
+        // --- ESTADO DE LA APLICACIÓN ---
+        let questions = [];
+        let currentMode = ''; // 'practica' o 'simulacro'
+        let currentIndex = 0;
+        let userAnswers = new Array(30).fill(null);
+        let markedForReview = new Set();
+
+        let timerInterval;
+        let secondsElapsed = 0;
+        const TIME_LIMIT = 45 * 60; // 45 minutos para simulacro
+
+        // --- INICIALIZACIÓN ---
+        function shuffle(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex != 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        function startQuiz(mode) {
+            currentMode = mode;
+
+            // Preparar preguntas
+            questions = shuffle([...rawQuestions]).slice(0, 30);
+            userAnswers = new Array(30).fill(null);
+            markedForReview.clear();
+            currentIndex = 0;
+            secondsElapsed = 0;
+
+            // UI Setup
+            document.getElementById('screen-home').style.display = 'none';
+            document.getElementById('screen-quiz').style.display = 'flex';
+            document.getElementById('navbar').style.display = 'flex';
+
+            if (currentMode === 'practica') {
+                document.getElementById('btn-check').style.display = 'inline-block';
+            } else {
+                document.getElementById('btn-check').style.display = 'none';
+            }
+
+            buildGrid();
+            loadQuestion();
+            startTimer();
+        }
+
+        // --- LÓGICA DEL CUESTIONARIO ---
+        function loadQuestion() {
+            const q = questions[currentIndex];
+
+            // Header Info
+            document.getElementById('q-current').textContent = currentIndex + 1;
+            document.getElementById('chk-review').checked = markedForReview.has(currentIndex);
+
+            // ProgressBar
+            const progress = ((currentIndex) / 30) * 100;
+            document.getElementById('nav-progress-bar').style.width = `${progress}%`;
+            let answeredCount = userAnswers.filter(a => a !== null).length;
+            document.getElementById('nav-progress-text').textContent = `${answeredCount}/30`;
+
+            // Question Text
+            document.getElementById('question-text').textContent = `${currentIndex + 1}. ${q.q}`;
+
+            // Options
+            const optsContainer = document.getElementById('options-container');
+            optsContainer.innerHTML = '';
+
+            q.options.forEach((optText, index) => {
+                const isSelected = userAnswers[currentIndex] === index;
+
+                const label = document.createElement('label');
+                label.className = `option-label ${isSelected ? 'selected' : ''}`;
+                label.id = `opt-label-${index}`;
+
+                // Si es práctica y ya se comprobó, deshabilitar
+                const isPracticaChecked = currentMode === 'practica' && q.isChecked;
+                if (isPracticaChecked) {
+                    label.classList.add('disabled');
+                    label.style.pointerEvents = 'none';
+                    if (index === q.correctIndex) label.classList.add('correct');
+                    if (isSelected && index !== q.correctIndex) label.classList.add('incorrect');
+                }
+
+                const input = document.createElement('input');
+                input.type = 'radio';
+                input.name = 'question-option';
+                input.value = index;
+                input.checked = isSelected;
+                if (isPracticaChecked) input.disabled = true;
+
+                input.addEventListener('change', () => selectOption(index));
+
+                const span = document.createElement('span');
+                span.className = 'option-text';
+                span.textContent = optText;
+
+                label.appendChild(input);
+                label.appendChild(span);
+                optsContainer.appendChild(label);
+            });
+
+            // Navigation Buttons
+            document.getElementById('btn-prev').disabled = currentIndex === 0;
+
+            if (currentIndex === 29) {
+                document.getElementById('btn-next').style.display = 'none';
+                document.getElementById('btn-finish').style.display = 'inline-block';
+            } else {
+                document.getElementById('btn-next').style.display = 'inline-block';
+                document.getElementById('btn-finish').style.display = 'none';
+            }
+
+            // Feedback Panel logic
+            const fbPanel = document.getElementById('feedback-panel');
+            if (currentMode === 'practica' && q.isChecked) {
+                showFeedback(q);
+                document.getElementById('btn-check').disabled = true;
+            } else {
+                fbPanel.style.display = 'none';
+                document.getElementById('btn-check').disabled = userAnswers[currentIndex] === null;
+            }
+
+            updateGridSelection();
+        }
+
+        function selectOption(optIndex) {
+            if (currentMode === 'practica' && questions[currentIndex].isChecked) return;
+
+            userAnswers[currentIndex] = optIndex;
+
+            document.querySelectorAll('.option-label').forEach((lbl, i) => {
+                if (i === optIndex) lbl.classList.add('selected');
+                else lbl.classList.remove('selected');
+            });
+
+            if (currentMode === 'practica') {
+                document.getElementById('btn-check').disabled = false;
+            }
+
+            updateGridStatus(currentIndex);
+
+            // Actualizar contador superior
+            let answeredCount = userAnswers.filter(a => a !== null).length;
+            document.getElementById('nav-progress-text').textContent = `${answeredCount}/30`;
+        }
+
+        function toggleReview() {
+            const chk = document.getElementById('chk-review').checked;
+            if (chk) markedForReview.add(currentIndex);
+            else markedForReview.delete(currentIndex);
+            updateGridStatus(currentIndex);
+        }
+
+        function navigate(dir) {
+            currentIndex += dir;
+            loadQuestion();
+        }
+
+        // --- MODO PRÁCTICA ---
+        function checkAnswer() {
+            if (userAnswers[currentIndex] === null) return;
+
+            const q = questions[currentIndex];
+            q.isChecked = true;
+
+            // Actualizar visual de opciones
+            document.querySelectorAll('.option-label').forEach((lbl, index) => {
+                lbl.classList.add('disabled');
+                lbl.style.pointerEvents = 'none';
+                lbl.querySelector('input').disabled = true;
+
+                if (index === q.correctIndex) {
+                    lbl.classList.add('correct');
+                    lbl.classList.remove('selected');
+                } else if (index === userAnswers[currentIndex]) {
+                    lbl.classList.add('incorrect');
+                }
+            });
+
+            showFeedback(q);
+            document.getElementById('btn-check').disabled = true;
+        }
+
+        function showFeedback(q) {
+            const fbPanel = document.getElementById('feedback-panel');
+            const fbTitle = document.getElementById('feedback-title');
+            const fbText = document.getElementById('feedback-text');
+
+            fbPanel.style.display = 'block';
+            fbPanel.className = 'feedback-panel';
+
+            const isCorrect = userAnswers[currentIndex] === q.correctIndex;
+
+            if (isCorrect) {
+                fbPanel.classList.add('success');
+                fbTitle.className = 'feedback-title success';
+                fbTitle.innerHTML = '✅ Respuesta Correcta';
+            } else {
+                fbPanel.classList.add('error');
+                fbTitle.className = 'feedback-title error';
+                fbTitle.innerHTML = '❌ Respuesta Incorrecta';
+            }
+
+            fbText.innerHTML = `<strong>Justificación:</strong> ${q.explanation}`;
+        }
+
+        // --- GRID SIDEBAR ---
+        function buildGrid() {
+            const container = document.getElementById('grid-container');
+            container.innerHTML = '';
+            for (let i = 0; i < 30; i++) {
+                const box = document.createElement('div');
+                box.className = 'grid-item';
+                box.id = `grid-box-${i}`;
+                box.textContent = i + 1;
+                box.onclick = () => {
+                    currentIndex = i;
+                    loadQuestion();
+                };
+                container.appendChild(box);
+            }
+        }
+
+        function updateGridStatus(index) {
+            const box = document.getElementById(`grid-box-${index}`);
+            box.className = 'grid-item';
+
+            if (currentIndex === index) box.classList.add('active');
+
+            if (markedForReview.has(index)) {
+                box.classList.add('review');
+            } else if (userAnswers[index] !== null) {
+                box.classList.add('answered');
+            }
+        }
+
+        function updateGridSelection() {
+            for (let i = 0; i < 30; i++) {
+                updateGridStatus(i);
+            }
+        }
+
+        // --- TIMER ---
+        function startTimer() {
+            const display = document.getElementById('time-display');
+            const timerContainer = document.getElementById('nav-timer');
+
+            timerInterval = setInterval(() => {
+                secondsElapsed++;
+
+                if (currentMode === 'simulacro') {
+                    let rem = TIME_LIMIT - secondsElapsed;
+                    if (rem <= 0) {
+                        clearInterval(timerInterval);
+                        finishQuiz(true); // Auto finish
+                        return;
+                    }
+                    if (rem <= 300) { // 5 min left
+                        timerContainer.classList.add('danger');
+                    }
+                    display.textContent = formatTime(rem);
+                } else {
+                    display.textContent = formatTime(secondsElapsed);
+                }
+            }, 1000);
+        }
+
+        function formatTime(totalSeconds) {
+            const m = Math.floor(totalSeconds / 60).toString().padStart(2, '0');
+            const s = (totalSeconds % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        // --- FINISH & RESULTS ---
+        function finishQuiz(auto = false) {
+            if (!auto) {
+                const unanswered = userAnswers.filter(a => a === null).length;
+                if (unanswered > 0) {
+                    if (!confirm(`Tienes ${unanswered} preguntas sin responder. ¿Estás seguro de finalizar?`)) return;
+                } else {
+                    if (!confirm('¿Estás seguro de enviar tus respuestas para evaluación?')) return;
+                }
+            }
+
+            clearInterval(timerInterval);
+            document.getElementById('screen-quiz').style.display = 'none';
+            document.getElementById('navbar').style.display = 'none';
+            document.getElementById('screen-results').style.display = 'block';
+
+            calculateResults();
+        }
+
+        function calculateResults() {
+            let correctCount = 0;
+
+            const reviewList = document.getElementById('review-list');
+            reviewList.innerHTML = '';
+
+            questions.forEach((q, i) => {
+                const uAns = userAnswers[i];
+                const isCorrect = uAns === q.correctIndex;
+                if (isCorrect) correctCount++;
+
+                // Build Detailed Review HTML
+                let optsHtml = '';
+                q.options.forEach((optText, optIdx) => {
+                    let cssClass = '';
+                    let icon = '';
+                    if (optIdx === q.correctIndex) {
+                        cssClass = 'respuesta-correcta';
+                        icon = '✅ ';
+                    } else if (optIdx === uAns) {
+                        cssClass = 'tu-respuesta';
+                        icon = '❌ ';
+                    }
+                    optsHtml += `<p class="${cssClass}">${icon}${optText}</p>`;
+                });
+
+                const reviewHtml = `
+                    <div class="review-item">
+                        <div class="review-q-text">${i + 1}. ${q.q}</div>
+                        <div class="review-options">
+                            ${optsHtml}
+                            ${uAns === null ? '<p class="tu-respuesta">⚠️ No respondiste esta pregunta.</p>' : ''}
+                        </div>
+                        <div class="review-explanation">
+                            <strong>Fundamento teórico:</strong> ${q.explanation}
+                        </div>
+                    </div>
+                `;
+                reviewList.innerHTML += reviewHtml;
+            });
+
+            // Update Stats
+            const percentage = Math.round((correctCount / 30) * 100);
+            const incorrectCount = 30 - correctCount;
+
+            document.getElementById('res-correct').textContent = correctCount;
+            document.getElementById('res-incorrect').textContent = incorrectCount;
+
+            const timeUsed = currentMode === 'simulacro' ? secondsElapsed : secondsElapsed;
+            document.getElementById('res-time').textContent = formatTime(timeUsed);
+
+            // Animate SVG Chart (Circumference 2 * pi * 40 = 251.2)
+            const circle = document.getElementById('svg-progress');
+            const offset = 251.2 - (251.2 * percentage) / 100;
+
+            setTimeout(() => {
+                circle.style.strokeDashoffset = offset;
+
+                // Count up animation
+                let currPct = 0;
+                let intv = setInterval(() => {
+                    if (currPct >= percentage) {
+                        clearInterval(intv);
+                        document.getElementById('res-percentage').textContent = `${percentage}%`;
+                    } else {
+                        currPct++;
+                        document.getElementById('res-percentage').textContent = `${currPct}%`;
+                    }
+                }, 15);
+            }, 300);
+
+            // Verdict
+            const verdictEl = document.getElementById('res-verdict');
+            if (percentage >= 70) {
+                verdictEl.className = 'verdict aprobado';
+                verdictEl.textContent = '🎉 ¡APROBADO! Excelente dominio del currículum.';
+                circle.style.stroke = '#10B981'; // Green
+            } else {
+                verdictEl.className = 'verdict reprobado';
+                verdictEl.textContent = '⚠️ REPROBADO. Requiere mayor estudio del texto.';
+                circle.style.stroke = '#EF4444'; // Red
+            }
+        }
+    </script>
+<script src="protect.js"></script>
+</body>
+
+</html>

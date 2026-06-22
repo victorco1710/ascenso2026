@@ -1,0 +1,1489 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Examen de Ascenso - Nivel Académico</title>
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #0a192f 0%, #172a45 100%);
+            --blue-gradient: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+            --bg-color: #f0f2f5;
+            --text-main: #333333;
+            --text-muted: #6c757d;
+            --card-bg: #ffffff;
+            --success: #28a745;
+            --error: #dc3545;
+            --warning: #ffc107;
+            --border-color: #e9ecef;
+            --shadow-sm: 0 4px 6px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 10px 20px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* HEADER */
+        header {
+            background: var(--primary-gradient);
+            padding: 1.5rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            box-shadow: var(--shadow-md);
+            position: relative;
+            z-index: 100;
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-inicio {
+            background: var(--blue-gradient);
+            color: white;
+            text-decoration: none;
+            padding: 0.6rem 1.5rem;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 10px rgba(0, 123, 255, 0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-inicio:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 123, 255, 0.5);
+        }
+
+        /* STICKY NAVBAR */
+        .sticky-navbar {
+            position: sticky;
+            top: 0;
+            background: white;
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            z-index: 90;
+            display: none;
+            /* Hidden on welcome screen */
+        }
+
+        .nav-stats {
+            display: flex;
+            gap: 2rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .stat-icon {
+            color: #007bff;
+        }
+
+        /* MAIN LAYOUT */
+        .container {
+            display: flex;
+            gap: 2rem;
+            padding: 2rem 5%;
+            flex: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .premium-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+            padding: 2.5rem;
+            animation: slideUp 0.5s ease;
+        }
+
+        /* WELCOME SCREEN */
+        .welcome-card {
+            text-align: center;
+            max-width: 800px;
+            margin: 2rem auto;
+        }
+
+        .welcome-card h2 {
+            color: #172a45;
+            margin-bottom: 1rem;
+            font-size: 2rem;
+        }
+
+        .welcome-card p {
+            color: var(--text-muted);
+            margin-bottom: 2.5rem;
+            font-size: 1.1rem;
+        }
+
+        .mode-selection {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .mode-btn {
+            flex: 1;
+            min-width: 250px;
+            padding: 2rem;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .mode-btn:hover {
+            border-color: #007bff;
+            box-shadow: var(--shadow-md);
+            transform: translateY(-5px);
+        }
+
+        .mode-btn h3 {
+            color: #172a45;
+            margin-bottom: 0.5rem;
+            font-size: 1.3rem;
+        }
+
+        .mode-btn p {
+            font-size: 0.95rem;
+            margin-bottom: 0;
+        }
+
+        /* QUIZ SCREEN */
+        #quiz-screen {
+            display: none;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 1rem;
+        }
+
+        .question-number {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #172a45;
+        }
+
+        .btn-mark {
+            background: transparent;
+            border: 2px solid var(--warning);
+            color: #d39e00;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-mark.marked {
+            background: var(--warning);
+            color: white;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            color: var(--text-main);
+            margin-bottom: 2rem;
+            font-weight: 500;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: flex-start;
+            padding: 1.2rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: white;
+        }
+
+        .option-label:hover:not(.disabled) {
+            border-color: #007bff;
+            background: #f8fbff;
+        }
+
+        .option-input {
+            margin-top: 0.3rem;
+            margin-right: 1rem;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .option-label.selected {
+            border-color: #007bff;
+            background: #f0f7ff;
+        }
+
+        .option-label.correct {
+            border-color: var(--success);
+            background: #f1fdf4;
+        }
+
+        .option-label.incorrect {
+            border-color: var(--error);
+            background: #fff5f5;
+        }
+
+        .option-label.disabled {
+            cursor: default;
+            pointer-events: none;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .btn {
+            padding: 0.8rem 2rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--text-muted);
+            color: var(--text-muted);
+        }
+
+        .btn-outline:hover {
+            background: var(--border-color);
+        }
+
+        .btn-primary {
+            background: var(--blue-gradient);
+            color: white;
+            box-shadow: 0 4px 6px rgba(0, 123, 255, 0.2);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 6px 12px rgba(0, 123, 255, 0.3);
+        }
+
+        .btn-primary:disabled {
+            background: #cccccc;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        /* FEEDBACK PANEL (PRÁCTICA) */
+        .feedback-panel {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            border-radius: 8px;
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .feedback-panel.success {
+            background: #d4edda;
+            border-left: 5px solid var(--success);
+            color: #155724;
+        }
+
+        .feedback-panel.error {
+            background: #f8d7da;
+            border-left: 5px solid var(--error);
+            color: #721c24;
+        }
+
+        .feedback-panel h4 {
+            margin-bottom: 0.5rem;
+        }
+
+        /* SIDEBAR / PANEL LATERAL */
+        .sidebar {
+            width: 320px;
+            flex-shrink: 0;
+            display: none;
+            /* Hidden on welcome screen */
+        }
+
+        .grid-questions {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.6rem;
+            margin-top: 1rem;
+        }
+
+        .grid-btn {
+            aspect-ratio: 1;
+            border: 2px solid var(--border-color);
+            background: white;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        .grid-btn:hover {
+            border-color: #007bff;
+        }
+
+        .grid-btn.answered {
+            background: #e2f0ff;
+            border-color: #007bff;
+            color: #0056b3;
+        }
+
+        .grid-btn.marked {
+            border-color: var(--warning);
+            border-width: 3px;
+        }
+
+        .grid-btn.current {
+            background: #007bff;
+            color: white;
+            border-color: #0056b3;
+        }
+
+        .grid-btn.correct {
+            background: var(--success);
+            color: white;
+            border-color: #1e7e34;
+        }
+
+        .grid-btn.incorrect {
+            background: var(--error);
+            color: white;
+            border-color: #bd2130;
+        }
+
+        .sidebar-title {
+            font-size: 1.1rem;
+            color: #172a45;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 0.5rem;
+        }
+
+        .btn-finish-early {
+            width: 100%;
+            margin-top: 1.5rem;
+            background: #343a40;
+            color: white;
+        }
+
+        /* RESULTS SCREEN */
+        #results-screen {
+            display: none;
+        }
+
+        .results-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .chart-container {
+            width: 200px;
+            margin: 0 auto 1.5rem;
+            position: relative;
+        }
+
+        .circular-chart {
+            display: block;
+            margin: 0 auto;
+            max-width: 100%;
+            max-height: 250px;
+        }
+
+        .circle-bg {
+            fill: none;
+            stroke: #eee;
+            stroke-width: 3.8;
+        }
+
+        .circle {
+            fill: none;
+            stroke-width: 3.8;
+            stroke-linecap: round;
+            transition: stroke-dasharray 1.5s ease-out;
+        }
+
+        .circular-chart.success .circle {
+            stroke: var(--success);
+        }
+
+        .circular-chart.danger .circle {
+            stroke: var(--error);
+        }
+
+        .percentage {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2rem;
+            font-weight: bold;
+            color: #172a45;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.5rem 2rem;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 1rem;
+        }
+
+        .status-badge.aprobado {
+            background: var(--success);
+        }
+
+        .status-badge.reprobado {
+            background: var(--error);
+        }
+
+        .report-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .report-item {
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: #fafbfc;
+        }
+
+        .report-item h4 {
+            margin-bottom: 1rem;
+            color: #172a45;
+        }
+
+        .report-tag {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: white;
+        }
+
+        .report-tag.r-correct {
+            background: var(--success);
+        }
+
+        .report-tag.r-incorrect {
+            background: var(--error);
+        }
+
+        .report-tag.r-omitted {
+            background: var(--text-muted);
+        }
+
+        .report-explanation {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: white;
+            border-left: 4px solid #007bff;
+            font-size: 0.95rem;
+        }
+
+        /* FOOTER */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-top: auto;
+        }
+
+        /* ANIMATIONS */
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 992px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+            }
+
+            .grid-questions {
+                grid-template-columns: repeat(10, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .grid-questions {
+                grid-template-columns: repeat(5, 1fr);
+            }
+
+            .sticky-navbar {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            header h1 {
+                font-size: 1.2rem;
+            }
+
+            .mode-selection {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ENCABEZADO -->
+    <header>
+        <h1>CAPÍTULO VI: Grandeza y miseria del libro de texto</h1>
+        <a href="index.html" class="btn-inicio">INICIO</a>
+    </header>
+
+    <!-- NAVBAR STICKY -->
+    <div class="sticky-navbar" id="sticky-navbar">
+        <div class="nav-stats">
+            <div class="stat-item" id="nav-mode-indicator">
+                <span class="stat-icon">📚</span> Modo: <span id="current-mode-text">Práctica</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-icon">📝</span> Pregunta: <span id="progress-text">1 / 30</span>
+            </div>
+        </div>
+        <div class="nav-stats" id="timer-container" style="display: none;">
+            <div class="stat-item">
+                <span class="stat-icon">⏱️</span> Tiempo: <span id="timer-text"
+                    style="font-family: monospace; font-size: 1.2rem; color: #dc3545;">60:00</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <div class="container">
+
+        <!-- COLUMNA PRINCIPAL -->
+        <main class="main-content">
+
+            <!-- PANTALLA DE INICIO (SELECCIÓN DE MODO) -->
+            <div id="welcome-screen" class="premium-card welcome-card">
+                <h2>CAPÍTULO VI: Grandeza y miseria del libro de texto</h2>
+                <p>Basado en la obra de José Gimeno Sacristán ("Grandeza y miseria del libro de texto"). Seleccione la
+                    modalidad de evaluación:</p>
+
+                <div class="mode-selection">
+                    <button class="mode-btn" onclick="app.startSimulation('practice')">
+                        <h3>📖 Modo Práctica</h3>
+                        <p>Avanza a tu propio ritmo. Recibe retroalimentación inmediata y la fundamentación teórica tras
+                            cada respuesta. Ideal para el estudio analítico.</p>
+                    </button>
+                    <button class="mode-btn" onclick="app.startSimulation('exam')">
+                        <h3>⏱️ Modo Simulacro</h3>
+                        <p>Condiciones reales de examen. 60 minutos de tiempo. Sistema de marcado para revisión y
+                            resultados analíticos detallados al finalizar.</p>
+                    </button>
+                </div>
+            </div>
+
+            <!-- PANTALLA DEL CUESTIONARIO -->
+            <div id="quiz-screen" class="premium-card">
+                <div class="question-header">
+                    <div class="question-number">Pregunta <span id="q-num">1</span> de 30</div>
+                    <button id="btn-mark" class="btn-mark" onclick="app.toggleMark()">⭐ Marcar para revisión</button>
+                </div>
+
+                <div class="question-text" id="q-text">Cargando pregunta...</div>
+
+                <div class="options-grid" id="options-container">
+                    <!-- Opciones inyectadas por JS -->
+                </div>
+
+                <div id="feedback-container" class="feedback-panel">
+                    <h4 id="feedback-title">Respuesta Correcta</h4>
+                    <p id="feedback-text">Explicación técnica aquí...</p>
+                </div>
+
+                <div class="controls">
+                    <button class="btn btn-outline" id="btn-prev" onclick="app.prevQuestion()">Anterior</button>
+                    <button class="btn btn-primary" id="btn-check" onclick="app.checkAnswer()"
+                        style="display: none;">Comprobar Respuesta</button>
+                    <button class="btn btn-primary" id="btn-next" onclick="app.nextQuestion()">Siguiente</button>
+                </div>
+            </div>
+
+            <!-- PANTALLA DE RESULTADOS -->
+            <div id="results-screen" class="premium-card">
+                <div class="results-header">
+                    <h2>Reporte de Evaluación Académica</h2>
+
+                    <div class="chart-container">
+                        <svg viewBox="0 0 36 36" class="circular-chart" id="result-chart">
+                            <path class="circle-bg"
+                                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            <path class="circle" id="result-circle" stroke-dasharray="0, 100"
+                                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        </svg>
+                        <div class="percentage" id="result-percentage">0%</div>
+                    </div>
+
+                    <div id="result-status" class="status-badge">EVALUANDO</div>
+                    <p>Has respondido correctamente <strong id="result-score">0</strong> de 30 preguntas.</p>
+                    <p style="font-size: 0.9rem; color: var(--text-muted);">* Se requiere un mínimo del 70% (21
+                        respuestas) para aprobar.</p>
+                </div>
+
+                <h3 style="margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+                    Análisis Detallado</h3>
+                <div class="report-list" id="report-container">
+                    <!-- Reporte inyectado por JS -->
+                </div>
+            </div>
+
+        </main>
+
+        <!-- PANEL LATERAL (SIDEBAR) -->
+        <aside class="sidebar" id="sidebar">
+            <div class="premium-card" style="padding: 1.5rem;">
+                <h3 class="sidebar-title">Panel de Control</h3>
+                <div
+                    style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem; display: flex; flex-wrap: wrap; gap: 10px;">
+                    <span style="display: flex; align-items: center; gap: 4px;">
+                        <div style="width: 12px; height: 12px; background: white; border: 1px solid #ccc;"></div>
+                        Pendiente
+                    </span>
+                    <span style="display: flex; align-items: center; gap: 4px;">
+                        <div style="width: 12px; height: 12px; background: #e2f0ff; border: 1px solid #007bff;"></div>
+                        Respondida
+                    </span>
+                    <span style="display: flex; align-items: center; gap: 4px;">
+                        <div
+                            style="width: 12px; height: 12px; background: transparent; border: 2px solid var(--warning);">
+                        </div> Marcada
+                    </span>
+                </div>
+
+                <div class="grid-questions" id="grid-container">
+                    <!-- Botones de grilla inyectados por JS -->
+                </div>
+
+                <button class="btn btn-finish-early" onclick="app.finishQuiz()">Finalizar Examen</button>
+            </div>
+        </aside>
+
+    </div>
+
+    <!-- PIE DE PÁGINA -->
+    <footer>
+        Créditos: camino hacia la excelencia-67366949
+    </footer>
+
+    <!-- LÓGICA JAVASCRIPT -->
+    <script>
+        // BASE DE DATOS DE PREGUNTAS (Estrictamente basadas en el PDF adjunto)
+        const dbQuestions = [
+            {
+                text: 'Según Gimeno Sacristán, citando a Millás, ¿qué consecuencia simbólica profunda tiene para el sistema educativo la compra de los manuales escolares en un "híper"?',
+                options: [
+                    'Disminuye el costo operativo del Estado en la subvención de textos.',
+                    'Garantiza la democratización y el acceso universal a la información codificada.',
+                    'Provoca que el niño pierda la creencia en la cultura como ente superior al igualar el libro a un producto de consumo básico.',
+                    'Fomenta una metodología libresca basada en la competitividad de los supermercados.'
+                ],
+                correctIndex: 2,
+                rationale: 'Millás ironiza que ningún niño volverá a creer en la cultura si el libro se adquiere en el mismo espacio que las "huevas de bacalao", denotando la pérdida de consideración intelectual y social del libro como objeto cultural.'
+            },
+            {
+                text: 'Frente a las posturas contemporáneas, ¿dónde radica el verdadero "enemigo de la lectura" según expone explícitamente Gimeno Sacristán?',
+                options: [
+                    'En la extensión irrestricta de las nuevas tecnologías.',
+                    'En la cultura audiovisual que domina los medios de comunicación.',
+                    'En las desafortunadas prácticas dominantes de leer a las que se somete a los alumnos durante la escolaridad.',
+                    'En la incapacidad biológica de los alumnos para descodificar textos largos.'
+                ],
+                correctIndex: 2,
+                rationale: 'El autor rechaza que la cultura audiovisual o las nuevas tecnologías sean el enemigo; afirma directamente que el problema reside en las prácticas pedagógicas dominantes y restrictivas impuestas en la escolaridad.'
+            },
+            {
+                text: '¿En qué consiste la "paradoja" central de la lectura en el contexto escolar descrita en el documento?',
+                options: [
+                    'Que los libros son cada vez más caros a pesar de imprimirse a mayor escala.',
+                    'Que existiendo múltiples formas y materiales para leer, la pedagogía dominante reduce drásticamente estas opciones al monopolio del libro de texto.',
+                    'Que los alumnos leen mejor en pantallas que en el papel tradicional impreso.',
+                    'Que los docentes exigen lectura comprensiva, pero evalúan exclusivamente la memorización de la imagen.'
+                ],
+                correctIndex: 1,
+                rationale: 'La paradoja es que, en un mundo con numerosos materiales y formas de lectura, la escuela otorga un dominio monopolista del espacio y tiempo al libro de texto, limitando la experiencia.'
+            },
+            {
+                text: 'Desde las "posiciones más radicales" mencionadas en el texto, ¿qué acusación recae sobre el libro de texto?',
+                options: [
+                    'De ser excesivamente innovador y desorientar al alumno.',
+                    'De estar ligado a una metodología conservadora y ser herramienta para transmitir conocimientos empobrecidos.',
+                    'De requerir demasiada intervención tecnológica para su comprensión.',
+                    'De carecer de imágenes, cayendo en la indoctrinación abstracta.'
+                ],
+                correctIndex: 1,
+                rationale: 'El texto señala que para las posiciones radicales, el libro se denuncia por fomentar una metodología conservadora y transmitir una cultura empobrecida.'
+            },
+            {
+                text: 'A pesar de la depauperación cultural señalada, ¿cómo concibe el gremio docente al libro de texto en el desarrollo de sus quehaceres cotidianos?',
+                options: [
+                    'Como un obstáculo burocrático impuesto por las administraciones.',
+                    'Como un documento transitorio próximo a ser reemplazado por la enciclopedia digital.',
+                    'Como un "hermano" y compañero insustituible para desarrollar la enseñanza.',
+                    'Como un enemigo del diseño curricular base.'
+                ],
+                correctIndex: 2,
+                rationale: 'Gimeno Sacristán reconoce que, pese a las críticas, cabe preguntarse "qué sería de la docencia si los profesores no contaran con este \'hermano\' y compañero insustituible".'
+            },
+            {
+                text: '¿Cuál es el factor principal que produce la "depauperación cultural" inherente al libro de texto?',
+                options: [
+                    'La baja calidad de los materiales de impresión modernos.',
+                    'La falta de formación didáctica de los autores de los manuales.',
+                    'El propio formato del libro de texto, que conduce inevitablemente a ello al ejercer un monopolio de la información.',
+                    'La excesiva inclusión de recursos gráficos que distraen del texto.'
+                ],
+                correctIndex: 2,
+                rationale: 'El autor afirma categóricamente que "Ese monopolio va ligado a una depauperación cultural... porque el formato conduce a ello inevitablemente".'
+            },
+            {
+                text: 'Epistemológicamente, al utilizar el libro de texto como mediador dominante, el alumno elabora un conocimiento a partir de:',
+                options: [
+                    'La interacción directa y no estructurada con la realidad natural.',
+                    'Información que ya ha sido traducida pedagógicamente.',
+                    'La investigación heurística y autónoma en fuentes primarias.',
+                    'La contrastación dialéctica de múltiples autores contemporáneos.'
+                ],
+                correctIndex: 1,
+                rationale: 'El libro de texto se configura como instrumento que proporciona información "que, traducida pedagógicamente, sirve de contenido al conocimiento que al usuario... se le pide que elaborase".'
+            },
+            {
+                text: 'Según el autor, ¿por qué la afirmación de que la escuela proporciona una "cultura pobre" adquiere en la actualidad una mayor vigencia?',
+                options: [
+                    'Porque el nivel cognitivo de las nuevas generaciones ha decaído.',
+                    'Debido al incremento de la variedad de fuentes de información y soportes que evidencian la cerrazón del uso dominante del libro de texto.',
+                    'Porque los currículos se han vaciado de contenidos científicos.',
+                    'Porque los docentes han abandonado el uso de la lectura.'
+                ],
+                correctIndex: 1,
+                rationale: 'La afirmación adquiere mayor vigencia "ante el incremento de la variedad de fuentes... que no derrumban el muro del uso dominante del libro de texto".'
+            },
+            {
+                text: '¿Qué rasgo permite a cualquier persona, incluso a un niño con poca experiencia, delimitar el carácter singular del libro de texto frente a otros textos impresos?',
+                options: [
+                    'El número de páginas estándar impuesto por la editorial.',
+                    'Su propia apariencia física, que lo asocia inmediatamente al estudio y no al entretenimiento.',
+                    'La obligatoriedad de llevar el sello del Ministerio de Educación.',
+                    'El tamaño de la fuente y la carencia absoluta de ilustraciones.'
+                ],
+                correctIndex: 1,
+                rationale: 'El texto indica que "la peculiaridad del libro de texto... está en su propia apariencia", delatando que no es de placer o lectura libre, sino para hacer ejercicios y tareas.'
+            },
+            {
+                text: 'Simbólicamente, en la experiencia escolar del estudiante, el acto de poder "abandonar" el libro de texto es considerado como:',
+                options: [
+                    'Un acto de rebeldía pedagógica.',
+                    'Un síntoma de fracaso o deserción escolar.',
+                    'La señal inequívoca del éxito académico alcanzado en la materia.',
+                    'El paso previo a la evaluación formativa.'
+                ],
+                correctIndex: 2,
+                rationale: 'El texto afirma expresamente: "Lo que significa que poder abandonar el libro es señal del éxito académico, de modo que no tendremos que tenerlo cerca más tiempo del estrictamente necesario".'
+            },
+            {
+                text: 'Observando el esquema de jerarquización epistemológica planteado (Figura 6.2), el libro de texto representa:',
+                options: [
+                    'La fuente primaria de experiencia humana inalterada.',
+                    'El escalón inicial de la experiencia directa.',
+                    'El último paso en el proceso de especialización y el último reductor de la experiencia en las aulas.',
+                    'Una fuente personal y no codificada.'
+                ],
+                correctIndex: 2,
+                rationale: 'Gimeno Sacristán define conceptualmente al libro de texto en su esquema como "un último paso en el proceso de especialización pedagógica... el último reductor de la experiencia en las aulas".'
+            },
+            {
+                text: 'En la configuración del aprendizaje humano escolarizado, ¿cuál es identificada como la "primera limitación" ineludible?',
+                options: [
+                    'El bajo presupuesto asignado a la educación.',
+                    'Tener que acudir al archivo de la experiencia de otros, asumiéndola de forma vicaria e indirecta.',
+                    'La incapacidad de los docentes de dominar todas las disciplinas.',
+                    'La distracción generada por el entorno audiovisual.'
+                ],
+                correctIndex: 1,
+                rationale: 'La primera limitación descrita es que no podemos experimentarlo todo directamente, debiendo "acudir al archivo de la experiencia de otros que, solo de forma vicaria, podemos hacer nuestra".'
+            },
+            {
+                text: 'Debido a la imposibilidad de vivir experiencialmente fenómenos distantes (como el frío de la Luna o el pasado histórico), concebir a la escuela como un recreador de la experiencia humana directa es, según el autor:',
+                options: [
+                    'El objetivo inminente del nuevo currículum constructivista.',
+                    'Una realidad alcanzable mediante el uso de la realidad virtual.',
+                    'Solo admisible si lo entendemos como una metáfora (un "como si...").',
+                    'El fundamento epistemológico de la pedagogía operatoria.'
+                ],
+                correctIndex: 2,
+                rationale: 'El documento textualiza: "Pensar la escuela como un medio en el que se pueda recrear la experiencia humana solo es admisible si lo entendemos como una metáfora (un \'como si...\')".'
+            },
+            {
+                text: '¿A qué se refiere el autor con la "segunda restricción" que, aunque genera dificultades de aprendizaje, da genuino sentido al proyecto de escolaridad?',
+                options: [
+                    'La obligatoriedad de la asistencia en horarios rígidos.',
+                    'La necesidad de recurrir a fuentes codificadas de manera abstracta (lecto-escritura) para transmitir la cultura.',
+                    'El aislamiento físico de la institución escolar respecto a la sociedad.',
+                    'El monopolio de las editoriales en la selección de contenidos.'
+                ],
+                correctIndex: 1,
+                rationale: 'La segunda restricción es recurrir a las fuentes codificadas del saber (lecto-escritura), lo cual exige aprender a través de "un mundo de signos abstractos", explicando así las dificultades de aprendizaje.'
+            },
+            {
+                text: 'La "segunda restricción" o exigencia de la descodificación abstracta (lecto-escritura), a pesar de ser difícil, es valorada por el autor simultáneamente como:',
+                options: [
+                    'Una táctica de adoctrinamiento político.',
+                    'Un error pedagógico del Renacimiento.',
+                    'La gran oportunidad para poder acceder a todo lo escrito, si se está alfabetizado.',
+                    'Un modelo obsoleto a ser reemplazado por los audiolibros.'
+                ],
+                correctIndex: 2,
+                rationale: 'Tras mencionar las dificultades, el texto matiza: "Esta es la gran oportunidad: poder acceder a todo lo escrito, si se está capacitado; en este caso, alfabetizado".'
+            },
+            {
+                text: 'Históricamente, mucho antes de institucionalizarse el libro de texto escrito (catecismo), ¿cuál era el recurso primordial para la indoctrinación de las masas?',
+                options: [
+                    'La transmisión oral exclusiva sin soportes físicos.',
+                    'La imagen, mediante el uso de soportes ilustrados como la Biblia pauperum.',
+                    'La declamación de poesías épicas en plazas públicas.',
+                    'El copiado repetitivo de manuscritos latinos.'
+                ],
+                correctIndex: 1,
+                rationale: 'El texto señala que "Antes que utilizar el catecismo... se indoctrinó con la imagen o recurriendo al uso de soportes con texto e imagen", poniendo como ejemplo la Biblia pauperum.'
+            },
+            {
+                text: 'Según precisa Gimeno Sacristán, la histórica "Biblia de los pobres" (Biblia pauperum) debería haber sido denominada con mayor propiedad conceptual como:',
+                options: [
+                    'Biblia de los siervos.',
+                    'Biblia del clero rural.',
+                    'Biblia de los herejes.',
+                    'Biblia de los ignorantes e iletrados.'
+                ],
+                correctIndex: 3,
+                rationale: 'Al referirse a la Biblia pauperum, el autor especifica: "aunque deberían llamarse con más propiedad de los ignorantes e iletrados".'
+            },
+            {
+                text: 'En los materiales escolares tradicionales, donde confluyen imagen y texto, ¿qué rol técnico asumía la ilustración respecto al relato textual?',
+                options: [
+                    'Sustituía por completo la necesidad del pensamiento crítico.',
+                    'Un guion intuitivo utilizado para darle significado y contextualizar la narración.',
+                    'Un simple adorno comercial sin relación pedagógica.',
+                    'La fuente exclusiva de datos estadísticos.'
+                ],
+                correctIndex: 1,
+                rationale: 'El documento explica que en esos impresos primitivos, las imágenes "son utilizadas como guiones para darle significado a la narración. La imagen es un componente intuitivo".'
+            },
+            {
+                text: 'En los tiempos anteriores a la masificación foto-impresa moderna, el libro de texto depositaba su énfasis casi total en el texto. En este contexto, la imagen quedó relegada pedagógicamente a:',
+                options: [
+                    'Ser el núcleo de la evaluación final.',
+                    'Una llamada de atención y un motivo para relajarse del arduo proceso mental de descodificar la escritura.',
+                    'Cumplir normativas estéticas del estado.',
+                    'Facilitar la traducción a otros idiomas.'
+                ],
+                correctIndex: 1,
+                rationale: 'Se describe que la imagen era "solo una llamada de atención, un motivo para poder relajarse del arduo proceso mental de descodificar la escritura, no siempre pertinente".'
+            },
+            {
+                text: '¿Cómo se denomina paradójica y despectivamente a aquella metodología originada en el uso abusivo del texto como código hegemónico en el aula?',
+                options: [
+                    'Metodología dogmática.',
+                    'Metodología bancaria.',
+                    'Metodología libresca.',
+                    'Metodología tradicional abstracta.'
+                ],
+                correctIndex: 2,
+                rationale: 'El autor se refiere a la descodificación textual pura como "Un tipo de código éste, que abusando de su uso llegó a dar nombre a una metodología paradójica y despectivamente denominada libresca".'
+            },
+            {
+                text: 'En la actualidad multimedia, ¿cuál es una de las grandes falencias o incapacidades de diseño del libro de texto escolar según el análisis?',
+                options: [
+                    'Su excesivo peso en las mochilas escolares.',
+                    'La imposibilidad de absorber la profusión de imágenes y competir en atractivo con el mundo de la imagen actual.',
+                    'Su dificultad para ser escaneado e introducido en plataformas virtuales.',
+                    'La mala calidad sintáctica de sus redactores.'
+                ],
+                correctIndex: 1,
+                rationale: 'El texto diagnostica que "Inmersos en el mundo de la imagen... el libro de texto no puede absorber la profusión de imágenes y competir en atractivo con otro tipo de libros y materiales".'
+            },
+            {
+                text: 'Al no poder competir gráficamente con el mercado editorial y audiovisual, el libro de texto asume una nueva identidad referencial. Queda configurado como:',
+                options: [
+                    'Un artefacto tecnológico obsoleto a ser descartado.',
+                    'Un libro singular, al lado de otras muchas fuentes de información disponibles.',
+                    'Una enciclopedia universal incuestionable.',
+                    'Un manual exclusivamente procedimental.'
+                ],
+                correctIndex: 1,
+                rationale: 'Aparece un punto de referencia para distinguirlo: "el quedar configurado como un libro singular, al lado de otras muchas fuentes de información".'
+            },
+            {
+                text: 'En la taxonomía de "Las fuentes del aprendizaje" presentada por el autor, la categoría de "Libros Escolares" se divide en tres tipologías. ¿Cuáles son?',
+                options: [
+                    'Libros de historia, Libros de ciencias y Libros de arte.',
+                    'Libros de lectura, Libros de consulta y Libros de texto.',
+                    'Manuales docentes, Guías de ejercicios y Exámenes impresos.',
+                    'Libros ilustrados, Textos puros y Enciclopedias.'
+                ],
+                correctIndex: 1,
+                rationale: 'Según el diagrama (Figura 6.2), "Los libros escolares" se ramifican en: Libros de lectura, Libros de consulta y Libros de texto (que quedan al final de la cadena de reducción).'
+            },
+            {
+                text: 'De acuerdo con el documento, si se formula la pregunta de si el manual de Matemáticas (ejemplo de la Figura 6.1) sirve para el entretenimiento y el placer, la respuesta es "inequívocamente que no". ¿Qué denota este fenómeno?',
+                options: [
+                    'Que las matemáticas son por naturaleza aburridas.',
+                    'Que la finalidad utilitaria del libro de texto está íntimamente disociada del disfrute cultural libre.',
+                    'Que los autores de matemáticas no dominan recursos literarios.',
+                    'Que el libro debería ser reemplazado por juegos didácticos.'
+                ],
+                correctIndex: 1,
+                rationale: 'Demuestra que la apariencia y naturaleza del libro de texto lo ligan estricta y únicamente a "estudiar y hacer ejercicios... ligado a la realización de tareas académicas", alejándolo del placer.'
+            },
+            {
+                text: '¿Cuál es el peligro de que el libro de texto opere de forma "monopolista" en la asignación del tiempo y el espacio escolar?',
+                options: [
+                    'La reducción drástica de las posibilidades de las formas, funciones y materiales de la lectura.',
+                    'El agotamiento físico de la vista en los estudiantes infantiles.',
+                    'La saturación del presupuesto escolar en compras anuales.',
+                    'La competencia desleal contra las bibliotecas públicas locales.'
+                ],
+                correctIndex: 0,
+                rationale: 'El monopolio en espacio y tiempo provoca que "se reducen drásticamente las posibilidades de las formas, las funciones y los materiales de lectura".'
+            },
+            {
+                text: 'En cuanto al formato editorial dominante de los libros escolares, ¿cómo califica el autor la interacción técnica que suele darse entre el texto y la imagen integrada?',
+                options: [
+                    'Altamente sinérgica y cognitivamente desafiante.',
+                    'El formato no suele cuidar la interacción, siendo la imagen un mero elemento de ocupación de espacio y nada más.',
+                    'La imagen siempre contradice pedagógicamente al texto para generar conflicto cognitivo.',
+                    'Están perfectamente equilibrados en un 50% de proporción matemática.'
+                ],
+                correctIndex: 1,
+                rationale: 'Gimeno crítica que "El formato no suele cuidar la interacción entre texto e imagen, siendo ésta un elemento de ocupación de espacio y nada más".'
+            },
+            {
+                text: 'Basándose estrictamente en el texto, ¿cuál es el estado actual de la vigencia del libro de texto frente al avance de los soportes informáticos?',
+                options: [
+                    'Ha sido completamente desplazado en las instituciones progresistas.',
+                    'Las nuevas tecnologías han derrumbado el muro de su uso dominante.',
+                    'Pese a las múltiples fuentes, se mantiene el muro de su uso dominante de forma vigente e institucionalizada.',
+                    'Se utiliza únicamente como apoyo complementario y no como núcleo instruccional.'
+                ],
+                correctIndex: 2,
+                rationale: 'El autor afirma que las múltiples fuentes actuales "no derrumban el muro del uso dominante del libro de texto", reafirmando su sólida y problemática vigencia.'
+            },
+            {
+                text: 'Si consideramos el título "Grandeza y miseria del libro de texto", ¿qué dimensión analizada en el texto corresponde específicamente al concepto de "miseria"?',
+                options: [
+                    'El bajo salario de los autores que escriben estos textos.',
+                    'El aspecto empobrecido, el monopolio pedagógico restrictivo y la reducción de la experiencia viva.',
+                    'La fragilidad física del papel reciclado utilizado por las editoriales.',
+                    'La carencia de validación por parte del Ministerio en sus contenidos.'
+                ],
+                correctIndex: 1,
+                rationale: 'La "miseria" hace alusión a lo que el autor llama "depauperación cultural", la reducción metodológica libresca y el empobrecimiento de la transmisión del saber por su formato monopolista.'
+            },
+            {
+                text: 'De manera complementaria, ¿dónde radica la "grandeza" del libro de texto inferida desde la óptica del profesional docente que cita el autor?',
+                options: [
+                    'En su volumen monumental y su alto costo en el mercado.',
+                    'En su diseño estético vanguardista inalcanzable para otros medios.',
+                    'En constituir la gran herramienta ordenadora, compañero insustituible y mediador que hace posible operativamente el quehacer docente.',
+                    'En ser la única forma legal de evaluar al alumno.'
+                ],
+                correctIndex: 2,
+                rationale: 'La grandeza radica en ser el "instrumento capital para proporcionar información" y el insustituible "hermano" organizador sin el cual el docente no sabría cómo afrontar el desarrollo práctico escolar.'
+            },
+            {
+                text: 'En conclusión, respecto a la taxonomía de la experiencia, el conocimiento que un sujeto extrae exclusivamente de un libro de texto será irremediablemente:',
+                options: [
+                    'Un saber empírico e imborrable por haber sido actuado en primera persona.',
+                    'Un conocimiento vicario, codificado, derivado de una selección pedagógica ajena y de carácter indirecto.',
+                    'Un aprendizaje kinestésico y holístico.',
+                    'Totalmente nulo, carente de valor en la sociedad de la información.'
+                ],
+                correctIndex: 1,
+                rationale: 'Al ser el "último reductor" perteneciente a fuentes codificadas escritas, el aprendizaje escolar mediado es por definición indirecto, vicario y codificado ("experiencia de otros que... hacemos nuestra").'
+            }
+        ];
+
+        // LÓGICA DE APLICACIÓN
+        const app = {
+            questions: [],
+            mode: 'practice', // 'practice' o 'exam'
+            currentIndex: 0,
+            answers: new Array(30).fill(null),
+            markedSet: new Set(),
+            timer: 3600, // 60 minutos en segundos
+            interval: null,
+
+            // Elementos del DOM
+            els: {
+                welcome: document.getElementById('welcome-screen'),
+                quiz: document.getElementById('quiz-screen'),
+                results: document.getElementById('results-screen'),
+                sidebar: document.getElementById('sidebar'),
+                navbar: document.getElementById('sticky-navbar'),
+
+                qNum: document.getElementById('q-num'),
+                qText: document.getElementById('q-text'),
+                optionsCont: document.getElementById('options-container'),
+
+                btnCheck: document.getElementById('btn-check'),
+                btnNext: document.getElementById('btn-next'),
+                btnPrev: document.getElementById('btn-prev'),
+                btnMark: document.getElementById('btn-mark'),
+
+                feedbackCont: document.getElementById('feedback-container'),
+                feedbackTitle: document.getElementById('feedback-title'),
+                feedbackText: document.getElementById('feedback-text'),
+
+                navModeText: document.getElementById('current-mode-text'),
+                progressText: document.getElementById('progress-text'),
+                timerCont: document.getElementById('timer-container'),
+                timerText: document.getElementById('timer-text'),
+
+                gridCont: document.getElementById('grid-container')
+            },
+
+            init() {
+                // Barajar las preguntas manteniendo su integridad
+                this.questions = this.shuffleArray([...dbQuestions]);
+            },
+
+            shuffleArray(array) {
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [array[i], array[j]] = [array[j], array[i]];
+                }
+                return array;
+            },
+
+            startSimulation(selectedMode) {
+                this.mode = selectedMode;
+                this.els.welcome.style.display = 'none';
+                this.els.quiz.style.display = 'block';
+                this.els.sidebar.style.display = 'block';
+                this.els.navbar.style.display = 'flex';
+
+                this.els.navModeText.innerText = selectedMode === 'practice' ? 'Práctica' : 'Simulacro';
+
+                if (selectedMode === 'exam') {
+                    this.els.btnCheck.style.display = 'none';
+                    this.els.timerCont.style.display = 'flex';
+                    this.startTimer();
+                } else {
+                    this.els.btnCheck.style.display = 'inline-block';
+                    // En modo práctica, el botón de siguiente inicia oculto/deshabilitado hasta responder
+                    this.els.btnNext.style.display = 'none';
+                }
+
+                this.buildSidebarGrid();
+                this.loadQuestion(0);
+                window.scrollTo(0, 0);
+            },
+
+            startTimer() {
+                this.updateTimerDisplay();
+                this.interval = setInterval(() => {
+                    this.timer--;
+                    this.updateTimerDisplay();
+                    if (this.timer <= 0) {
+                        clearInterval(this.interval);
+                        alert("¡Tiempo agotado! El examen ha finalizado automáticamente.");
+                        this.finishQuiz();
+                    }
+                }, 1000);
+            },
+
+            updateTimerDisplay() {
+                const m = Math.floor(this.timer / 60).toString().padStart(2, '0');
+                const s = (this.timer % 60).toString().padStart(2, '0');
+                this.els.timerText.innerText = `${m}:${s}`;
+                if (this.timer < 300) { // menos de 5 mins
+                    this.els.timerText.style.color = 'var(--error)';
+                    this.els.timerText.style.animation = 'fadeIn 1s infinite alternate';
+                }
+            },
+
+            buildSidebarGrid() {
+                this.els.gridCont.innerHTML = '';
+                for (let i = 0; i < this.questions.length; i++) {
+                    const btn = document.createElement('button');
+                    btn.className = 'grid-btn';
+                    btn.innerText = i + 1;
+                    btn.onclick = () => this.jumpToQuestion(i);
+                    this.els.gridCont.appendChild(btn);
+                }
+            },
+
+            updateSidebarGrid() {
+                const btns = this.els.gridCont.children;
+                for (let i = 0; i < btns.length; i++) {
+                    btns[i].className = 'grid-btn'; // reset
+                    if (this.currentIndex === i) btns[i].classList.add('current');
+                    if (this.answers[i] !== null) {
+                        if (this.mode === 'practice' && this.answers[i].checked) {
+                            btns[i].classList.add(this.answers[i].isCorrect ? 'correct' : 'incorrect');
+                        } else {
+                            btns[i].classList.add('answered');
+                        }
+                    }
+                    if (this.markedSet.has(i)) btns[i].classList.add('marked');
+                }
+            },
+
+            loadQuestion(index) {
+                this.currentIndex = index;
+                const q = this.questions[index];
+
+                // Actualizar Textos
+                this.els.qNum.innerText = index + 1;
+                this.els.progressText.innerText = `${index + 1} / 30`;
+                this.els.qText.innerText = q.text;
+
+                // Ocultar feedback al cambiar de pregunta
+                this.els.feedbackCont.style.display = 'none';
+
+                // Gestionar estado de Marca
+                if (this.markedSet.has(index)) {
+                    this.els.btnMark.classList.add('marked');
+                    this.els.btnMark.innerText = '⭐ Desmarcar';
+                } else {
+                    this.els.btnMark.classList.remove('marked');
+                    this.els.btnMark.innerText = '⭐ Marcar para revisión';
+                }
+
+                // Generar Opciones
+                this.els.optionsCont.innerHTML = '';
+
+                // Mapear opciones (no las barajamos para que A, B, C, D sean lógicas)
+                q.options.forEach((optText, optIndex) => {
+                    const label = document.createElement('label');
+                    label.className = 'option-label';
+                    label.id = `opt-label-${optIndex}`;
+
+                    const input = document.createElement('input');
+                    input.type = 'radio';
+                    input.name = 'q_option';
+                    input.className = 'option-input';
+                    input.value = optIndex;
+                    input.onclick = () => this.selectOption(optIndex);
+
+                    // Restaurar selección previa si existe
+                    const ans = this.answers[index];
+                    if (ans !== null && ans.selected === optIndex) {
+                        input.checked = true;
+                        label.classList.add('selected');
+                    }
+
+                    // Si es práctica y ya fue comprobada
+                    if (this.mode === 'practice' && ans !== null && ans.checked) {
+                        input.disabled = true;
+                        label.classList.add('disabled');
+                        if (optIndex === q.correctIndex) {
+                            label.classList.add('correct');
+                        } else if (ans.selected === optIndex && !ans.isCorrect) {
+                            label.classList.add('incorrect');
+                        }
+                    }
+
+                    const span = document.createElement('span');
+                    span.innerText = optText;
+
+                    label.appendChild(input);
+                    label.appendChild(span);
+                    this.els.optionsCont.appendChild(label);
+                });
+
+                // Control de botones de navegación
+                this.els.btnPrev.disabled = (index === 0);
+
+                if (this.mode === 'practice') {
+                    const isChecked = this.answers[index]?.checked;
+                    this.els.btnCheck.style.display = isChecked ? 'none' : 'inline-block';
+                    this.els.btnCheck.disabled = (this.answers[index]?.selected == null);
+                    this.els.btnNext.style.display = isChecked ? 'inline-block' : 'none';
+                    if (isChecked) this.showFeedback(index);
+                }
+
+                if (index === this.questions.length - 1) {
+                    this.els.btnNext.innerText = 'Finalizar';
+                    this.els.btnNext.classList.replace('btn-primary', 'btn-finish-early');
+                    this.els.btnNext.style.background = '#28a745';
+                    this.els.btnNext.style.borderColor = '#28a745';
+                } else {
+                    this.els.btnNext.innerText = 'Siguiente';
+                    this.els.btnNext.classList.replace('btn-finish-early', 'btn-primary');
+                    this.els.btnNext.style.background = '';
+                }
+
+                this.updateSidebarGrid();
+            },
+
+            selectOption(optIndex) {
+                if (this.mode === 'practice' && this.answers[this.currentIndex]?.checked) return;
+
+                const labels = this.els.optionsCont.querySelectorAll('.option-label');
+                labels.forEach(l => l.classList.remove('selected'));
+                document.getElementById(`opt-label-${optIndex}`).classList.add('selected');
+
+                if (!this.answers[this.currentIndex]) {
+                    this.answers[this.currentIndex] = { selected: null, checked: false, isCorrect: false };
+                }
+                this.answers[this.currentIndex].selected = optIndex;
+
+                if (this.mode === 'practice') {
+                    this.els.btnCheck.disabled = false;
+                }
+                this.updateSidebarGrid();
+            },
+
+            checkAnswer() {
+                const ans = this.answers[this.currentIndex];
+                if (!ans || ans.selected === null) return;
+
+                const q = this.questions[this.currentIndex];
+                ans.isCorrect = (ans.selected === q.correctIndex);
+                ans.checked = true;
+
+                // Deshabilitar inputs
+                const labels = this.els.optionsCont.querySelectorAll('.option-label');
+                labels.forEach((l, idx) => {
+                    l.classList.add('disabled');
+                    l.querySelector('input').disabled = true;
+                    if (idx === q.correctIndex) l.classList.add('correct');
+                    else if (idx === ans.selected && !ans.isCorrect) l.classList.add('incorrect');
+                });
+
+                this.showFeedback(this.currentIndex);
+
+                this.els.btnCheck.style.display = 'none';
+                this.els.btnNext.style.display = 'inline-block';
+                this.updateSidebarGrid();
+            },
+
+            showFeedback(index) {
+                const ans = this.answers[index];
+                const q = this.questions[index];
+                this.els.feedbackCont.style.display = 'block';
+
+                this.els.feedbackCont.className = 'feedback-panel ' + (ans.isCorrect ? 'success' : 'error');
+                this.els.feedbackTitle.innerText = ans.isCorrect ? '¡Correcto!' : 'Incorrecto';
+                this.els.feedbackText.innerHTML = `<strong>Justificación Pedagógica:</strong> ${q.rationale}`;
+            },
+
+            nextQuestion() {
+                if (this.currentIndex === this.questions.length - 1) {
+                    this.finishQuiz();
+                } else {
+                    this.loadQuestion(this.currentIndex + 1);
+                }
+            },
+
+            prevQuestion() {
+                if (this.currentIndex > 0) {
+                    this.loadQuestion(this.currentIndex - 1);
+                }
+            },
+
+            jumpToQuestion(index) {
+                this.loadQuestion(index);
+            },
+
+            toggleMark() {
+                if (this.markedSet.has(this.currentIndex)) {
+                    this.markedSet.delete(this.currentIndex);
+                } else {
+                    this.markedSet.add(this.currentIndex);
+                }
+                this.loadQuestion(this.currentIndex); // refesca UI
+            },
+
+            finishQuiz() {
+                if (this.interval) clearInterval(this.interval);
+
+                // Evaluar respuestas
+                let correctCount = 0;
+                this.questions.forEach((q, idx) => {
+                    const ans = this.answers[idx];
+                    if (ans && ans.selected === q.correctIndex) {
+                        if (!ans.hasOwnProperty('isCorrect')) ans.isCorrect = true;
+                        correctCount++;
+                    } else if (ans) {
+                        ans.isCorrect = false;
+                    }
+                });
+
+                const total = this.questions.length;
+                const percentage = Math.round((correctCount / total) * 100);
+                const isApproved = percentage >= 70; // 21/30
+
+                // Cambiar pantallas
+                this.els.quiz.style.display = 'none';
+                this.els.sidebar.style.display = 'none';
+                this.els.navbar.style.display = 'none';
+                this.els.results.style.display = 'block';
+
+                // Llenar header de resultados
+                document.getElementById('result-score').innerText = correctCount;
+                document.getElementById('result-percentage').innerText = percentage + '%';
+
+                const statusBadge = document.getElementById('result-status');
+                const svgChart = document.getElementById('result-chart');
+                const circleProgress = document.getElementById('result-circle');
+
+                if (isApproved) {
+                    statusBadge.innerText = 'EXAMEN APROBADO';
+                    statusBadge.className = 'status-badge aprobado';
+                    svgChart.className = 'circular-chart success';
+                } else {
+                    statusBadge.innerText = 'EXAMEN REPROBADO';
+                    statusBadge.className = 'status-badge reprobado';
+                    svgChart.className = 'circular-chart danger';
+                }
+
+                // Animar el SVG
+                setTimeout(() => {
+                    circleProgress.setAttribute('stroke-dasharray', `${percentage}, 100`);
+                }, 100);
+
+                // Construir reporte detallado
+                const reportCont = document.getElementById('report-container');
+                reportCont.innerHTML = '';
+
+                this.questions.forEach((q, idx) => {
+                    const ans = this.answers[idx];
+                    const div = document.createElement('div');
+                    div.className = 'report-item';
+
+                    let statusTag = '<span class="report-tag r-omitted">OMITIDA</span>';
+                    let selectedText = 'No respondió';
+
+                    if (ans && ans.selected !== null) {
+                        selectedText = q.options[ans.selected];
+                        if (ans.selected === q.correctIndex) {
+                            statusTag = '<span class="report-tag r-correct">CORRECTA</span>';
+                        } else {
+                            statusTag = '<span class="report-tag r-incorrect">INCORRECTA</span>';
+                        }
+                    }
+
+                    div.innerHTML = `
+                        <h4>Pregunta ${idx + 1}</h4>
+                        ${statusTag}
+                        <p><strong>Planteamiento:</strong> ${q.text}</p>
+                        <p style="margin-top:0.5rem; color: var(--text-muted);">Tu respuesta: ${selectedText}</p>
+                        ${(!ans || ans.selected !== q.correctIndex) ? `<p style="color: var(--success); font-weight:600;">Respuesta correcta: ${q.options[q.correctIndex]}</p>` : ''}
+                        <div class="report-explanation">
+                            <strong>Fundamento:</strong> ${q.rationale}
+                        </div>
+                    `;
+                    reportCont.appendChild(div);
+                });
+
+                window.scrollTo(0, 0);
+            }
+        };
+
+        // Inicializar datos al cargar la vista
+        window.onload = () => app.init();
+
+    </script>
+<script src="protect.js"></script>
+</body>
+
+</html>

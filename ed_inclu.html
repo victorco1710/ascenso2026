@@ -1,0 +1,1463 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Examen - Educación Inclusiva</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1e3a8a;
+            --secondary-color: #3b82f6;
+            --accent-color: #f59e0b;
+            --bg-color: #f4f6f8;
+            --card-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --border-color: #e5e7eb;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --gradient-blue: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navbar Sticky */
+        .navbar {
+            position: sticky;
+            top: 0;
+            background-color: var(--card-bg);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .navbar-brand {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-inicio {
+            background: var(--gradient-blue);
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 6px rgba(37, 99, 235, 0.2);
+        }
+
+        .btn-inicio:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        /* Top Bar Info (Simulacro) */
+        .top-bar {
+            background-color: var(--card-bg);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 2rem;
+        }
+
+        .mode-badge {
+            background: #f3f4f6;
+            color: var(--primary-dark);
+            padding: 0.25rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .progress-container {
+            flex-grow: 1;
+            margin: 0 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .progress-bar {
+            flex-grow: 1;
+            height: 8px;
+            background-color: var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--gradient-blue);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .timer-btn-group {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .timer {
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-terminar {
+            background: transparent;
+            color: var(--danger-color);
+            border: 1px solid var(--danger-color);
+            padding: 0.4rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-terminar:hover {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        /* Main Content Layout */
+        .main-container {
+            display: flex;
+            gap: 2rem;
+            padding: 0 2rem 2rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+            flex-grow: 1;
+        }
+
+        .question-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .sidebar {
+            width: 350px;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02), 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(229, 231, 235, 0.5);
+        }
+
+        /* Question Styles */
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .topic-tag {
+            background: #eff6ff;
+            color: var(--primary-color);
+            padding: 0.4rem 1rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .btn-mark {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+
+        .btn-mark:hover {
+            color: var(--accent-color);
+        }
+
+        .btn-mark.marked {
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            line-height: 1.5;
+            color: var(--text-main);
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .option {
+            padding: 1.2rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 1.05rem;
+            color: var(--text-main);
+            background: white;
+        }
+
+        .option:hover:not(.disabled) {
+            border-color: #93c5fd;
+            background: #f8fafc;
+        }
+
+        .option.selected {
+            border-color: var(--primary-color);
+            background: #eff6ff;
+        }
+
+        .option.correct {
+            border-color: var(--success-color);
+            background: #ecfdf5;
+        }
+
+        .option.incorrect {
+            border-color: var(--danger-color);
+            background: #fef2f2;
+        }
+
+        .option.disabled {
+            cursor: default;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--bg-color);
+            color: var(--text-main);
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-dark);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Sidebar Elements */
+        .panel-header {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--primary-dark);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-box {
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-title {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .stat-value.marked {
+            color: var(--accent-color);
+        }
+
+        .nav-grid-title {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .nav-btn {
+            aspect-ratio: 1;
+            border: 1px solid var(--border-color);
+            background: white;
+            border-radius: 6px;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        .nav-btn:hover {
+            border-color: var(--primary-color);
+        }
+
+        .nav-btn.answered {
+            background: #eff6ff;
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .nav-btn.marked {
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+            border-width: 2px;
+        }
+
+        .nav-btn.current {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .btn-block {
+            width: 100%;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .info-box {
+            background: #f8fafc;
+        }
+
+        .info-title {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+        }
+
+        .info-text {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        /* Intro Screen */
+        .intro-screen,
+        .results-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex-grow: 1;
+            padding: 2rem;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .intro-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .intro-header h1 {
+            font-size: 2.5rem;
+            color: var(--primary-dark);
+            margin-bottom: 1rem;
+        }
+
+        .intro-header p {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            max-width: 600px;
+        }
+
+        .modes-container {
+            display: flex;
+            gap: 2rem;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .mode-card {
+            flex: 1;
+            padding: 3rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .mode-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            border-color: var(--primary-color);
+        }
+
+        .mode-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+        }
+
+        .mode-card h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--text-main);
+        }
+
+        .mode-card p {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            line-height: 1.5;
+        }
+
+        /* Results Screen */
+        .score-circle-container {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 2rem;
+        }
+
+        .score-circle {
+            transform: rotate(-90deg);
+            width: 100%;
+            height: 100%;
+        }
+
+        .score-circle-bg {
+            fill: none;
+            stroke: #e5e7eb;
+            stroke-width: 12;
+        }
+
+        .score-circle-progress {
+            fill: none;
+            stroke: var(--primary-color);
+            stroke-width: 12;
+            stroke-dasharray: 565.48;
+            /* 2 * pi * r (r=90) */
+            stroke-dashoffset: 565.48;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1.5s ease-out;
+        }
+
+        .score-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .score-percent {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+
+        .score-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .result-status {
+            font-size: 1.8rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .status-approved {
+            color: var(--success-color);
+        }
+
+        .status-reprobated {
+            color: var(--danger-color);
+        }
+
+        .review-container {
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .review-item {
+            border-left: 5px solid;
+            padding: 1.5rem;
+        }
+
+        .review-item.correct-ans {
+            border-color: var(--success-color);
+        }
+
+        .review-item.incorrect-ans {
+            border-color: var(--danger-color);
+        }
+
+        .feedback-box {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .feedback-box h4 {
+            color: var(--primary-dark);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-top: auto;
+        }
+
+        /* Hidden Utility */
+        .hidden {
+            display: none !important;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .main-container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            .modes-container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+            </svg>
+            Educación Inclusiva
+        </div>
+        <a href="index.html" class="btn-inicio">INICIO</a>
+    </nav>
+
+    <!-- Intro Screen -->
+    <div id="introScreen" class="intro-screen">
+        <div class="intro-header">
+            <h1>Simulador de Examen Docente</h1>
+            <p>Reglamento para el Fortalecimiento de la Educación Inclusiva – Modalidad Indirecta (2025)</p>
+        </div>
+
+        <div class="modes-container">
+            <div class="card mode-card" onclick="startQuiz('practice')">
+                <div class="mode-icon">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M12 16v-4" />
+                        <path d="M12 8h.01" />
+                    </svg>
+                </div>
+                <h2>Modo Práctica</h2>
+                <p>Estudia a tu ritmo. Recibe retroalimentación inmediata después de cada respuesta y revisa los
+                    fundamentos jurídicos al instante.</p>
+                <button class="btn btn-primary" style="margin: 0 auto;">Iniciar Práctica</button>
+            </div>
+
+            <div class="card mode-card" onclick="startQuiz('exam')">
+                <div class="mode-icon">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12 6 12 12 16 14" />
+                    </svg>
+                </div>
+                <h2>Modo Simulacro</h2>
+                <p>Evalúa tus conocimientos contra reloj (45 min). Sin pistas. Descubre tu puntuación y análisis
+                    detallado al finalizar la prueba.</p>
+                <button class="btn btn-primary" style="margin: 0 auto;">Iniciar Simulacro</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quiz UI Container -->
+    <div id="quizScreen" class="hidden" style="display: flex; flex-direction: column; flex-grow: 1;">
+        <!-- Top Info Bar -->
+        <div class="top-bar">
+            <div id="modeBadge" class="mode-badge">Modo Simulacro</div>
+            <div class="progress-container">
+                <span id="questionCountText"
+                    style="font-size: 0.9rem; font-weight: 600; color: var(--text-muted); white-space: nowrap;">Pregunta:
+                    1/25</span>
+                <div class="progress-bar">
+                    <div id="progressFill" class="progress-fill"></div>
+                </div>
+            </div>
+            <div class="timer-btn-group">
+                <div id="timerDisplay" class="timer">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12 6 12 12 16 14" />
+                    </svg>
+                    <span>00:00</span>
+                </div>
+                <button class="btn-terminar" onclick="finishQuiz()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        style="vertical-align: middle; margin-right: 4px;">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                        <polyline points="16 17 21 12 16 7" />
+                        <line x1="21" y1="12" x2="9" y2="12" />
+                    </svg>
+                    Terminar
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-container">
+            <!-- Left: Question Area -->
+            <div class="question-section">
+                <div class="card" style="flex-grow: 1;">
+                    <div class="question-header">
+                        <span class="topic-tag">Normativa de Educación Inclusiva</span>
+                        <button id="btnMarkReview" class="btn-mark" onclick="toggleMark()">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+                                <line x1="4" y1="22" x2="4" y2="15" />
+                            </svg>
+                            Marcar para revisión
+                        </button>
+                    </div>
+
+                    <h2 id="questionText" class="question-text">Texto de la pregunta aquí</h2>
+
+                    <div id="optionsContainer" class="options-list">
+                        <!-- Options injected via JS -->
+                    </div>
+
+                    <!-- Practice Mode Feedback Box -->
+                    <div id="practiceFeedback" class="feedback-box hidden">
+                        <h4>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <circle cx="12" cy="12" r="10" />
+                                <path d="M12 16v-4" />
+                                <path d="M12 8h.01" />
+                            </svg>
+                            Fundamento Legal
+                        </h4>
+                        <p id="practiceFeedbackText" class="info-text"></p>
+                    </div>
+
+                </div>
+
+                <div class="controls">
+                    <button class="btn btn-secondary" onclick="prevQuestion()" id="btnPrev">
+                        &larr; Anterior
+                    </button>
+                    <!-- Practice Mode Verify Button -->
+                    <button class="btn btn-primary hidden" onclick="verifyAnswer()" id="btnVerify"
+                        style="background: var(--accent-color);">
+                        Verificar Respuesta
+                    </button>
+                    <button class="btn btn-primary" onclick="nextQuestion()" id="btnNext">
+                        Siguiente &rarr;
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right: Control Panel -->
+            <div class="sidebar">
+                <div class="card">
+                    <h3 class="panel-header">Panel de Control</h3>
+
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <div class="stat-title">Respondidas</div>
+                            <div class="stat-value"><span id="answeredCount">0</span>/25</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-title">Marcadas</div>
+                            <div class="stat-value marked" id="markedCount">0</div>
+                        </div>
+                    </div>
+
+                    <div class="nav-grid-title">Navegación Directa</div>
+                    <div class="nav-grid" id="navGrid">
+                        <!-- Grid buttons injected via JS -->
+                    </div>
+
+                    <button class="btn btn-primary btn-block" onclick="finishQuiz()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                            <polyline points="22 4 12 14.01 9 11.01" />
+                        </svg>
+                        Finalizar y Calificar
+                    </button>
+                </div>
+
+                <div class="card info-box">
+                    <div class="info-title">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <circle cx="12" cy="12" r="10" />
+                            <path d="M12 16v-4" />
+                            <path d="M12 8h.01" />
+                        </svg>
+                        ¿Sabías que?
+                    </div>
+                    <p class="info-text">
+                        El Diseño Plural para los Aprendizajes busca generar condiciones educativas para alcanzar a
+                        todos los estudiantes en la mayor medida posible, sin excluir ayudas técnicas para quienes lo
+                        necesiten (Art. 4).
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Screen -->
+    <div id="resultsScreen" class="results-screen hidden">
+        <div class="card" style="max-width: 800px; width: 100%; text-align: center; padding: 3rem;">
+            <h2 style="color: var(--primary-dark); margin-bottom: 2rem; font-size: 2rem;">Resultados de la Evaluación
+            </h2>
+
+            <div class="score-circle-container">
+                <svg class="score-circle" viewBox="0 0 200 200">
+                    <circle class="score-circle-bg" cx="100" cy="100" r="90"></circle>
+                    <circle id="scoreProgress" class="score-circle-progress" cx="100" cy="100" r="90"></circle>
+                </svg>
+                <div class="score-text">
+                    <div id="scorePercent" class="score-percent">0%</div>
+                    <div class="score-label">Rendimiento</div>
+                </div>
+            </div>
+
+            <div id="resultStatus" class="result-status"></div>
+
+            <div style="display: flex; gap: 2rem; justify-content: center; margin-bottom: 3rem;">
+                <div style="text-align: center;">
+                    <div style="font-size: 2rem; font-weight: 700; color: var(--success-color);" id="resCorrect">0</div>
+                    <div style="color: var(--text-muted); font-size: 0.9rem;">Correctas</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 2rem; font-weight: 700; color: var(--danger-color);" id="resIncorrect">0
+                    </div>
+                    <div style="color: var(--text-muted); font-size: 0.9rem;">Incorrectas</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 2rem; font-weight: 700; color: var(--text-muted);" id="resBlank">0</div>
+                    <div style="color: var(--text-muted); font-size: 0.9rem;">En Blanco</div>
+                </div>
+            </div>
+
+            <button class="btn btn-primary" style="margin: 0 auto 2rem;" onclick="location.reload()">
+                Volver a Intentar
+            </button>
+
+            <h3
+                style="text-align: left; margin-bottom: 1.5rem; color: var(--primary-dark); border-bottom: 2px solid var(--border-color); padding-bottom: 0.5rem;">
+                Revisión Detallada</h3>
+            <div id="reviewContainer" class="review-container">
+                <!-- Review items injected via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        Créditos: Camino hacia la excelencia-67366949
+    </footer>
+
+    <script>
+        // Database of Questions parsed from the provided Word and PDF documents
+        const questionsData = [
+            {
+                q: "1. Según el objeto del Reglamento, ¿qué aspecto NO forma parte de su propósito principal?",
+                options: [
+                    "a) Garantizar el acceso, permanencia y conclusión educativa.",
+                    "b) Establecer lineamientos y orientaciones pedagógicas.",
+                    "c) Regular exclusivamente la educación especial directa.",
+                    "d) Organizar funciones institucionales y roles docentes."
+                ],
+                correct: 2, // c
+                exp: "Art. 1 (Objeto): El propósito es garantizar acceso, permanencia y conclusión a través de lineamientos. No busca regular exclusivamente la educación especial directa, dado que rige sobre la 'Modalidad Indirecta' en los subsistemas Regular, Alternativa y Superior."
+            },
+            {
+                q: "2. El ámbito de aplicación del Reglamento alcanza a:",
+                options: [
+                    "a) Solo instituciones fiscales.",
+                    "b) Únicamente docentes de educación regular.",
+                    "c) Instituciones educativas fiscales, de convenio y privadas, además de autoridades educativas del SEP.",
+                    "d) Exclusivamente Centros de Educación Especial."
+                ],
+                correct: 2, // c
+                exp: "Art. 2 (Ámbito de Aplicación): Es de aplicación obligatoria por directores, maestros y administrativos de instituciones educativas fiscales, de convenio y privadas, así como autoridades departamentales y nacionales del SEP."
+            },
+            {
+                q: "3. ¿Cuál de las siguientes normas reconoce oficialmente la Lengua de Señas Boliviana?",
+                options: [
+                    "a) Ley N.º 223.",
+                    "b) Decreto Supremo N.º 328 de 2009.",
+                    "c) Ley N.º 045.",
+                    "d) Decreto Supremo N.º 813."
+                ],
+                correct: 1, // b
+                exp: "Art. 3 (Marco Jurídico): El Decreto Supremo N° 328 del 14 de octubre de 2009 es la normativa que reconoce oficialmente la Lengua de Señas Boliviana."
+            },
+            {
+                q: "4. La Evaluación Multidisciplinaria tiene como finalidad principal:",
+                options: [
+                    "a) Determinar sanciones académicas.",
+                    "b) Elaborar certificados médicos.",
+                    "c) Valorar áreas del neurodesarrollo integral y educativo para orientar el recorrido educativo pertinente.",
+                    "d) Clasificar a los estudiantes según rendimiento."
+                ],
+                correct: 2, // c
+                exp: "Art. 4, inc. a (Definiciones): Es un proceso de análisis por equipos multidisciplinarios para sintetizar una valoración del neurodesarrollo y permitir la creación de condiciones para el desarrollo curricular y recorrido educativo más pertinente."
+            },
+            {
+                q: "5. El Diseño Plural para los Aprendizajes se caracteriza por:",
+                options: [
+                    "a) Aplicarse únicamente a estudiantes con discapacidad.",
+                    "b) Sustituir las ayudas técnicas específicas.",
+                    "c) Generar condiciones educativas para alcanzar a todos los estudiantes en la mayor medida posible.",
+                    "d) Ser un instrumento exclusivo de evaluación."
+                ],
+                correct: 2, // c
+                exp: "Art. 4, inc. g: Es un conjunto de orientaciones que permite generar condiciones educativas en el marco de la Educación Inclusiva que alcanza a todos los estudiantes en la mayor medida posible (no excluye las ayudas técnicas)."
+            },
+            {
+                q: "6. ¿Cuál de los siguientes elementos forma parte de la definición de Trayectoria Educativa?",
+                options: [
+                    "a) Registro exclusivo de calificaciones.",
+                    "b) Archivo personal que incorpora logros, dificultades, necesidades e intervenciones pedagógicas.",
+                    "c) Historial médico institucional.",
+                    "d) Expediente disciplinario del estudiante."
+                ],
+                correct: 1, // b
+                exp: "Art. 4, inc. j: La Trayectoria Educativa se registra en un Archivo Personal, incorporando información relativa a potencialidades, logros, dificultades, necesidades, e intervenciones pedagógicas."
+            },
+            {
+                q: "7. Una de las finalidades del Reglamento es:",
+                options: [
+                    "a) Sustituir los currículos nacionales.",
+                    "b) Restringir la matrícula simultánea.",
+                    "c) Implementar programas permanentes de sensibilización y capacitación para las comunidades educativas.",
+                    "d) Eliminar los Centros de Educación Especial."
+                ],
+                correct: 2, // c
+                exp: "Art. 5, inc. g (Finalidades): Implementar programas de sensibilización y capacitación permanente para comunidades educativas en respeto a la diversidad."
+            },
+            {
+                q: "8. Respecto a las inscripciones, los estudiantes con discapacidad, dificultades en el aprendizaje o talento extraordinario:",
+                options: [
+                    "a) Deben matricularse primero en Educación Especial.",
+                    "b) Solo pueden inscribirse en un subsistema educativo.",
+                    "c) Pueden inscribirse simultáneamente en Educación Especial y otro subsistema con el mismo RUDE.",
+                    "d) Requieren autorización ministerial previa."
+                ],
+                correct: 2, // c
+                exp: "Art. 6, inc. b (Inscripciones): Pueden inscribirse simultáneamente en el Ámbito de Educación Especial y en instituciones del Subsistema de Educación Regular/Alternativa con el mismo Código RUDE."
+            },
+            {
+                q: "9. En Educación Inicial y Primaria, un estudiante con discapacidad intelectual podrá inscribirse con una diferencia de edad de hasta:",
+                options: [
+                    "a) 12 meses.",
+                    "b) 18 meses.",
+                    "c) 24 meses.",
+                    "d) 36 meses."
+                ],
+                correct: 2, // c
+                exp: "Art. 6, inc. d: Podrán inscribirse con una diferencia de hasta 24 meses con relación a la edad establecida para sus pares, previa presentación de informe de evaluación."
+            },
+            {
+                q: "10. Cuando un estudiante con discapacidad, dificultades en el aprendizaje o talento extraordinario cambia de institución educativa, la unidad de origen debe:",
+                options: [
+                    "a) Archivar definitivamente la documentación.",
+                    "b) Remitir el archivo de trayectoria educativa a la institución receptora.",
+                    "c) Entregar únicamente las calificaciones.",
+                    "d) Solicitar autorización distrital."
+                ],
+                correct: 1, // b
+                exp: "Art. 7, inc. a (Trayectoria): La unidad de origen está en la obligación de remitir el archivo de trayectoria educativa a la institución destinataria."
+            },
+            {
+                q: "11. Las acciones de accesibilidad establecen que las instituciones educativas incorporarán progresivamente:",
+                options: [
+                    "a) El currículo específico de educación especial.",
+                    "b) El Diseño Plural para los Aprendizajes en el Proyecto Educativo y la Planificación Curricular.",
+                    "c) Únicamente la Lengua de Señas Boliviana.",
+                    "d) Sistemas de evaluación diferenciados."
+                ],
+                correct: 1, // b
+                exp: "Art. 8, inc. a: Progresivamente incorporarán en su Proyecto Educativo y Planificación Curricular el 'Diseño Plural para los Aprendizajes'."
+            },
+            {
+                q: "12. Las Direcciones Departamentales de Educación son responsables de:",
+                options: [
+                    "a) Matricular estudiantes.",
+                    "b) Planificar, organizar, monitorear y evaluar las disposiciones del Reglamento.",
+                    "c) Aplicar evaluaciones psicológicas.",
+                    "d) Elaborar adaptaciones curriculares individuales."
+                ],
+                correct: 1, // b
+                exp: "Art. 10, inc. a: Las Direcciones Departamentales de Educación son responsables de planificar, organizar, monitorear y evaluar las disposiciones del Reglamento."
+            },
+            {
+                q: "13. ¿Cuál de las siguientes NO corresponde a una responsabilidad de directoras y directores de instituciones educativas?",
+                options: [
+                    "a) Garantizar la matriculación.",
+                    "b) Promover capacitación y concientización.",
+                    "c) Elaborar personalmente todas las adaptaciones curriculares.",
+                    "d) Gestionar equipamiento accesible."
+                ],
+                correct: 2, // c
+                exp: "Art. 12: Las responsabilidades del Director incluyen garantizar inscripción, promover la inclusión, viabilizar diseño plural, etc. Elaborar las adaptaciones curriculares es tarea de las maestras y maestros de aula apoyados por el equipo técnico."
+            },
+            {
+                q: "14. Una responsabilidad específica de las maestras y maestros de aula es:",
+                options: [
+                    "a) Emitir informes multidisciplinarios.",
+                    "b) Desarrollar procesos educativos accesibles en el marco del Diseño Plural para los Aprendizajes.",
+                    "c) Autorizar matrículas simultáneas.",
+                    "d) Determinar la cobertura territorial del apoyo."
+                ],
+                correct: 1, // b
+                exp: "Art. 13, inc. a: Es responsabilidad de la maestra o maestro de aula desarrollar la Planificación Curricular y procesos accesibles en el marco del Diseño Plural para los Aprendizajes."
+            },
+            {
+                q: "15. Según el Reglamento, los estudiantes que no presentan necesidades o potencialidades educativas específicas deben:",
+                options: [
+                    "a) Participar únicamente en actividades académicas.",
+                    "b) Promover acciones que prevengan violencia, acoso y bullying.",
+                    "c) Integrar la comisión técnica pedagógica.",
+                    "d) Elaborar informes de seguimiento."
+                ],
+                correct: 1, // b
+                exp: "Art. 14, inc. b (Resp. de estudiantes): Los que no presentan necesidades promoverán acciones que prevengan todo tipo de violencia, acoso y/o bullying respetando la diversidad."
+            },
+            {
+                q: "16. Una responsabilidad de madres, padres o tutores es:",
+                options: [
+                    "a) Aplicar evaluaciones multidisciplinarias.",
+                    "b) Diseñar adecuaciones curriculares.",
+                    "c) Solicitar pruebas de detección o evaluación cuando identifiquen señales de alerta.",
+                    "d) Determinar la promoción escolar."
+                ],
+                correct: 2, // c
+                exp: "Art. 15, inc. c: Madres/padres que detecten señales de alerta relacionadas con dificultades en aprendizaje o discapacidad podrán solicitar la aplicación de pruebas o evaluación."
+            },
+            {
+                q: "17. Entre las responsabilidades de los maestros de apoyo se encuentra:",
+                options: [
+                    "a) Sustituir al maestro de aula.",
+                    "b) Coordinar permanentemente con maestras y maestros de aula para garantizar procesos educativos de calidad y calidez.",
+                    "c) Elaborar el currículo nacional.",
+                    "d) Autorizar evaluaciones finales."
+                ],
+                correct: 1, // b
+                exp: "Art. 17, inc. b (Maestros de apoyo): Deben coordinar permanentemente con los maestros de aula para brindar procesos de calidad y calidez a los estudiantes inclusivos."
+            },
+            {
+                q: "18. El objetivo del proceso de interpretación de la LSB a la lengua oral y viceversa es:",
+                options: [
+                    "a) Traducir literalmente todos los mensajes.",
+                    "b) Sustituir la enseñanza curricular.",
+                    "c) Eliminar barreras de comunicación garantizando información accesible, clara y confiable.",
+                    "d) Simplificar los contenidos académicos."
+                ],
+                correct: 2, // c
+                exp: "Art. 22 (Objetivo interpretación LSB): Eliminar las barreras de comunicación... evitando la realización de una 'traducción literal' o español señado para garantizar el acceso a la información."
+            },
+            {
+                q: "19. ¿Cuál de las siguientes condiciones es exigida para el acto interpretativo en Lengua de Señas Boliviana?",
+                options: [
+                    "a) Uso de prendas llamativas para captar atención.",
+                    "b) Empleo de joyas vistosas.",
+                    "c) Vestimenta adecuada y sin distractores visuales.",
+                    "d) Utilización constante de dispositivos electrónicos."
+                ],
+                correct: 2, // c
+                exp: "Art. 23 (Condiciones): Vestimenta adecuada y cómoda, sin distractores visuales (joyas vistosas, prendas con estampados, peinado suelto, etc.) dentro del marco del respeto a la cultura sorda."
+            },
+            {
+                q: "20. El perfil del maestro de apoyo para discapacidad visual incluye:",
+                options: [
+                    "a) Dominio exclusivo de tecnología educativa.",
+                    "b) Dominio de la signografía Braille en lectura y escritura, entre otros sistemas.",
+                    "c) Formación únicamente en orientación vocacional.",
+                    "d) Certificación médica oftalmológica."
+                ],
+                correct: 1, // b
+                exp: "Art. 28, inc. b (Perfil): El maestro de apoyo debe poseer dominio de la signografía Braille en lectura y escritura, signografía del Código Matemático Unificado y Musicografía Braille."
+            },
+            {
+                q: "21. El objetivo del apoyo educativo para estudiantes con discapacidad visual es garantizar procesos educativos mediante:",
+                options: [
+                    "a) Estrategias de rehabilitación clínica.",
+                    "b) Estrategias tiflológicas para la independencia y autonomía personal y social.",
+                    "c) Programas deportivos especializados.",
+                    "d) Exclusivamente recursos tecnológicos."
+                ],
+                correct: 1, // b
+                exp: "Art. 29 (Objetivo): A través de la implementación de estrategias tiflológicas para el logro de la independencia y autonomía personal y social."
+            },
+            {
+                q: "22. Para estudiantes con discapacidad intelectual en Educación Superior, se requiere:",
+                options: [
+                    "a) Informe pedagógico institucional.",
+                    "b) Informe multidisciplinario que corrobore el perfil de entrada y capacidades para el ejercicio profesional.",
+                    "c) Certificación médica anual.",
+                    "d) Autorización ministerial."
+                ],
+                correct: 1, // b
+                exp: "Art. 33, inc. c (Cobertura): En el caso de Educación Superior, se debe contar con un Informe Multidisciplinario que corrobore el cumplimiento del perfil de entrada y capacidades."
+            },
+            {
+                q: "23. La identificación de estudiantes con talento extraordinario es realizada por:",
+                options: [
+                    "a) El maestro de aula exclusivamente.",
+                    "b) La Dirección Distrital.",
+                    "c) Equipos multidisciplinarios mediante evaluación psicológica y/o psicopedagógica integral.",
+                    "d) Los padres de familia."
+                ],
+                correct: 2, // c
+                exp: "Art. 49 (Identificación): Es realizada por los Equipos Multidisciplinarios a través de procesos de evaluación psicológica y/o psicopedagógica integral."
+            },
+            {
+                q: "24. Para acceder a los apoyos educativos de los Centros de Educación Especial, los estudiantes deben:",
+                options: [
+                    "a) Trasladarse definitivamente al CEE.",
+                    "b) Matricularse simultáneamente en el CEE y en la institución educativa correspondiente utilizando el mismo RUDE.",
+                    "c) Inscribirse únicamente en Educación Especial.",
+                    "d) Aprobar una evaluación diagnóstica nacional."
+                ],
+                correct: 1, // b
+                exp: "Art. 61 (Matriculación): Deberán proceder a matricularse de forma simultánea en el Centro de Educación Especial e institución educativa regular... con el mismo código de Registro Único de Estudiante (RUDE)."
+            },
+            {
+                q: "25. Según las disposiciones finales, los aspectos técnico-pedagógicos no previstos en el Reglamento serán resueltos mediante:",
+                options: [
+                    "a) Resoluciones de cada institución educativa.",
+                    "b) Acuerdos de la Comisión Técnica Pedagógica.",
+                    "c) Instructivos emitidos por el Viceministerio respectivo previo informe técnico de la Dirección General correspondiente.",
+                    "d) Reglamentos departamentales."
+                ],
+                correct: 2, // c
+                exp: "Disposición Final Tercera: Serán resueltos a través de instructivos emitidos por el Viceministerio respectivo previo informe técnico de la Dirección General correspondiente."
+            }
+        ];
+
+        // App State
+        let currentMode = ''; // 'practice' or 'exam'
+        let currentQuestionIndex = 0;
+        let userAnswers = new Array(questionsData.length).fill(null);
+        let markedQuestions = new Set();
+        let verifiedAnswers = new Set(); // For practice mode
+        let timerInterval = null;
+        let timeRemaining = 45 * 60; // 45 minutes for Simulacro
+
+        // DOM Elements
+        const screens = {
+            intro: document.getElementById('introScreen'),
+            quiz: document.getElementById('quizScreen'),
+            results: document.getElementById('resultsScreen')
+        };
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const progressFill = document.getElementById('progressFill');
+        const questionCountText = document.getElementById('questionCountText');
+        const navGrid = document.getElementById('navGrid');
+        const timerDisplay = document.getElementById('timerDisplay');
+        const answeredCountText = document.getElementById('answeredCount');
+        const markedCountText = document.getElementById('markedCount');
+        const btnMarkReview = document.getElementById('btnMarkReview');
+        const btnPrev = document.getElementById('btnPrev');
+        const btnNext = document.getElementById('btnNext');
+        const btnVerify = document.getElementById('btnVerify');
+        const practiceFeedback = document.getElementById('practiceFeedback');
+        const practiceFeedbackText = document.getElementById('practiceFeedbackText');
+
+        // Initialize App
+        function startQuiz(mode) {
+            currentMode = mode;
+            screens.intro.classList.add('hidden');
+            screens.quiz.classList.remove('hidden');
+
+            document.getElementById('modeBadge').textContent = mode === 'practice' ? 'Modo Práctica' : 'Modo Simulacro';
+
+            if (mode === 'practice') {
+                timerDisplay.classList.add('hidden');
+            } else {
+                timerDisplay.classList.remove('hidden');
+                startTimer();
+            }
+
+            buildNavGrid();
+            loadQuestion(0);
+        }
+
+        function loadQuestion(index) {
+            currentQuestionIndex = index;
+            const q = questionsData[index];
+
+            // Update UI Counters
+            questionCountText.textContent = `Pregunta: ${index + 1}/${questionsData.length}`;
+            progressFill.style.width = `${((index + 1) / questionsData.length) * 100}%`;
+
+            // Render Question Text
+            questionText.textContent = q.q;
+
+            // Render Options
+            optionsContainer.innerHTML = '';
+            const isVerified = verifiedAnswers.has(index) && currentMode === 'practice';
+
+            q.options.forEach((optText, i) => {
+                const optDiv = document.createElement('div');
+                optDiv.className = 'option';
+
+                // State classes
+                if (userAnswers[index] === i) optDiv.classList.add('selected');
+
+                if (isVerified) {
+                    optDiv.classList.add('disabled');
+                    if (i === q.correct) optDiv.classList.add('correct');
+                    else if (userAnswers[index] === i) optDiv.classList.add('incorrect');
+                }
+
+                optDiv.innerHTML = `
+                    <div style="width: 20px; height: 20px; border-radius: 50%; border: 2px solid ${userAnswers[index] === i ? 'var(--primary-color)' : 'var(--border-color)'}; display:flex; align-items:center; justify-content:center; flex-shrink: 0;">
+                        <div style="width: 10px; height: 10px; border-radius: 50%; background: ${userAnswers[index] === i ? 'var(--primary-color)' : 'transparent'};"></div>
+                    </div>
+                    <span>${optText}</span>
+                `;
+
+                if (!isVerified) {
+                    optDiv.onclick = () => selectOption(i);
+                }
+                optionsContainer.appendChild(optDiv);
+            });
+
+            // Mark button state
+            if (markedQuestions.has(index)) {
+                btnMarkReview.classList.add('marked');
+            } else {
+                btnMarkReview.classList.remove('marked');
+            }
+
+            // Practice mode Verification UI
+            if (currentMode === 'practice') {
+                if (isVerified) {
+                    btnVerify.classList.add('hidden');
+                    practiceFeedback.classList.remove('hidden');
+                    practiceFeedbackText.textContent = q.exp;
+                } else {
+                    btnVerify.classList.remove('hidden');
+                    practiceFeedback.classList.add('hidden');
+                    btnVerify.disabled = userAnswers[index] === null;
+                }
+            } else {
+                btnVerify.classList.add('hidden');
+                practiceFeedback.classList.add('hidden');
+            }
+
+            // Update Nav Buttons
+            btnPrev.disabled = index === 0;
+            btnNext.innerHTML = index === questionsData.length - 1 ? 'Finalizar' : 'Siguiente &rarr;';
+
+            updateGridUI();
+        }
+
+        function selectOption(optIndex) {
+            userAnswers[currentQuestionIndex] = optIndex;
+            updateStats();
+            loadQuestion(currentQuestionIndex); // re-render to update selection visual
+        }
+
+        function verifyAnswer() {
+            if (userAnswers[currentQuestionIndex] === null) return;
+            verifiedAnswers.add(currentQuestionIndex);
+            loadQuestion(currentQuestionIndex);
+        }
+
+        function toggleMark() {
+            if (markedQuestions.has(currentQuestionIndex)) {
+                markedQuestions.delete(currentQuestionIndex);
+            } else {
+                markedQuestions.add(currentQuestionIndex);
+            }
+            updateStats();
+            loadQuestion(currentQuestionIndex); // Update mark button visual
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < questionsData.length - 1) {
+                loadQuestion(currentQuestionIndex + 1);
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                loadQuestion(currentQuestionIndex - 1);
+            }
+        }
+
+        function buildNavGrid() {
+            navGrid.innerHTML = '';
+            questionsData.forEach((_, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'nav-btn';
+                btn.textContent = i + 1;
+                btn.onclick = () => loadQuestion(i);
+                navGrid.appendChild(btn);
+            });
+        }
+
+        function updateGridUI() {
+            const btns = navGrid.children;
+            for (let i = 0; i < btns.length; i++) {
+                btns[i].className = 'nav-btn'; // reset
+                if (userAnswers[i] !== null) btns[i].classList.add('answered');
+                if (markedQuestions.has(i)) btns[i].classList.add('marked');
+                if (i === currentQuestionIndex) btns[i].classList.add('current');
+            }
+        }
+
+        function updateStats() {
+            const answered = userAnswers.filter(a => a !== null).length;
+            answeredCountText.textContent = answered;
+            markedCountText.textContent = markedQuestions.size;
+        }
+
+        function startTimer() {
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay();
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    finishQuiz();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const m = Math.floor(timeRemaining / 60).toString().padStart(2, '0');
+            const s = (timeRemaining % 60).toString().padStart(2, '0');
+            document.querySelector('#timerDisplay span').textContent = `${m}:${s}`;
+            if (timeRemaining < 300) { // last 5 mins
+                timerDisplay.style.color = 'var(--danger-color)';
+            }
+        }
+
+        function finishQuiz() {
+            if (timerInterval) clearInterval(timerInterval);
+
+            let correct = 0;
+            let incorrect = 0;
+            let blank = 0;
+
+            questionsData.forEach((q, i) => {
+                if (userAnswers[i] === null) blank++;
+                else if (userAnswers[i] === q.correct) correct++;
+                else incorrect++;
+            });
+
+            const percent = Math.round((correct / questionsData.length) * 100);
+
+            // Render Results Screen
+            screens.quiz.classList.add('hidden');
+            screens.results.classList.remove('hidden');
+
+            document.getElementById('resCorrect').textContent = correct;
+            document.getElementById('resIncorrect').textContent = incorrect;
+            document.getElementById('resBlank').textContent = blank;
+            document.getElementById('scorePercent').textContent = `${percent}%`;
+
+            const resultStatus = document.getElementById('resultStatus');
+            if (percent >= 70) {
+                resultStatus.textContent = '¡Aprobado! Nivel Excelente';
+                resultStatus.className = 'result-status status-approved';
+            } else {
+                resultStatus.textContent = 'Reprobado. Necesitas repasar.';
+                resultStatus.className = 'result-status status-reprobated';
+            }
+
+            // Animate SVG Circle
+            setTimeout(() => {
+                const circle = document.getElementById('scoreProgress');
+                const circumference = 565.48; // 2 * pi * 90
+                const offset = circumference - (percent / 100) * circumference;
+                circle.style.strokeDashoffset = offset;
+                circle.style.stroke = percent >= 70 ? 'var(--success-color)' : 'var(--danger-color)';
+            }, 100);
+
+            // Build Review list
+            const reviewContainer = document.getElementById('reviewContainer');
+            reviewContainer.innerHTML = '';
+
+            questionsData.forEach((q, i) => {
+                const uAns = userAnswers[i];
+                const isCorrect = uAns === q.correct;
+                const statusClass = isCorrect ? 'correct-ans' : 'incorrect-ans';
+
+                let userChoiceText = uAns !== null ? q.options[uAns] : '<em>No respondida</em>';
+                let correctChoiceText = q.options[q.correct];
+
+                const item = document.createElement('div');
+                item.className = `card review-item ${statusClass}`;
+
+                item.innerHTML = `
+                    <div style="font-weight: 600; font-size: 1.1rem; margin-bottom: 1rem; color: var(--primary-dark);">
+                        Pregunta ${i + 1}
+                    </div>
+                    <p style="margin-bottom: 1rem; color: var(--text-main); font-size: 1.05rem;">${q.q}</p>
+                    <div style="margin-bottom: 0.5rem; color: ${isCorrect ? 'var(--success-color)' : 'var(--danger-color)'};">
+                        <strong>Tu respuesta:</strong> ${userChoiceText}
+                    </div>
+                    ${!isCorrect ? `<div style="margin-bottom: 1rem; color: var(--success-color);"><strong>Respuesta correcta:</strong> ${correctChoiceText}</div>` : ''}
+                    
+                    <div class="feedback-box">
+                        <h4>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            Fundamento Jurídico / Explicación
+                        </h4>
+                        <p class="info-text" style="color: var(--primary-dark);">${q.exp}</p>
+                    </div>
+                `;
+                reviewContainer.appendChild(item);
+            });
+            window.scrollTo(0, 0);
+        }
+    </script>
+<script src="protect.js"></script>
+</body>
+
+</html>

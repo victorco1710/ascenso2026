@@ -1,0 +1,1460 @@
+﻿<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-50">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Examen de Ascenso — Rafael Feito Alonso</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            50: '#f0f4f8',
+                            100: '#dbe3f0',
+                            500: '#1d4ed8',
+                            800: '#1e293b',
+                            900: '#0f172a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .academic-title {
+            font-family: 'Playfair Display', Georgia, serif;
+        }
+
+        .premium-card {
+            background: #ffffff;
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 2px 8px -1px rgba(15, 23, 42, 0.03);
+            border-radius: 1rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .premium-card:hover {
+            box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Radio button dynamic transitions */
+        .option-container input[type="radio"]:checked+.option-content {
+            border-color: #2563eb;
+            background-color: #eff6ff;
+            box-shadow: 0 0 0 1px #2563eb;
+        }
+
+        /* SVG animation */
+        .progress-ring__circle {
+            transition: stroke-dashoffset 0.8s ease-in-out;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+    </style>
+</head>
+
+<body class="flex flex-col min-h-full text-slate-800 antialiased">
+
+    <!-- HEADER DE ALTA GAMA -->
+    <header
+        class="bg-gradient-to-r from-slate-900 via-indigo-950 to-blue-900 text-white shadow-xl relative overflow-hidden shrink-0 z-40">
+        <!-- Decoración de fondo de líneas finas de corte académico -->
+        <div
+            class="absolute inset-0 opacity-10 bg-[linear-gradient(to_right,#808080_1px,transparent_1px),linear-gradient(to_bottom,#808080_1px,transparent_1px)] bg-[size:24px_24px]">
+        </div>
+
+        <div
+            class="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8 relative z-10 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div>
+                <span
+                    class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/30 mb-2">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                            d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z">
+                        </path>
+                    </svg>
+                    Diseño, desarrollo e innovación del currículum.
+                </span>
+                <h1 class="academic-title text-2xl sm:text-3xl font-bold tracking-tight text-white mb-1">
+                    Examen de Ascenso de Categoría
+                </h1>
+                <p class="text-sm text-slate-300 font-light max-w-2xl">
+                    Lectura obligatoria: <span class="font-normal italic text-blue-200">Capítulo cuarto:El sentido del
+                        currículum en la
+                        enseñanza obligatoria</span>, por Rafael Feito Alonso.
+                </p>
+            </div>
+            <!-- Botón de Inicio solicitado -->
+            <div>
+                <a href="index.html"
+                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-medium text-sm transition-all duration-200 shadow-lg shadow-indigo-950/40 hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6">
+                        </path>
+                    </svg>
+                    INICIO
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- BARRA DE NAVEGACIÓN STICKY ESTILIZADA -->
+    <nav class="sticky top-0 bg-white border-b border-slate-200 z-30 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row items-center justify-between py-3 gap-3">
+
+                <!-- Progreso dinámico -->
+                <div class="flex items-center gap-3 w-full sm:w-auto">
+                    <span id="current-mode-badge"
+                        class="px-3 py-1 text-xs font-bold rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200 uppercase tracking-wider">
+                        Modo Práctica
+                    </span>
+                    <div class="text-sm font-semibold text-slate-600 shrink-0">
+                        Pregunta <span id="current-question-indicator" class="text-blue-600 font-bold">1</span> de <span
+                            class="font-bold">30</span>
+                    </div>
+                </div>
+
+                <!-- Barra de Progreso Visual -->
+                <div class="w-full sm:max-w-xs md:max-w-md bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                    <div id="exam-progress-bar"
+                        class="bg-gradient-to-r from-blue-500 to-indigo-600 h-2.5 rounded-full transition-all duration-300 w-0">
+                    </div>
+                </div>
+
+                <!-- Cronómetro / Estatus del Examen -->
+                <div class="flex items-center gap-4 shrink-0 w-full sm:w-auto justify-end">
+                    <div id="timer-box"
+                        class="hidden items-center gap-2 bg-rose-50 text-rose-700 px-3 py-1.5 rounded-lg border border-rose-100 font-mono font-bold text-sm transition-all duration-300">
+                        <svg class="w-4 h-4 animate-pulse text-rose-500" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span id="timer-display">45:00</span>
+                    </div>
+
+                    <button onclick="confirmSubmit()"
+                        class="px-4 py-1.5 text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-900 text-white rounded-lg transition-colors shadow-sm shrink-0">
+                        Finalizar Examen
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </nav>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-8 sm:px-6 lg:px-8 relative">
+
+        <!-- SELECTOR DE MODOS (PANTALLA DE INICIO) -->
+        <div id="mode-selector-modal"
+            class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 transition-opacity duration-300">
+            <div
+                class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6 sm:p-8 border border-slate-100 transform transition-transform duration-300 scale-100">
+                <div class="text-center mb-6">
+                    <div
+                        class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-blue-100 text-blue-600 mb-4">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253">
+                            </path>
+                        </svg>
+                    </div>
+                    <h2 class="academic-title text-2xl sm:text-3xl font-extrabold text-slate-900">CAPÍTULO IV: El
+                        sentido del currículum en la enseñanza obligatoria</h2>
+                    <p class="text-sm sm:text-base text-slate-500 mt-2">
+                        Seleccione el modo pedagógico bajo el cual desea resolver este examen de ascenso de 30 reactivos
+                        complejos de nivel avanzado.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8">
+                    <!-- Tarjeta Modo Práctica -->
+                    <button onclick="startExam('practica')"
+                        class="flex flex-col text-left p-5 rounded-xl border-2 border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/20 transition-all duration-200 group">
+                        <span
+                            class="inline-flex items-center justify-center px-2.5 py-1 text-xs font-bold rounded bg-emerald-100 text-emerald-800 uppercase tracking-wide mb-3">
+                            Formativo
+                        </span>
+                        <span class="text-lg font-bold text-slate-800 group-hover:text-emerald-900">Modo Práctica</span>
+                        <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                            • Retroalimentación interactiva e inmediata.<br>
+                            • Botón para comprobar respuestas al instante.<br>
+                            • Panel explicativo técnico del autor.<br>
+                            • Sin presión de tiempo para estudiar el texto.
+                        </p>
+                    </button>
+
+                    <!-- Tarjeta Modo Simulacro -->
+                    <button onclick="startExam('simulacro')"
+                        class="flex flex-col text-left p-5 rounded-xl border-2 border-slate-200 hover:border-blue-500 hover:bg-blue-50/20 transition-all duration-200 group">
+                        <span
+                            class="inline-flex items-center justify-center px-2.5 py-1 text-xs font-bold rounded bg-blue-100 text-blue-800 uppercase tracking-wide mb-3">
+                            Evaluativo
+                        </span>
+                        <span class="text-lg font-bold text-slate-800 group-hover:text-blue-900">Modo Simulacro</span>
+                        <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                            • Autoevaluación formal contra reloj (45 min).<br>
+                            • No se revelan respuestas hasta finalizar.<br>
+                            • Permite marcar preguntas para posterior revisión.<br>
+                            • Reporte estadístico y análisis detallado al final.
+                        </p>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONTENEDOR CENTRAL DE LA INTERFAZ -->
+        <div id="main-test-interface" class="hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
+
+                <!-- COLUMNA IZQUIERDA: REACTIVO ACTIVO (3 columnas en desktop) -->
+                <div class="lg:col-span-3 space-y-6">
+                    <div id="question-card" class="premium-card p-6 sm:p-8">
+
+                        <!-- Categoría / Marcar revisión -->
+                        <div class="flex justify-between items-center mb-4">
+                            <span
+                                class="text-xs font-semibold uppercase tracking-wider text-slate-400 bg-slate-100 px-2.5 py-1 rounded">
+                                Reactivo de Selección Múltiple
+                            </span>
+                            <button id="mark-review-btn" onclick="toggleMarkActiveQuestion()"
+                                class="inline-flex items-center gap-1.5 px-3 py-1 rounded text-xs font-semibold text-slate-500 hover:text-amber-600 bg-slate-50 hover:bg-amber-50 border border-slate-200 transition-all duration-150">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                        d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path>
+                                </svg>
+                                <span id="mark-review-text">Marcar para revisión</span>
+                            </button>
+                        </div>
+
+                        <!-- Enunciado de la Pregunta -->
+                        <h3 id="question-text" class="text-lg sm:text-xl font-bold text-slate-900 leading-snug mb-6">
+                            -- Cargando Reactivo --
+                        </h3>
+
+                        <!-- Opciones de Respuesta -->
+                        <div id="options-group" class="space-y-3.5">
+                            <!-- Inyectadas dinámicamente con JavaScript -->
+                        </div>
+
+                        <!-- Acciones del Reactivo -->
+                        <div
+                            class="flex flex-col sm:flex-row justify-between items-center gap-4 mt-8 pt-6 border-t border-slate-100">
+                            <div class="flex gap-2 w-full sm:w-auto">
+                                <button onclick="navigateQuestion(-1)" id="prev-btn"
+                                    class="flex-1 sm:flex-initial px-4 py-2.5 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors">
+                                    ← Anterior
+                                </button>
+                                <button onclick="navigateQuestion(1)" id="next-btn"
+                                    class="flex-1 sm:flex-initial px-4 py-2.5 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors">
+                                    Siguiente →
+                                </button>
+                            </div>
+
+                            <!-- Botón de comprobación en Modo Práctica -->
+                            <button id="verify-answer-btn" onclick="checkCurrentAnswerInstant()"
+                                class="w-full sm:w-auto px-6 py-2.5 text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors shadow-sm hidden">
+                                Comprobar Respuesta
+                            </button>
+                        </div>
+
+                    </div>
+
+                    <!-- PANEL DE RETROALIMENTACIÓN INMEDIATA (Solo en modo práctica) -->
+                    <div id="explanation-panel"
+                        class="premium-card p-6 border-l-4 border-l-blue-600 bg-blue-50/30 hidden">
+                        <div class="flex items-start gap-3">
+                            <div id="explanation-icon" class="text-blue-600 shrink-0 mt-0.5">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                        d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 id="explanation-title" class="font-bold text-slate-900 text-sm sm:text-base">
+                                    Retroalimentación Técnica</h4>
+                                <p id="explanation-text" class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                                    -- Detalle de justificación fundamentado en el capítulo --
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- COLUMNA DERECHA: PANEL DE CONTROL LATERAL (1 columna en desktop) -->
+                <div class="space-y-6">
+                    <div class="premium-card p-5">
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Navegación e
+                            Indicadores</h4>
+
+                        <!-- Cuadrícula de Preguntas -->
+                        <div id="questions-grid" class="grid grid-cols-5 gap-2.5">
+                            <!-- Botones numéricos autogenerados -->
+                        </div>
+
+                        <!-- Leyendas -->
+                        <div class="mt-6 pt-5 border-t border-slate-100 space-y-2">
+                            <div class="flex items-center gap-2 text-xs text-slate-500">
+                                <span class="w-3.5 h-3.5 rounded bg-blue-600"></span>
+                                <span>Reactivo actual</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-xs text-slate-500">
+                                <span class="w-3.5 h-3.5 rounded bg-emerald-500"></span>
+                                <span>Respondida</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-xs text-slate-500">
+                                <span class="w-3.5 h-3.5 rounded bg-amber-500"></span>
+                                <span>Marcada para revisión</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-xs text-slate-500">
+                                <span class="w-3.5 h-3.5 rounded bg-slate-200"></span>
+                                <span>No respondida</span>
+                            </div>
+                        </div>
+
+                        <!-- Resumen estadístico del panel lateral -->
+                        <div class="mt-6 pt-4 border-t border-slate-100 grid grid-cols-2 gap-2 text-center">
+                            <div class="p-2 bg-slate-50 rounded">
+                                <div id="panel-stat-answered" class="text-lg font-bold text-slate-800">0</div>
+                                <div class="text-[10px] text-slate-400 uppercase">Respondidas</div>
+                            </div>
+                            <div class="p-2 bg-slate-50 rounded">
+                                <div id="panel-stat-marked" class="text-lg font-bold text-slate-800">0</div>
+                                <div class="text-[10px] text-slate-400 uppercase">Marcadas</div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- SECCIÓN DE RESULTADOS Y ANÁLISIS ESTADÍSTICO -->
+        <div id="results-interface" class="hidden space-y-8">
+            <div class="premium-card p-6 sm:p-8 bg-gradient-to-br from-white to-slate-50">
+                <div class="text-center max-w-2xl mx-auto">
+                    <span
+                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-200 mb-4">
+                        RESULTADOS DE LA EVALUACIÓN
+                    </span>
+                    <h2 class="academic-title text-3xl sm:text-4xl font-extrabold text-slate-900">Análisis Técnico de
+                        Rendimiento</h2>
+                    <p class="text-sm text-slate-500 mt-2 leading-relaxed">
+                        Este reporte consolida el desempeño cuantitativo y cualitativo en base a las 30 preguntas
+                        formuladas del texto de Rafael Feito Alonso.
+                    </p>
+                </div>
+
+                <!-- Gráfico Circular SVG de Progreso e Indicador de Logros -->
+                <div class="flex flex-col md:flex-row items-center justify-center gap-8 mt-10 max-w-4xl mx-auto">
+
+                    <!-- SVG Circular Progress Tracker -->
+                    <div class="relative shrink-0">
+                        <svg class="w-48 h-48">
+                            <circle class="text-slate-200" stroke-width="12" stroke="currentColor" fill="transparent"
+                                r="80" cx="96" cy="96" />
+                            <circle id="score-ring" class="progress-ring__circle text-blue-600" stroke-width="12"
+                                stroke-dasharray="502.65" stroke-dashoffset="502.65" stroke-linecap="round"
+                                stroke="currentColor" fill="transparent" r="80" cx="96" cy="96" />
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <span id="score-percentage-text" class="text-4xl font-black text-slate-900">0%</span>
+                            <span class="text-xs text-slate-400 font-bold uppercase tracking-wide mt-1">Éxito
+                                Total</span>
+                        </div>
+                    </div>
+
+                    <!-- Cuadro de Calificación & Logros -->
+                    <div class="space-y-4 flex-grow">
+                        <div class="flex items-center gap-3">
+                            <h3 class="text-xl font-extrabold text-slate-800">Estatus del Examen:</h3>
+                            <span id="status-badge"
+                                class="px-4 py-1.5 rounded-full text-sm font-extrabold uppercase tracking-widest border">
+                                Pendiente
+                            </span>
+                        </div>
+                        <p id="feedback-appraisal-text"
+                            class="text-sm sm:text-base text-slate-600 leading-relaxed font-light">
+                            Cargando retroalimentación de rendimiento general...
+                        </p>
+
+                        <!-- Panel detallado de números -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+                            <div class="p-3 bg-white border border-slate-100 rounded-lg shadow-sm">
+                                <div id="stat-correct" class="text-xl font-bold text-emerald-600">0</div>
+                                <div class="text-xs text-slate-400">Correctas</div>
+                            </div>
+                            <div class="p-3 bg-white border border-slate-100 rounded-lg shadow-sm">
+                                <div id="stat-incorrect" class="text-xl font-bold text-rose-600">0</div>
+                                <div class="text-xs text-slate-400">Incorrectas</div>
+                            </div>
+                            <div class="p-3 bg-white border border-slate-100 rounded-lg shadow-sm">
+                                <div id="stat-blank" class="text-xl font-bold text-slate-600">0</div>
+                                <div class="text-xs text-slate-400">Sin responder</div>
+                            </div>
+                            <div class="p-3 bg-white border border-slate-100 rounded-lg shadow-sm">
+                                <div id="stat-time-elapsed" class="text-xl font-bold text-slate-800">--</div>
+                                <div class="text-xs text-slate-400">Tiempo empleado</div>
+                            </div>
+                        </div>
+
+                        <!-- Botón para Reiniciar -->
+                        <div class="pt-2">
+                            <button onclick="resetExamToModeSelection()"
+                                class="w-full sm:w-auto px-6 py-2.5 text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors shadow-md">
+                                Volver a Intentar Examen
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- DETALLE DE PREGUNTAS Y EXPLICACIONES RIGUROSAS -->
+            <div class="space-y-4">
+                <h3 class="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
+                    <svg class="w-5.5 h-5.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01">
+                        </path>
+                    </svg>
+                    Revisión Rigurosa de Reactivos & Fundamentos Técnicos
+                </h3>
+
+                <div id="detailed-results-list" class="space-y-4">
+                    <!-- Se inyectarán dinámicamente las 30 tarjetas de respuestas detalladas -->
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- PIE DE PÁGINA REQUERIDO -->
+    <footer class="bg-white border-t border-slate-200 py-6 mt-auto shrink-0 z-10">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-xs sm:text-sm font-medium text-slate-500 tracking-wide">
+                Créditos: camino hacia la excelencia-67366949
+            </p>
+        </div>
+    </footer>
+
+    <!-- LÓGICA DE PROGRAMACIÓN DEL SIMULADOR EXCELENTE -->
+    <script>
+        // BANCO DE PREGUNTAS: EXACTAMENTE 30 REACTIVOS DE ALTA COMPLEJIDAD BASADOS EN EL DOCUMENTO
+        const databaseQuestions = [
+            {
+                id: 1,
+                question: "Según Rafael Feito Alonso, ¿cuál es la principal contradicción que se detecta al confrontar las pretensiones explícitas de la escuela de enseñanza obligatoria con la realidad empírica revelada por el currículum oculto?",
+                options: [
+                    "A) El éxito y el fracaso escolar se encuentran proporcionalmente democratizados entre las clases, pero persisten deficiencias metodológicas.",
+                    "B) La escuela pretende formalmente ser igualitaria, solidaria y no sexista; sin embargo, en la práctica reproduce desigualdades sociales, segregación en ciertas disciplinas y una competitividad individualista.",
+                    "C) La pretendida igualdad del currículum explícito choca contra la total imposibilidad fáctica de enseñar ciencias y matemáticas de nivel básico de forma equitativa.",
+                    "D) La cooperación en el aula se alcanza con plenitud a pesar de que el fracaso escolar se localiza exclusivamente en sectores económicamente desfavorecidos."
+                ],
+                correctAnswer: 1, // B
+                explanation: "El autor inicia señalando que el currículum explícito de igualdad, no sexismo y cooperación choca con el análisis del currículum oculto: el éxito/fracaso está desigual entre clases, las chicas obtienen peores resultados o titulan con sesgo sexista, y se promueve el individualismo insolidario competitivo."
+            },
+            {
+                id: 2,
+                question: "En cuanto al fomento de la democracia escolar como contenido, ¿bajo qué argumento cuestiona Feito Alonso la noción clásica de que esta se aprende únicamente mediante teorías u oyendo explicaciones magistrales?",
+                options: [
+                    "A) La democracia requiere de la tutoría especializada por parte de expertos sociopolíticos o representantes legales.",
+                    "B) El currículum oficial carece por completo de menciones y normas explícitas hacia la ciudadanía solidaria.",
+                    "C) La democracia es una competencia que no se aprende en abstracto, sino que demanda una ejercitación práctica cotidiana en el propio espacio y diseño escolar.",
+                    "D) Los estudiantes de niveles obligatorios carecen de la madurez cognitiva necesaria para entender los conceptos de la polis y su representatividad."
+                ],
+                correctAnswer: 2, // C
+                explanation: "El autor argumenta con firmeza en la página 2 que aprender a convivir, respetar al prójimo y participar democráticamente en la vida de la polis 'no se aprende escuchando a un profesor o leyendo libros. Esto es preciso practicarlo cotidianamente en la escuela: la democracia no se aprende, se practica'."
+            },
+            {
+                id: 3,
+                question: "El autor advierte de una preocupante inercia academicista respecto al conocimiento de cara al futuro. ¿Cuál es el núcleo de este conflicto según el análisis del currículum obligatorio?",
+                options: [
+                    "A) La escuela mantiene una concepción canónica de contenidos inmutables organizados en asignaturas rígidas, lo cual choca con una sociedad donde los conocimientos crecen de forma exponencial y los saberes futuros son impredecibles.",
+                    "B) La imposibilidad estatal de diseñar programas curriculares flexibles a raíz del decremento de profesionales con titulación de secundaria superior.",
+                    "C) El exceso de materias aplicadas en detrimento de la enseñanza canónica clásica heredada de la Grecia Antigua.",
+                    "D) La contradicción entre la digitalización del aula obligatoria y la resistencia de los alumnos por abandonar el libro de texto en Primaria."
+                ],
+                correctAnswer: 0, // A
+                explanation: "En la página 2, el autor sostiene que vivimos en una sociedad donde no se puede prever qué saberes serán indispensables (más allá de la alfabetización básica). Esto colisiona con el canon escolar de asignar gamas de saberes intocables organizados en asignaturas estancas."
+            },
+            {
+                id: 4,
+                question: "Al analizar la estructura del cuarto curso de la Educación Secundaria Obligatoria (ESO), ¿por qué Feito Alonso sostiene que la existencia de dos modalidades de matemáticas (A y B) es un 'fraude de ley'?",
+                options: [
+                    "A) Porque priva a los estudiantes de ciencias del dominio elemental de la estadística práctica.",
+                    "B) Porque vulnera de forma abierta los contenidos previstos por el trivium de la Antigüedad y la Edad Media.",
+                    "C) Porque anula el carácter comprehensivo y terminal de la ESO, convirtiendo de forma encubierta a la etapa obligatoria en el curso preliminar de un Bachillerato de tres años.",
+                    "D) Porque limita las capacidades organizativas y presupuestarias de las comunidades autónomas españolas."
+                ],
+                correctAnswer: 2, // C
+                explanation: "El autor critica severamente que la secundaria obligatoria sea un nivel terminal, pero que en la práctica se supedite al bachillerato. En la página 2-3 describe que la separación en matemáticas A (letras) y B (ciencias) en 4° de la ESO convierte al nivel en el 'primer curso o curso cero de un inexistente bachillerato de tres años', calificándolo como un fraude de ley."
+            },
+            {
+                id: 5,
+                question: "Históricamente, ¿a qué factor de origen atribuye el autor la arraigada mentalidad propedéutica y segregadora que aún conserva la escuela obligatoria contemporánea?",
+                options: [
+                    "A) Al carácter excesivamente centralizado de las evaluaciones externas tipo PISA.",
+                    "B) A que la escuela de orígenes estuvo pensada y estructurada para una minoría dominante (propietarios y altos profesionales varones blancos), relegando a otros sectores a saberes de supervivencia.",
+                    "C) Al fracaso del modelo interdisciplinar por proyectos y a la desaparición de las materias en inglés.",
+                    "D) A la sobrecarga de contenidos científicos que no logran integrarse mediante un pensamiento cartesiano sistémico."
+                ],
+                correctAnswer: 1, // B
+                explanation: "En la página 3, Feito explica que 'la escuela que tenemos está en realidad pensada para la minoría que la creó: propietarios y altos profesionales varones de raza blanca'. El resto solo accedía a la alfabetización o FP, de ahí su persistente carácter propedéutico enfocado en quien llegará a la universidad."
+            },
+            {
+                id: 6,
+                question: "De acuerdo con el análisis de Ferrés Prats, ¿cuál es el error conceptual en el que incurre un docente de mentalidad tradicional al interpretar el principio de la 'educación permanente' y de 'enseñar al alumno a aprender por sí mismo'?",
+                options: [
+                    "A) Diseñar metodologías asamblearias donde el docente delega por completo la selección de contenidos del aula obligatoria.",
+                    "B) Creer que su responsabilidad laboral se limita exclusivamente a la explicación unilateral de contenidos, asumiendo que la asimilación o implicación es tarea e iniciativa única del estudiante en el hogar.",
+                    "C) Sostener que los contenidos científicos inmutables requieren menor tiempo explicativo que los contenidos artísticos del currículum.",
+                    "D) Confundir las inteligencias múltiples del estudiante con el aprendizaje conceptual del libro de texto."
+                ],
+                correctAnswer: 1, // B
+                explanation: "En la página 4 se cita que, según Ferrés Prats, considerar que el 'trabajo del profesor finaliza donde ha de empezar el esfuerzo de los estudiantes' implica una noción donde el docente es 'responsable de la explicación de los contenidos, no de la implicación del alumnado'."
+            },
+            {
+                id: 7,
+                question: "En correspondencia con el Artículo 17 de la LOE sobre la resolución de conflictos en Primaria, ¿cuál es la condición sine qua non para que los estudiantes realmente consoliden tales habilidades?",
+                options: [
+                    "A) Memorizar e identificar con rapidez las leyes y normas elaboradas por el cuerpo directivo del centro.",
+                    "B) Participar de manera activa y vivencial en el proceso de elaboración y monitoreo de las propias normas de convivencia escolar.",
+                    "C) Contar de manera fija con asesoramiento jurídico externo en cada aula durante el período lectivo.",
+                    "D) Seguir estrictamente los libros de texto aprobados que abordan de forma teórica los mecanismos de asimilación pacífica."
+                ],
+                correctAnswer: 1, // B
+                explanation: "El autor apunta en la página 4 que 'si los alumnos no toman parte en la elaboración de normas es difícil que adquieran esas habilidades' de resolución y prevención de conflictos, lo cual supera la asimilación pasiva de normas dadas desde fuera."
+            },
+            {
+                id: 8,
+                question: "Al debatir sobre la selección de contenidos básicos en la formación de futuros ciudadanos, ¿cuál es el argumento de Feito Alonso para cuestionar la arbitrariedad en la marginación de disciplinas como la medicina, el derecho o la comunicación?",
+                options: [
+                    "A) Que tales áreas carecen de profesionales idóneos que posean la titulación pedagógica requerida por la administración pública.",
+                    "B) Que la sociedad demanda a los ciudadanos el cuidado reflexivo de su salud y el estricto cumplimiento de la ley, pero la escuela carece de asignaturas y de un abordaje de estas materias claves.",
+                    "C) Que tales conocimientos debieran enseñarse exclusivamente en el Bachillerato de ciencias sociales y humanísticas.",
+                    "D) Que son materias de menor complejidad conceptual que los contenidos del trivium medieval."
+                ],
+                correctAnswer: 1, // B
+                explanation: "En la página 5, el autor cuestiona por qué temas como la medicina (salud y alimentación), el derecho (el no conocimiento de la ley no exime de su cumplimiento) o los medios de comunicación no se estudian formalmente, mientras que materias tradicionales se consideran inamovibles."
+            },
+            {
+                id: 9,
+                question: "¿Cuál es el principal factor político-gremial que impide una descongestión o reforma de los currículums de secundaria obligatoria que reduzca el elevado número de asignaturas (más de once)?",
+                options: [
+                    "A) La escasez de presupuesto de la administración educativa para la adquisición de materiales didácticos no canónicos.",
+                    "B) La presión de los diferentes grupos profesional-académicos que operan dentro del sistema, quienes perciben cualquier reducción horaria de su materia como un ataque intolerable.",
+                    "C) La nula demanda del sector empresarial de contar con trabajadores con competencias diversificadas de pensamiento sistémico.",
+                    "D) La falta de especialistas docentes en educación física, musical o artística en el ciclo de Primaria obligatoria."
+                ],
+                correctAnswer: 1, // B
+                explanation: "En la página 5 se analiza la supervivencia del trivium e quadrivium, señalando que 'los distintos grupos profesional-académicos se convierten en un elemento de presión. Cualquier reducción de horario docente de una asignatura es considerado como una afrenta intolerable'."
+            },
+            {
+                id: 10,
+                question: "Utilizando el análisis del libro de texto de Akal de 4º de la ESO para Lengua y Literatura, ¿cuál es la crítica fundamental de Feito Alonso sobre la aproximación metodológica de dichos textos escolares?",
+                options: [
+                    "A) Que descartan sistemáticamente autores poéticos de la generación del 27 como Gerardo Diego.",
+                    "B) Que presentan biografías extensas y complejas que demandan del estudiante un nivel avanzado de investigación sistémica.",
+                    "C) Que abusan de un 'absurdo epítome' condensando descripciones plagadas de conceptos vacíos (como 'ismos' sin explicar), incapacitando el despertar de un verdadero público lector.",
+                    "D) Que priorizan la lingüística sobre los autores clásicos en la totalidad del curso de Bachillerato."
+                ],
+                correctAnswer: 2, // C
+                explanation: "En la página 6, el autor evalúa críticamente el libro de Akal. Menciona que para meter tantos autores en el temario se recurre a sucintas descripciones 'absurdo epítome' de autores como Gerardo Diego o José María Merino que de nada sirven para acercar a adolescentes de 15 años a la literatura."
+            },
+            {
+                id: 11,
+                question: "Al caracterizar la segmentación y desvinculación escolar de saberes por materias, ¿a qué metáfora humorística alude el texto para describir el aislamiento docente en secundaria?",
+                options: [
+                    "A) A que la biblioteca escolar opera como un espacio que desincentiva de forma velada la investigación científica de los estudiantes.",
+                    "B) A que el único elemento que conecta materialmente a las aulas entre sí son los tubos de la calefacción.",
+                    "C) A que la fragmentación conductista divide los saberes entre 'las ciencias más aptas' y las 'letras marginadas'.",
+                    "D) A que la coordinación interdisciplinar de centros se reduce al diseño exclusivo de las actividades de pre-formación profesional."
+                ],
+                correctAnswer: 1, // B
+                explanation: "En la página 6, el autor describe la desconexión total entre docentes de secundaria obligatoria señalando con gracia: 'rara vez se ve forzado a saber lo que pueda estar haciendo el compañero de al lado. No en vano, se dice, con cierto gracejo, que el único elemento que conecta a las aulas entre sí son los tubos de la calefacción'."
+            },
+            {
+                id: 12,
+                question: "Según el modelo educativo de bases conductistas criticado en el texto, ¿bajo qué falacia cognitiva sobre el aprendizaje opera el diseño rígido de contenidos escolares?",
+                options: [
+                    "A) Suponer que el cerebro humano procesa y asimila la información de forma integral y global en el 80% de los estudiantes.",
+                    "B) Considerar que se aprende de manera más eficaz cuando se adicionan de forma progresiva pequeños fragmentos de conocimiento inconexos e inertes en sucesivas sesiones lectivas.",
+                    "C) Afirmar que el rendimiento memorístico a corto plazo imposibilita la adquisición del expediente académico universitario.",
+                    "D) Sostener que los estudiantes con un pensamiento altamente analítico son incapaces de asimilar conceptos de naturaleza musical o espacial."
+                ],
+                correctAnswer: 1, // B
+                explanation: "En la página 7 se indica que el conductismo opera bajo la premisa de 'que se aprende mejor a partir de fragmentos que se van añadiendo unos a otros en sucesivas sesiones', cuando se sabe que el 80% de la gente aprende mejor cuando se le suministra primero una visión global y holística."
+            },
+            {
+                id: 13,
+                question: "Al referirse a la transición del paradigma científico descrito por Fritjof Capra, ¿qué transformación intelectual propone el autor para superar la 'balcanización' curricular?",
+                options: [
+                    "A) Reivindicar el pensamiento analítico cartesiano aislando los objetos curriculares hasta alcanzar la máxima especialización científica.",
+                    "B) Transitión hacia el pensamiento sistémico, asumiendo que las propiedades de las partes sólo cobran sentido y comprensión real en el contexto holístico del conjunto.",
+                    "C) Descartar cualquier aproximación científica aproximada para fundar un currículum basado únicamente en inteligencias corporales.",
+                    "D) Retornar de forma absoluta a los contenidos canónicos de trivium y quadrivium de la Antigüedad."
+                ],
+                correctAnswer: 1, // B
+                explanation: "En la página 7, el autor fundamenta que el siglo XX vivió el paso del pensamiento analítico al sistémico. 'Comprender las cosas sistémicamente significa colocarles en un contexto, establecer la naturaleza de sus relaciones'. El análisis tradicional aísla, el sistémico encuadra en el todo."
+            },
+            {
+                id: 14,
+                question: "En el marco de la investigación etnográfica de Hernández y Sancho, ¿en qué consiste la distorsión evaluada por el alumno al decir: 'tenemos que aprender nosotros es a aprender la manía que tenéis cada uno de vosotros'?",
+                options: [
+                    "A) En la incomprensión de las dinámicas asamblearias de participación obligatoria promovidas por el centro de ESO.",
+                    "B) En que, ante la extrema desintegración de saberes y aislamiento de los docentes, el estudiante se ve forzado a descifrar y amoldarse a los sesgos y arbitrios individuales de cada profesor antes que integrar un conocimiento significativo.",
+                    "C) En la nula preparación técnica que poseen los profesores generalistas de primaria en comparación a los especialistas de secundaria.",
+                    "D) En la resistencia psicológica del alumnado a las evaluaciones complejas de la ley de Ohm o la romanización de Hispania."
+                ],
+                correctAnswer: 1, // B
+                explanation: "En la página 8, el testimonio etnográfico revela el absurdo de la desunión escolar. Al estar las asignaturas incomunicadas, el alumno no puede integrar los saberes (verduras con grúas) y termina descubriendo que lo único que aprende es la 'manía' (los criterios individuales caprichosos) de cada docente."
+            },
+            {
+                id: 15,
+                question: "¿Cuál es el preocupante panorama empírico que revela el estudio de Miret (2005) respecto al uso y fomento de las bibliotecas escolares en el ciclo de secundaria en España?",
+                options: [
+                    "A) Que el alumnado de Secundaria supera al de Primaria en frecuencia autónoma de visitas para investigación.",
+                    "B) Que el 75% de los docentes de secundaria manifiesta no ir nunca a la biblioteca con sus alumnos y más del 60% nunca recomienda lecturas no literarias, evidenciando el monopolio absoluto del libro de texto estanco.",
+                    "C) Que la biblioteca escolar en ESO se ha sustituido por completo por laboratorios virtuales no centralizados.",
+                    "D) Que el personal bibliotecario carece de las competencias de alfabetización digital para guiar las investigaciones."
+                ],
+                correctAnswer: 1, // B
+                explanation: "En la página 9, se cita que los alumnos de Primaria usan más la biblioteca que los de Secundaria. Además, el 75% del profesorado de secundaria declara no ir con sus alumnos y más del 60% no recomienda lecturas nunca, demostrando la fuerte dependencia del libro de texto clásico."
+            },
+            {
+                id: 16,
+                question: "¿Qué contradicción ética de dimensiones históricas plantea Rafael Feito Alonso al citar el comportamiento de la élite nazi en relación al currículum formativo?",
+                options: [
+                    "A) Demostrar que el estudio riguroso del quadrivium previene con eficacia los crímenes morales contra el prójimo.",
+                    "B) Ejemplificar que una elevada cultura y deleite por las artes abstractas (como Wagner) no garantiza en absoluto una ciudadanía con calidad moral, solidaridad, convivencia o respeto democrático.",
+                    "C) Evidenciar que el fracaso escolar selectivo tiene raíces puramente ideológicas relacionadas con las minorías étnicas.",
+                    "D) Defender la exclusión de las humanidades alemanas en favor de un diseño estrictamente centrado en ciencias aplicadas."
+                ],
+                correctAnswer: 1, // B
+                explanation: "En la página 1, el autor advierte que la cultura general formal no basta. 'La élite nazi también hacía esto. Era capaz de deleitarse con Wagner mientras que a unos metros miles de sus congéneres eran exterminados'. Por ende, el currículum debe enseñar activamente a convivir, amar al prójimo y practicar la democracia."
+            },
+            {
+                id: 17,
+                question: "En correspondencia con la crítica de Paulo Freire a la 'educación bancaria', ¿bajo qué presupuesto reduccionista opera la pedagogía transmisiva tradicional?",
+                options: [
+                    "A) Diseñar metodologías científicas aproximadas que cuestionan sistemáticamente las verdades intocables.",
+                    "B) Concebir las mentes de los estudiantes como contenedores vacíos o receptáculos pasivos cuya única función es ser rellenados con contenidos dados por el docente o el libro de texto.",
+                    "C) Limitar la asimilación del trivium debido a la intromisión de las inteligencias lógico-matemáticas de Gardner.",
+                    "D) Condicionar el éxito del alumnado al fomento de una evaluación formativa y de resolución de problemas cotidianos."
+                ],
+                correctAnswer: 1, // B
+                explanation: "En la página 4 y 8 el autor retoma a Freire: la 'educación bancaria' concibe las cabezas de los estudiantes como recipientes vacíos que hay que llenar de contenidos que proceden de la autoridad (el profesor o libros de texto), forzando a la mera adaptación pasiva y no a la transformación."
+            },
+            {
+                id: 18,
+                question: "Al evaluar el modelo de evaluación tradicional que predomina en las aulas españolas, ¿por qué el autor se refiere a él de forma crítica como un modelo 'de usar y tirar'?",
+                options: [
+                    "A) Debido a que el material físico con el que se fabrican los libros de texto no cumple con criterios ecológicos de permanencia.",
+                    "B) Porque fomenta una memorización masiva de datos a cortísimo plazo (pocos días antes de un examen) con el único fin de superarlo, produciéndose un olvido casi total e inmediato de los saberes una vez hecha la prueba.",
+                    "C) Debido al sesgo de las pruebas PISA, las cuales descartan las respuestas de tipo abierto que implementa el profesorado.",
+                    "D) Porque exige de los centros educativos un gasto presupuestario insostenible para renovar las pruebas tipo test anuales."
+                ],
+                correctAnswer: 1, // B
+                explanation: "En la página 10 se indica que la evaluación condiciona la docencia: 'Es un modelo de usar y tirar. De hecho, la mayor parte del alumnado se niega a estudiar más allá de tres días antes de los exámenes porque pura y simplemente olvidarían los contenidos, cosa que ocurrirá pocas horas después de la evaluación'."
+            },
+            {
+                id: 19,
+                question: "Según el reporte del Ministerio de Educación sobre la evaluación a los alumnos de 6º de Primaria, ¿qué contradicción fáctica se identificó entre sus aprendizajes?",
+                options: [
+                    "A) Obtuvieron resultados mediocres en aprendizajes pasivos, pero mostraron una alta tasa de éxito en creatividad y resolución de problemas.",
+                    "B) El alumnado demostró poseer un nivel excelente en expresión escrita y competencias orales libres, pero fracasó en la asimilación memorística tradicional.",
+                    "C) El alumnado es significativamente mejor en aprendizajes de naturaleza pasiva (comprensión lectora), pero presenta serias limitaciones en áreas que exigen creatividad, autonomía (expresión escrita) y resolución de problemas.",
+                    "D) La asimilación conceptual de la lengua inglesa superó de forma absoluta a los indicadores de la lengua autóctona."
+                ],
+                correctAnswer: 2, // C
+                explanation: "En la página 10-11, los resultados oficiales de 6° de Primaria demuestran que el alumnado 'es mejor en los aprendizajes pasivos que en los que requieran creatividad o capacidad de autonomía' (destacando en comprensión lectora pero dejando mucho que desear en expresión escrita y resolución de problemas matemáticos)."
+            },
+            {
+                id: 20,
+                question: "Al contrastar el sistema de evaluación tradicional de España con el modelo implementado en Suecia, según Darling-Hammond y McCloskey, ¿cuál es la diferencia metodológica crucial?",
+                options: [
+                    "A) Suecia limita la evaluación de la secundaria obligatoria al uso de pruebas tipo test estandarizadas de respuesta unívoca y rápida corrección.",
+                    "B) Las pruebas suecas consisten en trabajos integrales y preguntas de respuesta abierta donde el alumnado debe obligatoriamente demostrar la aplicación práctica de conocimientos ante escenarios reales.",
+                    "C) En Suecia, el currículum carece de estándares evaluativos formales, asumiendo una total autocalificación estudiantil sin retroalimentación.",
+                    "D) Suecia prioriza el diseño conductista fragmentado para asegurar un egreso rápido de doctores y profesionales docentes."
+                ],
+                primaryRef: "página 11",
+                correctAnswer: 1, // B
+                explanation: "En la página 11, el texto resalta que en Suecia las evaluaciones son vinculadas a situaciones del mundo real: 'Suelen ser trabajos y preguntas de respuesta abierta en las que los alumnos deben demostrar su conocimiento de los contenidos y habilidades aplicándolos en contextos de la vida cotidiana'."
+            },
+            {
+                id: 21,
+                question: "En concordancia con el estudio etnográfico de Merchán (2005), ¿qué vicio pedagógico revela el análisis de las actividades del libro de texto referidas a la romanización de Hispania?",
+                options: [
+                    "A) Incluir errores historiográficos insalvables sobre el funcionamiento administrativo del Imperio Romano.",
+                    "B) Presentar dinámicas complejas que confunden la literatura poética con la historia general de la península.",
+                    "C) Promover ejercicios que demandan la mera repetición mecánica y pasiva de afirmaciones literales escritas explícitamente en el propio enunciado explicativo del texto, anulando el pensamiento reflexivo.",
+                    "D) Impedir la memorización del quadrivium clásico debido a la intromisión de problemas lógico-matemáticos descontextualizados."
+                ],
+                correctAnswer: 2, // C
+                explanation: "En la página 11-12, Merchán ilustra que un libro expone un párrafo diciendo que los romanos trajeron la lengua, forma de vida y creencias, y luego la actividad pregunta 'indica cuáles fueron las tres cosas que trajeron los romanos'. Feito asocia esta respuesta mecánica y pasiva a una de las parodias de 'La vida de Brian'."
+            },
+            {
+                id: 22,
+                question: "¿Cuál es el sesgo y la concepción restrictiva de la inteligencia que tradicionalmente entroniza e impone de forma exclusiva la escuela convencional?",
+                options: [
+                    "A) Las inteligencias corporal-cinética y musical, las cuales asume como factores fijos e imposibles de modificar.",
+                    "B) Las inteligencias lógico-matemática y la lingüística, concibiéndolas además de forma biologicista como entidades estáticas y fijas con las que el individuo nace o no.",
+                    "C) El fomento único de la inteligencia interpersonal para forzar procesos de homogeneización y asimilación pasiva.",
+                    "D) El desprecio de la inteligencia lógico-matemática debido a la excesiva relevancia del trivium conceptual."
+                ],
+                correctAnswer: 1, // B
+                explanation: "En la página 9-10 el texto alude a Howard Gardner. Se explica que 'la escuela entroniza dos tipos de inteligencia a las cuales además considera como entidades fijas y naturales que los individuos no pueden modificar. Se trata de las inteligencias lógico-matemática y lingüística', ignorando otras dotes indispensables."
+            },
+            {
+                id: 23,
+                question: "Según el sociólogo suizo Philippe Perrenoud, ¿cómo se define formalmente una competencia en el plano del comportamiento e intelecto del estudiante?",
+                options: [
+                    "A) La asimilación de la mayor cantidad de información y datos canónicos que garantizan el éxito en las pruebas estandarizadas nacionales.",
+                    "B) La capacidad demostrada de movilizar conocimientos y destrezas para formular una respuesta adaptada ante una situación compleja e imprevista que no ha sido previamente memorizada.",
+                    "C) La adecuación dócil del proyecto de vida personal del estudiante a los perfiles de reclutamiento diseñados por las corporaciones.",
+                    "D) El dominio aislado de destrezas mecánicas relacionadas con la repetición y memorización del libro de texto."
+                ],
+                correctAnswer: 1, // B
+                explanation: "En la página 13 se cita que según Perrenaud, las competencias permiten 'hacer frente a una situación compleja, construir una respuesta adaptada. Se trata de que el estudiante sea capaz de producir una respuesta que no ha sido previamente memorizada'."
+            },
+            {
+                id: 24,
+                question: "En el célebre estudio de los años setenta desarrollado por David McClelland, ¿cuál fue el hallazgo empírico que dio origen e impulsó la conceptualización de las competencias?",
+                options: [
+                    "A) Demostrar que el expediente académico tradicional es el único y más confiable predictor del futuro desempeño en el puesto laboral.",
+                    "B) Identificar que las competencias claves de la OCDE se asimilan de forma óptima a través de la pedagogía memorística de secundaria.",
+                    "C) Demostrar que el expediente académico escolar convencional no proporciona la información suficiente para predecir de forma fiable la adecuación del profesional a un puesto ni su trayectoria.",
+                    "D) Evidenciar que la asimilación del trivium y el quadrivium garantiza el 100% de éxito en los puestos de alta dirección."
+                ],
+                correctAnswer: 2, // C
+                explanation: "En la página 12-13, se indica que McClelland (1973) demostró que 'el expediente académico no proporciona la información suficiente para predecir, de manera fiable, la adecuación de las personas a los diferentes puestos de trabajo ni para intuir su posible recorrido profesional. A partir de aquí surge el concepto de competencia'."
+            },
+            {
+                id: 25,
+                question: "Tomando el análisis de Homs (2008), ¿cuáles son las tres dimensiones metodológicas concurrentes que estructuran la manifestación real de una competencia?",
+                options: [
+                    "A) Los contenidos conceptuales abstractos, el control ambiental del tiempo y las evaluaciones tipo test.",
+                    "B) La posesión de recursos individuales (saberes/destrezas), la movilización de los mismos ante situaciones diversas del contexto que las transforman, y la dimensión colectiva en red o de corresponsabilidad.",
+                    "C) La alfabetización básica digital, la especialización en un oficio tradicional y la resolución de polinomios.",
+                    "D) La preparación para la selectividad, la copia exhaustiva de apuntes docentes y la memorización de 'ismos' poéticos."
+                ],
+                correctAnswer: 1, // B
+                explanation: "En la página 13-14, Homs detalla tres dimensiones: la primera es el conjunto de recursos individuales (conocimientos/habilidades); la segunda, su movilización en situaciones cambiantes que los transforman; la tercera, el trabajo colectivo y corresponsabilidad ('competencia colectiva de una red de actores')."
+            },
+            {
+                id: 26,
+                question: "De acuerdo con el proyecto DeSeCo de la OCDE, ¿qué condiciones obligatorias debe reunir un saber para ser catalogado formalmente como una 'competencia clave'?",
+                options: [
+                    "A) Limitar su aplicabilidad a una única materia científica del currículum, y garantizar el ingreso exitoso a titulaciones tradicionales.",
+                    "B) Contribuir de forma directa a la generación de resultados de alto valor para las sociedades y los individuos, y tener capacidad de adaptación a múltiples contextos.",
+                    "C) Asegurar la homogeneidad cognitiva de las cohortes estudiantiles para simplificar los procesos de evaluación estatal.",
+                    "D) Coincidir plenamente con la preparación de contenidos e itinerarios específicos requeridos por la prueba de selectividad."
+                ],
+                correctAnswer: 1, // B
+                explanation: "En la página 14, se señala que según el proyecto DeSeCo de la OCDE, cada competencia debe: 'Contribuir a resultados valorados por las sociedades y los individuos', 'ayudar a los individuos a enfrentar demandas importantes en una amplia variedad de contextos' y ser relevante para toda la población."
+            },
+            {
+                id: 27,
+                question: "¿Qué crítica formuló Santiago Fernández, del colectivo Adarra, en relación con la enseñanza convencional de la matemática escolar frente a las demandas cotidianas de la sociedad?",
+                options: [
+                    "A) Que la sociedad demanda un dominio avanzado de polinomios y ecuaciones de segundo grado por encima de los saberes de estadística.",
+                    "B) Que la escuela enseña una matemática escolar academicista y abstracta totalmente divorciada de las aplicaciones matemáticas de la vida real (como interpretar planos del metro, tarifas u horarios).",
+                    "C) Que se margina de forma injusta la enseñanza del quadrivium abstracto, lo cual anula el desarrollo lógico-verbal.",
+                    "D) Que las matemáticas cotidianas de resolución de problemas deben ser exclusivas del ciclo de Bachillerato."
+                ],
+                correctAnswer: 1, // B
+                explanation: "En la página 5, Santiago Fernández argumenta que una cosa es la matemática como ciencia y otra la escolar. Señala que los ciudadanos se enfrentan de forma regular a situaciones matemáticas útiles de la vida cotidiana (ej: plano de la red de metro con tarifas, horarios y líneas) que deberían servir para enseñar matemáticas en Primaria."
+            },
+            {
+                id: 28,
+                question: "¿Cuáles son las consecuencias de mantener la arraigada inercia y mentalidad 'propedéutica' en los niveles de enseñanza obligatoria (Primaria e Infantil)?",
+                options: [
+                    "A) Lograr la incorporación exitosa del 100% de la población estudiantil a las titulaciones universitarias más competitivas.",
+                    "B) Supeditar y desnaturalizar los aprendizajes y prioridades del nivel escolar actual en función de las presuntas exigencias del nivel educativo posterior, incrementando la exclusión social.",
+                    "C) Promover el diseño curricular transversal basado en proyectos y centros de interés autogestionados por el alumnado.",
+                    "D) Equiparar los salarios de los maestros generalistas de Primaria con los profesores especialistas de Secundaria."
+                ],
+                correctAnswer: 1, // B
+                explanation: "En la página 2, el autor critica el carácter propedéutico. Señala que la Primaria y la ESO obligatorias son niveles terminales y no deben concebirse en función de lo que el alumno necesita en el Bachillerato, pues eso desnaturaliza la etapa y favorece la segregación de quienes no irán a la universidad."
+            },
+            {
+                id: 29,
+                question: "En las conclusiones del capítulo, ¿qué factor estratégico común destaca el autor respecto al reclutamiento docente en los países con mayor éxito educativo (Corea, Finlandia, Singapur)?",
+                options: [
+                    "A) Seleccionan a sus profesionales de la educación de manera masiva, eliminando cualquier limitación de acceso a la carrera docente.",
+                    "B) Reclutan a sus futuros profesores con rigurosidad extrema exclusivamente de entre el 5% y el 10% de lo mejor de cada cohorte estudiantil.",
+                    "C) Fomentan una formación docente enfocada unilateralmente en el dictado de apuntes y el uso memorístico de exámenes tipo test.",
+                    "D) Delegan el diseño metodológico de la carrera docente a corporaciones del sector de la formación profesional de grado medio."
+                ],
+                correctAnswer: 1, // B
+                explanation: "En la página 14-15 (conclusiones), el autor resalta que los países más exitosos 'reclutan a su profesorado de entre el 10% de lo mejor de cada cohorte. Es el 5% en Corea, el 10% en Finlandia y en Singapur', lo cual refleja un estándar de selección técnico y profesional altísimo."
+            },
+            {
+                id: 30,
+                question: "En virtud del histórico Acuerdo de Lisboa del año 2000, ¿cuál fue el colosal reto cuantitativo que asumió la Unión Europea para transformarse en la primera economía del conocimiento?",
+                options: [
+                    "A) Conseguir que el 100% de los niños alcancen el bilingüismo en lenguas clásicas antes de los 10 años de edad.",
+                    "B) Garantizar que al menos el 85% de los jóvenes de entre 20 y 24 años adquieran como mínimo una credencial de educación secundaria superior (Bachillerato o ciclo formativo de grado medio).",
+                    "C) Reducir el tiempo lectivo de la ESO a un período de tres años integrando el trivium en el Bachillerato.",
+                    "D) Homologar todas las evaluaciones internas del profesorado de los países miembros a la metodología estricta del modelo sueco."
+                ],
+                correctAnswer: 1, // B
+                explanation: "En la página 15, se consigna explícitamente: 'En su acuerdo de Lisboa de 2000 la Unión Europea se conjuró para convertirse en la primera economía del conocimiento mundial... esto se traduce en conseguir que al menos el 85% de los jóvenes de entre 20 y 24 años adquieran como mínimo una credencial de educación secundaria superior'."
+            }
+        ];
+
+        // variables de estado de la app
+        let activeQuestions = []; // Almacenará la lista de preguntas desordenadas/aleatorias
+        let currentQuestionIdx = 0;
+        let selectedMode = 'practica'; // 'practica' o 'simulacro'
+        let userChoices = Array(30).fill(null); // Elecciones del usuario
+        let markedQuestions = Array(30).fill(false); // Preguntas marcadas para revisión
+        let checkedPracticeQuestions = Array(30).fill(false); // Para saber en Modo Práctica si ya comprobó la respuesta
+        let timeRemaining = 45 * 60; // 45 minutos en segundos para Modo Simulacro
+        let timerInterval = null;
+        let timeElapsedInSeconds = 0;
+        let timerElapsedInterval = null;
+
+        // Cargar selección al inicio
+        window.onload = function () {
+            // Mostrar modal de selección de modo
+            document.getElementById('mode-selector-modal').classList.remove('hidden');
+        };
+
+        // Iniciar examen
+        function startExam(mode) {
+            selectedMode = mode;
+            document.getElementById('mode-selector-modal').classList.add('hidden');
+            document.getElementById('main-test-interface').classList.remove('hidden');
+
+            // Configurar credencial visual
+            const modeBadge = document.getElementById('current-mode-badge');
+            const verifyBtn = document.getElementById('verify-answer-btn');
+            const markBtn = document.getElementById('mark-review-btn');
+            const timerBox = document.getElementById('timer-box');
+
+            if (mode === 'practica') {
+                modeBadge.textContent = "Modo Práctica";
+                modeBadge.className = "px-3 py-1 text-xs font-bold rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200 uppercase tracking-wider";
+                verifyBtn.classList.remove('hidden');
+                markBtn.classList.add('hidden'); // Opcional, ocultamos o mostramos según diseño
+                timerBox.classList.add('hidden');
+            } else {
+                modeBadge.textContent = "Modo Simulacro";
+                modeBadge.className = "px-3 py-1 text-xs font-bold rounded-md bg-rose-100 text-rose-800 border border-rose-200 uppercase tracking-wider";
+                verifyBtn.classList.add('hidden');
+                markBtn.classList.remove('hidden');
+                timerBox.classList.remove('flex');
+                timerBox.classList.remove('hidden');
+                timerBox.classList.add('flex');
+
+                // Iniciar contador descendente
+                startTimer();
+            }
+
+            // Aleatorizar las preguntas
+            activeQuestions = shuffleArray([...databaseQuestions]);
+            currentQuestionIdx = 0;
+
+            // Iniciar conteo de tiempo transcurrido
+            timeElapsedInSeconds = 0;
+            timerElapsedInterval = setInterval(() => {
+                timeElapsedInSeconds++;
+            }, 1000);
+
+            // Generar cuadrícula lateral
+            renderQuestionsGrid();
+
+            // Renderizar pregunta inicial
+            renderActiveQuestion();
+
+            // Actualizar barra de progreso general
+            updateProgressBar();
+        }
+
+        // Función para desordenar un array (Algoritmo de Fisher-Yates)
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Control del cronómetro
+        function startTimer() {
+            timeRemaining = 45 * 60;
+            updateTimerDisplay();
+
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay();
+
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    autoSubmitExamByTime();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            document.getElementById('timer-display').textContent =
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+            // Alerta visual de últimos 5 minutos
+            const timerBox = document.getElementById('timer-box');
+            if (timeRemaining < 300) {
+                timerBox.className = "flex items-center gap-2 bg-red-100 text-red-700 px-3 py-1.5 rounded-lg border border-red-200 font-mono font-bold text-sm transition-all duration-300 animate-pulse";
+            } else {
+                timerBox.className = "flex items-center gap-2 bg-rose-50 text-rose-700 px-3 py-1.5 rounded-lg border border-rose-100 font-mono font-bold text-sm transition-all duration-300";
+            }
+        }
+
+        // Renderizar la pregunta seleccionada
+        function renderActiveQuestion() {
+            const questionObj = activeQuestions[currentQuestionIdx];
+
+            // Actualizar números de progreso superior
+            document.getElementById('current-question-indicator').textContent = currentQuestionIdx + 1;
+
+            // Actualizar enunciado
+            document.getElementById('question-text').textContent = questionObj.question;
+
+            // Actualizar opciones
+            const optionsGroup = document.getElementById('options-group');
+            optionsGroup.innerHTML = '';
+
+            questionObj.options.forEach((opt, idx) => {
+                const isChecked = userChoices[currentQuestionIdx] === idx;
+
+                const optionWrapper = document.createElement('label');
+                optionWrapper.className = "option-container block cursor-pointer group";
+
+                optionWrapper.innerHTML = `
+                    <input type="radio" name="question-option" value="${idx}" class="sr-only" ${isChecked ? 'checked' : ''} onchange="selectOption(${idx})">
+                    <div class="option-content flex items-center gap-3.5 px-4.5 py-4 rounded-xl border border-slate-200 hover:border-blue-300 hover:bg-slate-50/50 transition-all duration-150">
+                        <span class="w-5 h-5 rounded-full border border-slate-300 flex items-center justify-center shrink-0 group-hover:border-blue-400 bg-white transition-colors">
+                            <span class="w-2.5 h-2.5 rounded-full bg-blue-600 scale-0 transition-transform duration-150"></span>
+                        </span>
+                        <span class="text-xs sm:text-sm text-slate-700 font-medium">${opt}</span>
+                    </div>
+                `;
+
+                // Inyección de clase en base a selección
+                if (isChecked) {
+                    optionWrapper.querySelector('.option-content').classList.add('border-blue-600', 'bg-blue-50/40');
+                    optionWrapper.querySelector('.w-5 h-5 span').classList.remove('scale-0');
+                    optionWrapper.querySelector('.w-5 h-5 span').classList.add('scale-100');
+                    optionWrapper.querySelector('.w-5 h-5').classList.add('border-blue-600');
+                }
+
+                optionsGroup.appendChild(optionWrapper);
+            });
+
+            // Configurar estatus de botón comprobar
+            const checkBtn = document.getElementById('verify-answer-btn');
+            const expPanel = document.getElementById('explanation-panel');
+
+            if (selectedMode === 'practica') {
+                expPanel.classList.add('hidden');
+
+                // Si el alumno ya comprobó anteriormente esta pregunta en el modo práctica
+                if (checkedPracticeQuestions[currentQuestionIdx]) {
+                    showPracticeFeedback(questionObj);
+                    checkBtn.disabled = true;
+                    checkBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                } else {
+                    checkBtn.disabled = false;
+                    checkBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
+            } else {
+                expPanel.classList.add('hidden');
+            }
+
+            // Actualizar botón Marcar para revisión
+            const isMarked = markedQuestions[currentQuestionIdx];
+            const markBtnText = document.getElementById('mark-review-text');
+            const markBtn = document.getElementById('mark-review-btn');
+
+            if (isMarked) {
+                markBtn.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded text-xs font-semibold text-white bg-amber-500 hover:bg-amber-600 border border-amber-500 transition-all duration-150";
+                markBtnText.textContent = "Marcada para revisión";
+            } else {
+                markBtn.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded text-xs font-semibold text-slate-500 hover:text-amber-600 bg-slate-50 hover:bg-amber-50 border border-slate-200 transition-all duration-150";
+                markBtnText.textContent = "Marcar para revisión";
+            }
+
+            // Deshabilitar navegación si no aplica
+            document.getElementById('prev-btn').disabled = currentQuestionIdx === 0;
+            document.getElementById('prev-btn').style.opacity = currentQuestionIdx === 0 ? '0.5' : '1';
+            document.getElementById('next-btn').disabled = currentQuestionIdx === 29;
+            document.getElementById('next-btn').style.opacity = currentQuestionIdx === 29 ? '0.5' : '1';
+
+            // Resaltar en la cuadrícula lateral
+            updateQuestionsGridFocus();
+        }
+
+        // Selección de opción de respuesta
+        function selectOption(index) {
+            userChoices[currentQuestionIdx] = index;
+
+            // Quitar animación / estado de comprobación en modo práctica si cambia respuesta
+            if (selectedMode === 'practica') {
+                checkedPracticeQuestions[currentQuestionIdx] = false;
+                document.getElementById('explanation-panel').classList.add('hidden');
+                const checkBtn = document.getElementById('verify-answer-btn');
+                checkBtn.disabled = false;
+                checkBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+
+            // Renderizar de nuevo el reactivo activo para refrescar los bordes/clases de selección
+            renderActiveQuestion();
+
+            // Actualizar e inyectar en la barra y cuadrículas de control
+            updateProgressBar();
+            updateQuestionsGridButton(currentQuestionIdx);
+            calculatePanelStatsSummary();
+        }
+
+        // Cambiar estado de marcaje de pregunta
+        function toggleMarkActiveQuestion() {
+            markedQuestions[currentQuestionIdx] = !markedQuestions[currentQuestionIdx];
+
+            const isMarked = markedQuestions[currentQuestionIdx];
+            const markBtnText = document.getElementById('mark-review-text');
+            const markBtn = document.getElementById('mark-review-btn');
+
+            if (isMarked) {
+                markBtn.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded text-xs font-semibold text-white bg-amber-500 hover:bg-amber-600 border border-amber-500 transition-all duration-150";
+                markBtnText.textContent = "Marcada para revisión";
+            } else {
+                markBtn.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded text-xs font-semibold text-slate-500 hover:text-amber-600 bg-slate-50 hover:bg-amber-50 border border-slate-200 transition-all duration-150";
+                markBtnText.textContent = "Marcar para revisión";
+            }
+
+            updateQuestionsGridButton(currentQuestionIdx);
+            calculatePanelStatsSummary();
+        }
+
+        // Navegación secuencial de preguntas
+        function navigateQuestion(direction) {
+            const nextIdx = currentQuestionIdx + direction;
+            if (nextIdx >= 0 && nextIdx < 30) {
+                currentQuestionIdx = nextIdx;
+                renderActiveQuestion();
+            }
+        }
+
+        // Ir directamente a una pregunta específica
+        function jumpToQuestion(index) {
+            currentQuestionIdx = index;
+            renderActiveQuestion();
+        }
+
+        // Comprobar la respuesta inmediatamente (Sólo Modo Práctica)
+        function checkCurrentAnswerInstant() {
+            const choice = userChoices[currentQuestionIdx];
+            if (choice === null) {
+                showModalAlert("Acción requerida", "Por favor, seleccione una opción de respuesta antes de realizar la comprobación técnica.");
+                return;
+            }
+
+            checkedPracticeQuestions[currentQuestionIdx] = true;
+            const questionObj = activeQuestions[currentQuestionIdx];
+
+            showPracticeFeedback(questionObj);
+
+            // Deshabilitar el botón de verificar temporalmente para esta pregunta
+            const checkBtn = document.getElementById('verify-answer-btn');
+            checkBtn.disabled = true;
+            checkBtn.classList.add('opacity-50', 'cursor-not-allowed');
+
+            // Actualizar cuadrícula
+            updateQuestionsGridButton(currentQuestionIdx);
+        }
+
+        // Mostrar retroalimentación interactiva en Modo Práctica
+        function showPracticeFeedback(questionObj) {
+            const choice = userChoices[currentQuestionIdx];
+            const isCorrect = choice === questionObj.correctAnswer;
+
+            const expPanel = document.getElementById('explanation-panel');
+            const expIcon = document.getElementById('explanation-icon');
+            const expTitle = document.getElementById('explanation-title');
+            const expText = document.getElementById('explanation-text');
+
+            expPanel.classList.remove('hidden');
+
+            if (isCorrect) {
+                expPanel.className = "premium-card p-6 border-l-4 border-l-emerald-500 bg-emerald-50/40 mt-4 transition-all duration-200";
+                expIcon.innerHTML = `
+                    <svg class="w-6 h-6 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                `;
+                expTitle.textContent = "¡Respuesta Correcta!";
+                expTitle.className = "font-bold text-emerald-800 text-sm sm:text-base";
+            } else {
+                expPanel.className = "premium-card p-6 border-l-4 border-l-rose-500 bg-rose-50/40 mt-4 transition-all duration-200";
+                expIcon.innerHTML = `
+                    <svg class="w-6 h-6 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                `;
+                expTitle.textContent = "Respuesta Incorrecta";
+                expTitle.className = "font-bold text-rose-800 text-sm sm:text-base";
+            }
+
+            expText.innerHTML = `
+                <strong class="text-slate-800">Opción correcta:</strong> ${questionObj.options[questionObj.correctAnswer]}<br><br>
+                <strong class="text-slate-800">Sustento oficial:</strong> ${questionObj.explanation}
+            `;
+        }
+
+        // Generar botones de la cuadrícula lateral
+        function renderQuestionsGrid() {
+            const grid = document.getElementById('questions-grid');
+            grid.innerHTML = '';
+
+            for (let i = 0; i < 30; i++) {
+                const btn = document.createElement('button');
+                btn.id = `grid-btn-${i}`;
+                btn.onclick = () => jumpToQuestion(i);
+                btn.className = "aspect-square flex items-center justify-center font-bold text-xs rounded-lg transition-all duration-150 border";
+                btn.textContent = i + 1;
+                grid.appendChild(btn);
+            }
+            updateQuestionsGridFocus();
+        }
+
+        // Actualizar estados visuales de la cuadrícula de forma global
+        function updateQuestionsGridButton(index) {
+            const btn = document.getElementById(`grid-btn-${index}`);
+            if (!btn) return;
+
+            const hasAnswer = userChoices[index] !== null;
+            const isMarked = markedQuestions[index];
+            const isCurrent = index === currentQuestionIdx;
+
+            // Restablecer estilos base
+            btn.className = "aspect-square flex items-center justify-center font-bold text-xs rounded-lg transition-all duration-150 border";
+
+            if (isCurrent) {
+                btn.classList.add('bg-blue-600', 'text-white', 'border-blue-600', 'ring-2', 'ring-blue-200');
+            } else if (isMarked) {
+                btn.classList.add('bg-amber-500', 'text-white', 'border-amber-500');
+            } else if (hasAnswer) {
+                btn.classList.add('bg-emerald-500', 'text-white', 'border-emerald-500');
+            } else {
+                btn.classList.add('bg-slate-100', 'text-slate-600', 'border-slate-200', 'hover:bg-slate-200');
+            }
+        }
+
+        // Enfocar el botón de la pregunta activa en la cuadrícula
+        function updateQuestionsGridFocus() {
+            for (let i = 0; i < 30; i++) {
+                updateQuestionsGridButton(i);
+            }
+        }
+
+        // Barra de progreso general
+        function updateProgressBar() {
+            const answeredCount = userChoices.filter(c => c !== null).length;
+            const percentage = (answeredCount / 30) * 100;
+            document.getElementById('exam-progress-bar').style.width = `${percentage}%`;
+        }
+
+        // Estadísticas de resumen lateral
+        function calculatePanelStatsSummary() {
+            const answeredCount = userChoices.filter(c => c !== null).length;
+            const markedCount = markedQuestions.filter(m => m === true).length;
+
+            document.getElementById('panel-stat-answered').textContent = answeredCount;
+            document.getElementById('panel-stat-marked').textContent = markedCount;
+        }
+
+        // Finalizar examen proactivamente
+        function confirmSubmit() {
+            const unansweredCount = userChoices.filter(c => c === null).length;
+            let message = "¿Está seguro de que desea finalizar su examen y procesar el reporte de resultados?";
+
+            if (unansweredCount > 0) {
+                message = `¡Atención! Aún tiene ${unansweredCount} reactivos sin responder. ${message}`;
+            }
+
+            showModalConfirm("Finalizar Evaluación", message, () => {
+                evaluateAndShowResults();
+            });
+        }
+
+        // Enviar automáticamente al agotarse el tiempo del simulacro
+        function autoSubmitExamByTime() {
+            showModalAlert("Tiempo Agotado", "El tiempo límite de 45 minutos ha finalizado. Sus respuestas han sido guardadas y evaluadas automáticamente.", () => {
+                evaluateAndShowResults();
+            });
+        }
+
+        // Evaluar las respuestas del maestro y desplegar pantalla de resultados
+        function evaluateAndShowResults() {
+            // Limpiar hilos de intervalos
+            if (timerInterval) clearInterval(timerInterval);
+            if (timerElapsedInterval) clearInterval(timerElapsedInterval);
+
+            // Ocultar sección del simulador principal
+            document.getElementById('main-test-interface').classList.add('hidden');
+
+            // Ocultar barra superior de navegación
+            document.querySelector('nav').classList.add('hidden');
+
+            // Mostrar sección de resultados
+            document.getElementById('results-interface').classList.remove('hidden');
+
+            // Calcular resultados
+            let correct = 0;
+            let incorrect = 0;
+            let blank = 0;
+
+            activeQuestions.forEach((q, idx) => {
+                const choice = userChoices[idx];
+                if (choice === null) {
+                    blank++;
+                } else if (choice === q.correctAnswer) {
+                    correct++;
+                } else {
+                    incorrect++;
+                }
+            });
+
+            const scorePercent = Math.round((correct / 30) * 100);
+
+            // Actualizar números en tarjetas
+            document.getElementById('stat-correct').textContent = correct;
+            document.getElementById('stat-incorrect').textContent = incorrect;
+            document.getElementById('stat-blank').textContent = blank;
+
+            // Tiempo transcurrido
+            const minElapsed = Math.floor(timeElapsedInSeconds / 60);
+            const secElapsed = timeElapsedInSeconds % 60;
+            document.getElementById('stat-time-elapsed').textContent =
+                `${minElapsed}m ${secElapsed}s`;
+
+            // Animación del anillo de progreso SVG
+            const circle = document.getElementById('score-ring');
+            const radius = circle.r.baseVal.value;
+            const circumference = radius * 2 * Math.PI;
+
+            circle.style.strokeDasharray = `${circumference} ${circumference}`;
+            const offset = circumference - (scorePercent / 100) * circumference;
+
+            // Forzar reflow para animación fluida
+            setTimeout(() => {
+                circle.style.strokeDashoffset = offset;
+            }, 100);
+
+            // Texto dinámico de porcentaje
+            document.getElementById('score-percentage-text').textContent = `${scorePercent}%`;
+
+            // Establecer estatus Aprobado/Reprobado y comentarios profesionales
+            const badge = document.getElementById('status-badge');
+            const appraisalText = document.getElementById('feedback-appraisal-text');
+
+            if (scorePercent >= 70) {
+                badge.className = "px-4 py-1.5 rounded-full text-sm font-extrabold uppercase tracking-widest border bg-emerald-100 text-emerald-800 border-emerald-300";
+                badge.textContent = "Aprobado";
+                appraisalText.innerHTML = `
+                    <strong class="text-emerald-800 font-bold">¡Excelente logro pedagógico!</strong> Ha demostrado un dominio avanzado y analítico del currículum escolar según el autor. Sus respuestas evidencian comprensión de la globalización curricular, inteligencias múltiples y del enfoque por competencias de alta gama. ¡Se encuentra preparado para el ascenso de categoría!
+                `;
+            } else {
+                badge.className = "px-4 py-1.5 rounded-full text-sm font-extrabold uppercase tracking-widest border bg-rose-100 text-rose-800 border-rose-300";
+                badge.textContent = "Reprobado";
+                appraisalText.innerHTML = `
+                    <strong class="text-rose-800 font-bold">Rendimiento por mejorar.</strong> Su puntaje no alcanza el umbral mínimo del 70% requerido para el ascenso de categoría. Le sugerimos revisar la estructura del currículum, la diferenciación del enfoque por competencias de Philippe Perrenoud y la crítica del autor a la pedagogía transmisiva e inerte del libro de texto.
+                `;
+            }
+
+            // Generar el reporte detallado
+            renderDetailedResultsReport();
+        }
+
+        // Renderizar reporte detallado de resultados al final
+        function renderDetailedResultsReport() {
+            const container = document.getElementById('detailed-results-list');
+            container.innerHTML = '';
+
+            activeQuestions.forEach((q, idx) => {
+                const choice = userChoices[idx];
+                const isCorrect = choice === q.correctAnswer;
+
+                const card = document.createElement('div');
+                card.className = `premium-card p-5 border-l-4 ${isCorrect ? 'border-l-emerald-500' : (choice === null ? 'border-l-slate-400' : 'border-l-rose-500')}`;
+
+                let answerStatusHTML = '';
+                if (isCorrect) {
+                    answerStatusHTML = `
+                        <span class="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                            Respuesta Correcta
+                        </span>
+                    `;
+                } else if (choice === null) {
+                    answerStatusHTML = `
+                        <span class="inline-flex items-center gap-1 text-xs font-bold text-slate-700 bg-slate-50 px-2.5 py-1 rounded-full border border-slate-200">
+                            Sin responder
+                        </span>
+                    `;
+                } else {
+                    answerStatusHTML = `
+                        <span class="inline-flex items-center gap-1 text-xs font-bold text-rose-700 bg-rose-50 px-2.5 py-1 rounded-full border border-rose-200">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+                            Respuesta Incorrecta
+                        </span>
+                    `;
+                }
+
+                // Generar lista de opciones con colores de diagnóstico
+                let optionsListHTML = '';
+                q.options.forEach((opt, optIdx) => {
+                    let optClass = "p-3 rounded-lg border text-xs sm:text-sm font-medium transition-colors ";
+
+                    if (optIdx === q.correctAnswer) {
+                        // Resaltar siempre la opción correcta en verde claro
+                        optClass += "bg-emerald-50 border-emerald-200 text-emerald-900";
+                    } else if (optIdx === choice && !isCorrect) {
+                        // Si el usuario marcó esta incorrectamente, resaltar en rojo claro
+                        optClass += "bg-rose-50 border-rose-200 text-rose-900";
+                    } else {
+                        optClass += "bg-slate-50/50 border-slate-200 text-slate-600";
+                    }
+
+                    optionsListHTML += `
+                        <div class="${optClass}">
+                            ${opt}
+                        </div>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="flex flex-col sm:flex-row justify-between items-start gap-2 mb-3">
+                        <span class="text-xs font-bold text-slate-400">Pregunta de Diagnóstico ${idx + 1}</span>
+                        ${answerStatusHTML}
+                    </div>
+                    <h4 class="text-sm sm:text-base font-bold text-slate-900 leading-snug mb-4">${q.question}</h4>
+                    <div class="space-y-2 mb-4">
+                        ${optionsListHTML}
+                    </div>
+                    <div class="p-4 bg-blue-50/40 rounded-xl border border-blue-100">
+                        <h5 class="text-xs font-extrabold text-blue-900 uppercase tracking-wider mb-1.5">Sustentación del reactivo:</h5>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${q.explanation}</p>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+        }
+
+        // Restablecer examen para nueva configuración de modo
+        function resetExamToModeSelection() {
+            // Limpiar variables de estado
+            userChoices = Array(30).fill(null);
+            markedQuestions = Array(30).fill(false);
+            checkedPracticeQuestions = Array(30).fill(false);
+
+            if (timerInterval) clearInterval(timerInterval);
+            if (timerElapsedInterval) clearInterval(timerElapsedInterval);
+
+            // Ocultar resultados
+            document.getElementById('results-interface').classList.add('hidden');
+
+            // Mostrar modal de selección de modo
+            document.getElementById('mode-selector-modal').classList.remove('hidden');
+        }
+
+        /* SISTEMA DE MODALES Y ALERTAS PROPIO SIN ALERT() O CONFIRM() */
+        function showModalAlert(title, message, callback = null) {
+            const overlay = document.createElement('div');
+            overlay.className = "fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 transition-opacity duration-300";
+            overlay.innerHTML = `
+                <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-100 transform transition-transform duration-300 scale-100">
+                    <h3 class="academic-title text-xl font-bold text-slate-900 mb-2">${title}</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-6">${message}</p>
+                    <div class="flex justify-end">
+                        <button id="modal-alert-ok" class="px-5 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors shadow-sm">
+                            Entendido
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(overlay);
+            document.getElementById('modal-alert-ok').onclick = () => {
+                document.body.removeChild(overlay);
+                if (callback) callback();
+            };
+        }
+
+        function showModalConfirm(title, message, confirmCallback) {
+            const overlay = document.createElement('div');
+            overlay.className = "fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 transition-opacity duration-300";
+            overlay.innerHTML = `
+                <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-100 transform transition-transform duration-300 scale-100">
+                    <h3 class="academic-title text-xl font-bold text-slate-900 mb-2">${title}</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-6">${message}</p>
+                    <div class="flex justify-end gap-3">
+                        <button id="modal-confirm-cancel" class="px-4 py-2 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors">
+                            Cancelar
+                        </button>
+                        <button id="modal-confirm-yes" class="px-5 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors shadow-sm">
+                            Aceptar y Finalizar
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(overlay);
+
+            document.getElementById('modal-confirm-cancel').onclick = () => {
+                document.body.removeChild(overlay);
+            };
+
+            document.getElementById('modal-confirm-yes').onclick = () => {
+                document.body.removeChild(overlay);
+                confirmCallback();
+            };
+        }
+    </script>
+<script src="protect.js"></script>
+</body>
+
+</html>

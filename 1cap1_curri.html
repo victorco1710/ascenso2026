@@ -1,0 +1,2344 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulador de Examen de Ascenso · Diseño Curricular</title>
+
+  <!-- ============================================================
+     SIMULADOR INTERACTIVO DE EXAMEN DE ASCENSO
+     Basado en: "Diseñar el currículum: Prever y representar la acción"
+     Cap. 1 — María CLEMENTE LINUESA (Ediciones Morata)
+     HTML5 + CSS3 + JavaScript puro (sin frameworks)
+     ============================================================ -->
+
+  <style>
+    /* ============================================================
+   VARIABLES Y RESET
+   ============================================================ */
+    :root {
+      --azul-oscuro: #0b2545;
+      --azul-medio: #13315c;
+      --azul-claro: #1d4e89;
+      --azul-acento: #2e6da4;
+      --azul-degradado-1: #0a2342;
+      --azul-degradado-2: #1d4e89;
+      --gris-fondo: #eef2f7;
+      --gris-claro: #f6f8fb;
+      --gris-borde: #dde3ec;
+      --gris-texto: #3a4658;
+      --texto-oscuro: #1c2733;
+      --blanco: #ffffff;
+      --verde: #1f9d55;
+      --verde-claro: #e6f4ec;
+      --rojo: #c0392b;
+      --rojo-claro: #fdecea;
+      --ambar: #d68910;
+      --ambar-claro: #fef5e7;
+      --sombra-suave: 0 4px 18px rgba(11, 37, 69, .08);
+      --sombra-media: 0 8px 28px rgba(11, 37, 69, .12);
+      --sombra-profunda: 0 14px 44px rgba(11, 37, 69, .18);
+      --radio: 14px;
+      --radio-sm: 8px;
+      --transicion: .28s cubic-bezier(.4, .0, .2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    html,
+    body {
+      height: 100%
+    }
+
+    body {
+      font-family: 'Segoe UI', 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+      background: var(--gris-fondo);
+      color: var(--texto-oscuro);
+      line-height: 1.6;
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ============================================================
+   HEADER AZUL DEGRADADO
+   ============================================================ */
+    .header {
+      background: linear-gradient(135deg, var(--azul-degradado-1) 0%, var(--azul-medio) 55%, var(--azul-claro) 100%);
+      color: var(--blanco);
+      padding: 22px 28px 18px;
+      box-shadow: 0 4px 14px rgba(11, 37, 69, .25);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header::after {
+      content: "";
+      position: absolute;
+      top: -50%;
+      right: -10%;
+      width: 380px;
+      height: 380px;
+      background: radial-gradient(circle, rgba(255, 255, 255, .08) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .header-content {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      position: relative;
+      z-index: 2;
+      flex-wrap: wrap;
+    }
+
+    .header-title {
+      display: flex;
+      align-items: center;
+      gap: 16px
+    }
+
+    .header-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      border: 1px solid rgba(255, 255, 255, .25);
+    }
+
+    .header-text h1 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: .3px;
+      margin-bottom: 3px;
+    }
+
+    .header-text p {
+      font-size: 12.5px;
+      opacity: .85;
+      font-weight: 400;
+    }
+
+    .btn-inicio {
+      background: linear-gradient(135deg, #2e6da4 0%, #4a90e2 100%);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, .35);
+      padding: 11px 24px;
+      border-radius: 30px;
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: .6px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, .18);
+      transition: var(--transicion);
+    }
+
+    .btn-inicio:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, .28);
+      background: linear-gradient(135deg, #3a7bc8 0%, #5ba0f5 100%);
+    }
+
+    /* ============================================================
+   NAVBAR STICKY BLANCO
+   ============================================================ */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      background: var(--blanco);
+      box-shadow: 0 2px 10px rgba(11, 37, 69, .07);
+      border-bottom: 1px solid var(--gris-borde);
+    }
+
+    .navbar-content {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .nav-info {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+
+    .nav-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--gris-claro);
+      padding: 7px 14px;
+      border-radius: 20px;
+      color: var(--texto-oscuro);
+      font-weight: 600;
+      border: 1px solid var(--gris-borde);
+    }
+
+    .nav-chip strong {
+      color: var(--azul-claro);
+      font-weight: 700
+    }
+
+    .nav-chip.tiempo {
+      color: var(--azul-medio)
+    }
+
+    .nav-chip.tiempo.alerta {
+      background: var(--rojo-claro);
+      color: var(--rojo);
+      border-color: #f5b7b1;
+      animation: pulse 1s infinite
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: .65
+      }
+    }
+
+    .progress-container {
+      flex: 1;
+      min-width: 180px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .progress-bar-bg {
+      flex: 1;
+      height: 9px;
+      background: var(--gris-borde);
+      border-radius: 6px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #1f9d55 0%, #27ae60 100%);
+      border-radius: 6px;
+      width: 0%;
+      transition: width .5s ease;
+    }
+
+    .progress-text {
+      font-size: 12px;
+      color: var(--gris-texto);
+      font-weight: 600;
+      white-space: nowrap
+    }
+
+    /* ============================================================
+   CONTENEDOR PRINCIPAL
+   ============================================================ */
+    .main {
+      max-width: 1280px;
+      margin: 24px auto;
+      padding: 0 28px 80px;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 24px;
+    }
+
+    @media(max-width:900px) {
+      .main {
+        grid-template-columns: 1fr
+      }
+    }
+
+    /* ============================================================
+   PANEL LATERAL
+   ============================================================ */
+    .sidebar {
+      background: var(--blanco);
+      border-radius: var(--radio);
+      box-shadow: var(--sombra-suave);
+      padding: 20px;
+      position: sticky;
+      top: 90px;
+      align-self: start;
+      max-height: calc(100vh - 110px);
+      overflow-y: auto;
+      border: 1px solid var(--gris-borde);
+    }
+
+    .sidebar h3 {
+      font-size: 14px;
+      color: var(--azul-oscuro);
+      margin-bottom: 14px;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      border-bottom: 2px solid var(--gris-borde);
+      padding-bottom: 10px;
+    }
+
+    .sidebar-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background: var(--gris-claro);
+      border-radius: var(--radio-sm);
+      padding: 10px 8px;
+      text-align: center;
+      border: 1px solid var(--gris-borde);
+    }
+
+    .stat-box .num {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--azul-medio);
+      line-height: 1
+    }
+
+    .stat-box .lbl {
+      font-size: 10.5px;
+      color: var(--gris-texto);
+      margin-top: 4px;
+      text-transform: uppercase;
+      letter-spacing: .4px
+    }
+
+    .question-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .qbtn {
+      aspect-ratio: 1;
+      background: var(--gris-claro);
+      border: 1.5px solid var(--gris-borde);
+      border-radius: var(--radio-sm);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--gris-texto);
+      cursor: pointer;
+      transition: var(--transicion);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .qbtn:hover {
+      border-color: var(--azul-acento);
+      color: var(--azul-medio);
+      transform: translateY(-1px)
+    }
+
+    .qbtn.active {
+      background: var(--azul-medio);
+      color: #fff;
+      border-color: var(--azul-medio);
+      box-shadow: 0 3px 10px rgba(19, 49, 92, .3);
+    }
+
+    .qbtn.answered {
+      background: #d4ebd9;
+      border-color: #7bc795;
+      color: #1f7a3d
+    }
+
+    .qbtn.answered.active {
+      background: #1f9d55;
+      border-color: #1f9d55;
+      color: #fff
+    }
+
+    .qbtn.flagged::after {
+      content: "\25CF";
+      position: absolute;
+      top: 1px;
+      right: 3px;
+      color: var(--ambar);
+      font-size: 10px;
+    }
+
+    .qbtn.flagged.active::after {
+      color: #fff
+    }
+
+    .sidebar-actions {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px
+    }
+
+    .side-btn {
+      width: 100%;
+      padding: 9px;
+      border: 1.5px solid var(--gris-borde);
+      background: var(--blanco);
+      border-radius: var(--radio-sm);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--texto-oscuro);
+      cursor: pointer;
+      transition: var(--transicion);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .side-btn:hover {
+      border-color: var(--azul-acento);
+      background: var(--gris-claro)
+    }
+
+    .side-btn.flag {
+      color: var(--ambar)
+    }
+
+    .side-btn.flag.active {
+      background: var(--ambar-claro);
+      border-color: var(--ambar)
+    }
+
+    .side-btn.finish {
+      background: var(--verde);
+      color: #fff;
+      border-color: var(--verde)
+    }
+
+    .side-btn.finish:hover {
+      background: #178e4c
+    }
+
+    /* ============================================================
+   TARJETA DE PREGUNTA (PREMIUM CARD)
+   ============================================================ */
+    .question-card {
+      background: var(--blanco);
+      border-radius: var(--radio);
+      box-shadow: var(--sombra-suave);
+      padding: 32px;
+      border: 1px solid var(--gris-borde);
+      animation: fadeIn .4s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    .q-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px dashed var(--gris-borde);
+    }
+
+    .q-num {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--azul-medio), var(--azul-claro));
+      color: #fff;
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: .5px;
+    }
+
+    .q-cat {
+      font-size: 11.5px;
+      color: var(--gris-texto);
+      background: var(--gris-claro);
+      padding: 5px 12px;
+      border-radius: 14px;
+      font-weight: 600;
+      border: 1px solid var(--gris-borde);
+    }
+
+    .q-text {
+      font-size: 16.5px;
+      line-height: 1.55;
+      color: var(--texto-oscuro);
+      font-weight: 600;
+      margin-bottom: 22px;
+    }
+
+    .q-text em {
+      color: var(--azul-medio);
+      font-style: italic;
+      font-weight: 700
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 11px
+    }
+
+    .option {
+      background: var(--gris-claro);
+      border: 2px solid var(--gris-borde);
+      border-radius: var(--radio-sm);
+      padding: 15px 18px;
+      cursor: pointer;
+      transition: var(--transicion);
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      position: relative;
+    }
+
+    .option:hover {
+      border-color: var(--azul-acento);
+      background: #fff;
+      transform: translateX(3px);
+      box-shadow: var(--sombra-suave)
+    }
+
+    .option-letter {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      background: var(--blanco);
+      border: 2px solid var(--gris-borde);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--azul-medio);
+      transition: var(--transicion);
+    }
+
+    .option-text {
+      flex: 1;
+      font-size: 14.5px;
+      color: var(--texto-oscuro);
+      line-height: 1.5
+    }
+
+    .option.selected {
+      border-color: var(--azul-medio);
+      background: #eaf2fb;
+      box-shadow: 0 4px 12px rgba(19, 49, 92, .15);
+    }
+
+    .option.selected .option-letter {
+      background: var(--azul-medio);
+      color: #fff;
+      border-color: var(--azul-medio)
+    }
+
+    /* Estados de retroalimentación (modo práctica) */
+    .option.correct {
+      border-color: var(--verde);
+      background: var(--verde-claro);
+      box-shadow: 0 4px 12px rgba(31, 157, 85, .18);
+    }
+
+    .option.correct .option-letter {
+      background: var(--verde);
+      color: #fff;
+      border-color: var(--verde)
+    }
+
+    .option.incorrect {
+      border-color: var(--rojo);
+      background: var(--rojo-claro);
+      box-shadow: 0 4px 12px rgba(192, 57, 43, .18);
+    }
+
+    .option.incorrect .option-letter {
+      background: var(--rojo);
+      color: #fff;
+      border-color: var(--rojo)
+    }
+
+    .option.disabled {
+      cursor: not-allowed;
+      pointer-events: none
+    }
+
+    .option.disabled:hover {
+      transform: none;
+      box-shadow: none
+    }
+
+    .option-feedback-icon {
+      margin-left: auto;
+      font-size: 18px;
+      font-weight: 700;
+      align-self: center;
+    }
+
+    /* Panel de explicación */
+    .feedback-panel {
+      margin-top: 20px;
+      border-radius: var(--radio-sm);
+      padding: 18px 20px;
+      display: none;
+      animation: slideIn .4s ease;
+      border-left: 4px solid;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-6px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    .feedback-panel.show {
+      display: block
+    }
+
+    .feedback-panel.correct {
+      background: var(--verde-claro);
+      border-color: var(--verde);
+      color: #155724;
+    }
+
+    .feedback-panel.incorrect {
+      background: var(--rojo-claro);
+      border-color: var(--rojo);
+      color: #721c24;
+    }
+
+    .feedback-panel h4 {
+      font-size: 14px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: .6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .feedback-panel p {
+      font-size: 13.5px;
+      line-height: 1.55;
+      margin-bottom: 8px
+    }
+
+    .feedback-panel .fundamento {
+      background: rgba(255, 255, 255, .6);
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      border-left: 3px solid currentColor;
+      font-style: italic;
+    }
+
+    /* Navegación inferior */
+    .q-nav {
+      margin-top: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      padding: 11px 22px;
+      border-radius: 30px;
+      border: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transicion);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-btn.prev {
+      background: var(--gris-claro);
+      color: var(--texto-oscuro);
+      border: 1.5px solid var(--gris-borde)
+    }
+
+    .nav-btn.prev:hover {
+      background: #e2e8f0
+    }
+
+    .nav-btn.next {
+      background: linear-gradient(135deg, var(--azul-medio), var(--azul-claro));
+      color: #fff
+    }
+
+    .nav-btn.next:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(19, 49, 92, .3)
+    }
+
+    .nav-btn:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+      transform: none
+    }
+
+    .btn-check {
+      background: linear-gradient(135deg, #1f9d55, #27ae60);
+      color: #fff;
+      padding: 11px 24px;
+      border-radius: 30px;
+      border: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transicion);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-check:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(31, 157, 85, .35)
+    }
+
+    /* ============================================================
+   MODAL SELECTOR DE MODO
+   ============================================================ */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 37, 69, .78);
+      backdrop-filter: blur(6px);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      animation: fadeInBg .3s ease;
+    }
+
+    @keyframes fadeInBg {
+      from {
+        opacity: 0
+      }
+
+      to {
+        opacity: 1
+      }
+    }
+
+    .modal {
+      background: var(--blanco);
+      border-radius: 20px;
+      max-width: 880px;
+      width: 100%;
+      padding: 38px;
+      box-shadow: var(--sombra-profunda);
+      animation: slideUp .4s cubic-bezier(.34, 1.36, .64, 1);
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(40px) scale(.96)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1)
+      }
+    }
+
+    .modal-header {
+      text-align: center;
+      margin-bottom: 28px
+    }
+
+    .modal-header h2 {
+      font-size: 24px;
+      color: var(--azul-oscuro);
+      margin-bottom: 8px;
+    }
+
+    .modal-header p {
+      font-size: 14px;
+      color: var(--gris-texto);
+      max-width: 600px;
+      margin: 0 auto
+    }
+
+    .modal-modes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    @media(max-width:720px) {
+      .modal-modes {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .mode-card {
+      background: var(--gris-claro);
+      border: 2px solid var(--gris-borde);
+      border-radius: var(--radio);
+      padding: 26px 22px;
+      cursor: pointer;
+      transition: var(--transicion);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mode-card:hover {
+      border-color: var(--azul-medio);
+      background: #fff;
+      transform: translateY(-4px);
+      box-shadow: var(--sombra-media);
+    }
+
+    .mode-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--azul-medio), var(--azul-claro));
+      transform: scaleX(0);
+      transition: transform .35s ease;
+      transform-origin: left;
+    }
+
+    .mode-card:hover::before {
+      transform: scaleX(1)
+    }
+
+    .mode-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 14px;
+      background: linear-gradient(135deg, var(--azul-medio), var(--azul-claro));
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      color: #fff;
+      box-shadow: 0 6px 14px rgba(19, 49, 92, .25);
+    }
+
+    .mode-card h3 {
+      font-size: 18px;
+      color: var(--azul-oscuro);
+      margin-bottom: 6px
+    }
+
+    .mode-card .mode-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--azul-claro);
+      background: #eaf2fb;
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      letter-spacing: .5px;
+    }
+
+    .mode-card p {
+      font-size: 13px;
+      color: var(--gris-texto);
+      line-height: 1.5
+    }
+
+    .mode-features {
+      list-style: none;
+      text-align: left;
+      margin-top: 14px;
+    }
+
+    .mode-features li {
+      font-size: 12.5px;
+      color: var(--texto-oscuro);
+      padding: 5px 0;
+      padding-left: 22px;
+      position: relative;
+    }
+
+    .mode-features li::before {
+      content: "\2714";
+      position: absolute;
+      left: 0;
+      color: var(--verde);
+      font-weight: 700;
+    }
+
+    /* ============================================================
+   PANEL DE RESULTADOS
+   ============================================================ */
+    .results-panel {
+      display: none;
+      animation: fadeIn .5s ease
+    }
+
+    .results-panel.show {
+      display: block
+    }
+
+    .result-card {
+      background: var(--blanco);
+      border-radius: var(--radio);
+      box-shadow: var(--sombra-suave);
+      padding: 38px;
+      border: 1px solid var(--gris-borde);
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .result-header {
+      margin-bottom: 26px
+    }
+
+    .result-header h2 {
+      font-size: 26px;
+      color: var(--azul-oscuro);
+      margin-bottom: 6px
+    }
+
+    .result-header p {
+      color: var(--gris-texto);
+      font-size: 14px
+    }
+
+    .result-chart-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 20px auto 28px;
+      position: relative;
+      width: 200px;
+      height: 200px;
+    }
+
+    .result-chart-svg {
+      transform: rotate(-90deg)
+    }
+
+    .chart-bg-circle {
+      fill: none;
+      stroke: var(--gris-borde);
+      stroke-width: 14
+    }
+
+    .chart-fill-circle {
+      fill: none;
+      stroke-width: 14;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 1.4s ease-in-out;
+    }
+
+    .chart-center {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+
+    .chart-percent {
+      font-size: 42px;
+      font-weight: 800;
+      color: var(--azul-oscuro);
+      line-height: 1
+    }
+
+    .chart-label {
+      font-size: 12px;
+      color: var(--gris-texto);
+      margin-top: 4px;
+      text-transform: uppercase;
+      letter-spacing: .6px
+    }
+
+    .result-badge {
+      display: inline-block;
+      padding: 9px 28px;
+      border-radius: 30px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: .5px;
+      margin-top: 8px;
+    }
+
+    .result-badge.aprobado {
+      background: var(--verde-claro);
+      color: var(--verde);
+      border: 1.5px solid var(--verde)
+    }
+
+    .result-badge.reprobado {
+      background: var(--rojo-claro);
+      color: var(--rojo);
+      border: 1.5px solid var(--rojo)
+    }
+
+    .result-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 24px;
+    }
+
+    @media(max-width:720px) {
+      .result-stats {
+        grid-template-columns: repeat(2, 1fr)
+      }
+    }
+
+    .result-stat {
+      background: var(--gris-claro);
+      padding: 16px 12px;
+      border-radius: var(--radio-sm);
+      border: 1px solid var(--gris-borde);
+    }
+
+    .result-stat .num {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1
+    }
+
+    .result-stat .lbl {
+      font-size: 11px;
+      color: var(--gris-texto);
+      margin-top: 6px;
+      text-transform: uppercase;
+      letter-spacing: .4px
+    }
+
+    .result-stat.correctas .num {
+      color: var(--verde)
+    }
+
+    .result-stat.incorrectas .num {
+      color: var(--rojo)
+    }
+
+    .result-stat.sinresponder .num {
+      color: var(--gris-texto)
+    }
+
+    .result-stat.marcadas .num {
+      color: var(--ambar)
+    }
+
+    .report-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+
+    .action-btn {
+      padding: 11px 24px;
+      border-radius: 30px;
+      border: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transicion);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .action-btn.primary {
+      background: linear-gradient(135deg, var(--azul-medio), var(--azul-claro));
+      color: #fff
+    }
+
+    .action-btn.primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(19, 49, 92, .3)
+    }
+
+    .action-btn.secondary {
+      background: var(--gris-claro);
+      color: var(--texto-oscuro);
+      border: 1.5px solid var(--gris-borde)
+    }
+
+    .action-btn.secondary:hover {
+      background: #e2e8f0
+    }
+
+    /* Reporte detallado */
+    .report-card {
+      background: var(--blanco);
+      border-radius: var(--radio);
+      box-shadow: var(--sombra-suave);
+      padding: 30px;
+      border: 1px solid var(--gris-borde);
+      margin-bottom: 20px;
+    }
+
+    .report-card h3 {
+      font-size: 18px;
+      color: var(--azul-oscuro);
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--gris-borde);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .report-item {
+      padding: 18px;
+      border-radius: var(--radio-sm);
+      margin-bottom: 14px;
+      border-left: 4px solid;
+      background: var(--gris-claro);
+    }
+
+    .report-item.correct {
+      border-color: var(--verde);
+      background: var(--verde-claro)
+    }
+
+    .report-item.incorrect {
+      border-color: var(--rojo);
+      background: var(--rojo-claro)
+    }
+
+    .report-item.unanswered {
+      border-color: var(--gris-texto);
+      background: #f0f0f0
+    }
+
+    .report-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .report-item-num {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--azul-medio)
+    }
+
+    .report-item-status {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 10px;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+
+    .report-item.correct .report-item-status {
+      background: var(--verde);
+      color: #fff
+    }
+
+    .report-item.incorrect .report-item-status {
+      background: var(--rojo);
+      color: #fff
+    }
+
+    .report-item.unanswered .report-item-status {
+      background: #888;
+      color: #fff
+    }
+
+    .report-item-q {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: var(--texto-oscuro);
+      line-height: 1.5
+    }
+
+    .report-item-answer {
+      font-size: 13px;
+      margin: 4px 0;
+      padding-left: 8px
+    }
+
+    .report-item-answer .lbl {
+      display: inline-block;
+      font-weight: 700;
+      margin-right: 6px;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: .4px;
+    }
+
+    .report-item.correct .lbl {
+      color: var(--verde)
+    }
+
+    .report-item.incorrect .lbl {
+      color: var(--rojo)
+    }
+
+    .report-item-fundamento {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, .7);
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-style: italic;
+      border-left: 3px solid var(--azul-acento);
+      color: var(--texto-oscuro);
+    }
+
+    /* ============================================================
+   FOOTER
+   ============================================================ */
+    .footer {
+      background: linear-gradient(135deg, var(--azul-oscuro), var(--azul-medio));
+      color: #fff;
+      text-align: center;
+      padding: 24px 28px;
+      margin-top: 40px;
+    }
+
+    .footer p {
+      font-size: 13.5px;
+      letter-spacing: .4px;
+      opacity: .95
+    }
+
+    .footer strong {
+      color: #ffd479;
+      font-weight: 700
+    }
+
+    /* ============================================================
+   TOAST / NOTIFICACIONES
+   ============================================================ */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: var(--texto-oscuro);
+      color: #fff;
+      padding: 14px 22px;
+      border-radius: 30px;
+      font-size: 13.5px;
+      font-weight: 600;
+      z-index: 300;
+      box-shadow: var(--sombra-profunda);
+      transform: translateY(80px);
+      opacity: 0;
+      transition: .35s ease;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1
+    }
+
+    .toast.success {
+      background: var(--verde)
+    }
+
+    .toast.warn {
+      background: var(--ambar);
+      color: #fff
+    }
+
+    .toast.error {
+      background: var(--rojo)
+    }
+
+    /* ============================================================
+   RESPONSIVE
+   ============================================================ */
+    @media(max-width:768px) {
+      .header {
+        padding: 16px 18px
+      }
+
+      .header-text h1 {
+        font-size: 17px
+      }
+
+      .header-text p {
+        font-size: 11px
+      }
+
+      .navbar-content {
+        padding: 10px 18px;
+        gap: 10px
+      }
+
+      .main {
+        padding: 0 16px 60px;
+        gap: 16px
+      }
+
+      .question-card {
+        padding: 22px 18px
+      }
+
+      .q-text {
+        font-size: 15.5px
+      }
+
+      .sidebar {
+        position: static;
+        max-height: none
+      }
+
+      .modal {
+        padding: 24px 18px
+      }
+
+      .result-card {
+        padding: 26px 18px
+      }
+
+      .report-card {
+        padding: 20px 16px
+      }
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 9px;
+      height: 9px
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--gris-fondo)
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--azul-acento);
+      border-radius: 6px
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--azul-medio)
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ============================================================
+     HEADER AZUL DEGRADADO
+     ============================================================ -->
+  <header class="header">
+    <div class="header-content">
+      <div class="header-title">
+        <div class="header-logo">DC</div>
+        <div class="header-text">
+          <h1>Capítulo Primero: "Diseñar el currículum: Prever y representar la acción" de Clemente Linuesa</h1>
+          <p>Diseño, desarrollo e innovación del currículum — Cap. 1 · Clemente Linuesa (Morata)</p>
+        </div>
+      </div>
+      <a href="index.html" class="btn-inicio" aria-label="Volver al inicio">
+        <span>&#8962;</span> INICIO
+      </a>
+    </div>
+  </header>
+
+  <!-- ============================================================
+     NAVBAR STICKY BLANCO
+     ============================================================ -->
+  <nav class="navbar" id="navbar" style="display:none">
+    <div class="navbar-content">
+      <div class="nav-info">
+        <span class="nav-chip">Pregunta <strong id="navCurrent">1</strong> / <strong id="navTotal">30</strong></span>
+        <span class="nav-chip tiempo" id="navTime" style="display:none">&#9201; <strong
+            id="timeText">45:00</strong></span>
+        <span class="nav-chip">Modo: <strong id="navMode">—</strong></span>
+      </div>
+      <div class="progress-container">
+        <span class="progress-text">Progreso</span>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progressFill"></div>
+        </div>
+        <span class="progress-text" id="progressPercent">0%</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ============================================================
+     CONTENEDOR PRINCIPAL
+     ============================================================ -->
+  <main class="main" id="mainContainer" style="display:none">
+
+    <!-- PANEL LATERAL -->
+    <aside class="sidebar">
+      <h3>Panel de Control</h3>
+      <div class="sidebar-stats">
+        <div class="stat-box">
+          <div class="num" id="statRespondidas">0</div>
+          <div class="lbl">Respondidas</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" id="statMarcadas">0</div>
+          <div class="lbl">Marcadas</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" id="statPendientes">30</div>
+          <div class="lbl">Pendientes</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" id="statAciertos">—</div>
+          <div class="lbl">Aciertos</div>
+        </div>
+      </div>
+
+      <h3>Mapa de Preguntas</h3>
+      <div class="question-grid" id="questionGrid"></div>
+
+      <div class="sidebar-actions">
+        <button class="side-btn flag" id="btnFlag">&#9873; Marcar para revisión</button>
+        <button class="side-btn" id="btnPrev">&larr; Anterior</button>
+        <button class="side-btn" id="btnNext">Siguiente &rarr;</button>
+        <button class="side-btn finish" id="btnFinish">&#10003; Finalizar examen</button>
+      </div>
+    </aside>
+
+    <!-- ÁREA DE PREGUNTA -->
+    <section id="questionArea"></section>
+
+    <!-- PANEL DE RESULTADOS (oculto inicialmente) -->
+    <section class="results-panel" id="resultsPanel"></section>
+  </main>
+
+  <!-- ============================================================
+     MODAL SELECTOR DE MODO (pantalla inicial)
+     ============================================================ -->
+  <div class="modal-overlay" id="modeModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Diseño, desarrollo e innovación del currículum </h2>
+        <p>Selecciona el modo en el que deseas realizar la evaluación sobre <strong>el Capítulo Primero: "Diseñar el
+            currículum: Prever y representar la acción" de Clemente Linuesa,</strong>. Las preguntas se presentan en
+          orden aleatorio.</p>
+      </div>
+      <div class="modal-modes">
+        <div class="mode-card" id="modePractice">
+          <div class="mode-icon">&#128218;</div>
+          <div class="mode-tag">MODO 1</div>
+          <h3>Modo Práctica</h3>
+          <p>Retroalimentación inmediata con panel de explicación técnica y fundamentos.</p>
+          <ul class="mode-features">
+            <li>Comprobación instantánea</li>
+            <li>Explicación detallada por pregunta</li>
+            <li>Fundamento académico de cada respuesta</li>
+            <li>Sin límite de tiempo</li>
+          </ul>
+        </div>
+        <div class="mode-card" id="modeSimulacro">
+          <div class="mode-icon">&#9201;</div>
+          <div class="mode-tag">MODO 2</div>
+          <h3>Modo Simulacro</h3>
+          <p>Autoevaluación formal contra reloj. Respuestas reveladas al finalizar.</p>
+          <ul class="mode-features">
+            <li>Cronómetro de 45 minutos</li>
+            <li>Marcado de preguntas para revisión</li>
+            <li>Reporte estadístico avanzado</li>
+            <li>Gráfico de resultados y fundamentos</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <p>Créditos: <strong>camino hacia la excelencia-67366949</strong></p>
+  </footer>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ============================================================
+       BANCO DE PREGUNTAS (30 preguntas)
+       Basadas exclusivamente en el Cap. 1 de Clemente Linuesa,
+       "Diseñar el currículum: Prever y representar la acción"
+       (Ediciones Morata)
+       ============================================================ */
+    const PREGUNTAS = [
+      {
+        cat: "Ámbito político",
+        p: "Según GOODLAD y SU (1992), el currículum básico (core currículum) —también denominado currículum común o nuclear— se define como:",
+        o: [
+          "Una selección de contenidos basada exclusivamente en la herencia cultural nacional.",
+          "Una especificación de aquellos campos estimados esenciales para todos los estudiantes.",
+          "Un conjunto de asignaturas obligatorias establecidas por la administración educativa.",
+          "Una propuesta interdisciplinar obligatoria para las etapas no obligatorias."
+        ],
+        c: 1,
+        f: "GOODLAD y SU (1992) lo definen como «una especificación de aquellos campos estimados esenciales para todos los estudiantes» (Pág. 338). El currículum básico, común o nuclear, prescribe contenidos obligatorios al menos en las etapas obligatorias."
+      },
+      {
+        cat: "Ámbito político",
+        p: "Según HARGREAVES, EARL y RYAN (1998), el currículum básico potencia varios aspectos. Señale cuál de los siguientes NO figura entre los beneficios que estos autores atribuyen a su existencia:",
+        o: [
+          "La igualdad de oportunidades.",
+          "La calidad educativa.",
+          "La cohesión neoconservadora.",
+          "Los derechos educativos."
+        ],
+        c: 2,
+        f: "HARGREAVES, EARL y RYAN (1998) destacan que el currículum básico potencia la igualdad de oportunidades, la calidad educativa, la cultura común y los derechos educativos. La «cohesión neoconservadora» es, en realidad, la crítica que APPLE (1996) hace a la supuesta cultura común."
+      },
+      {
+        cat: "Pedagogía crítica",
+        p: "Desde la pedagogía crítica, APPLE (1996) cuestiona la supuesta cultura común que implica el currículum básico. Según el texto, ¿cómo califica el autor dicha cultura común?",
+        o: [
+          "Una garantía para la igualdad de oportunidades.",
+          "Una imposición neoconservadora.",
+          "Un referente de mínimos de calidad educativa.",
+          "Una base para la educación integral."
+        ],
+        c: 1,
+        f: "APPLE (1996), representante de la pedagogía crítica, cuestiona la supuesta cultura común del currículum básico por considerarla una imposición neoconservadora, y duda de su virtualidad para crear cohesión social y objetividad dadas las diferencias culturales, económicas y sociales de origen de los alumnos."
+      },
+      {
+        cat: "Ámbito político",
+        p: "KIRK (1989), en su obra «El currículum básico», defiende la existencia de un currículum común y argumenta que sus posibles limitaciones serían resueltas mediante:",
+        o: [
+          "La prescripción administrativa más detallada y exhaustiva.",
+          "Las respuestas de los profesores en el quehacer profesional.",
+          "La revisión periódica obligatoria cada cinco años.",
+          "La adopción obligatoria de la interdisciplinariedad."
+        ],
+        c: 1,
+        f: "KIRK (1989) defiende el currículum común como garantía de igualdad, base de educación integral, refuerzo de la comprensividad y referente de mínimos de calidad. Sus posibles limitaciones serían resueltas «con respuestas de los profesores en el quehacer profesional»."
+      },
+      {
+        cat: "Criterios del currículum",
+        p: "Según BELTRÁN (2006), los criterios para configurar el currículum básico han sido variados. ¿Qué conjunto de criterios enumera el autor?",
+        o: [
+          "Valor intrínseco, relevancia, utilidad social, desarrollo de la mente y herencia cultural.",
+          "Valor instrumental, eficiencia, productividad y competitividad económica.",
+          "Identidad nacional, cohesión social, tradición y modernización tecnológica.",
+          "Relevancia política, utilidad económica, equidad distributiva y modernización."
+        ],
+        c: 0,
+        f: "BELTRÁN (2006) sostiene que los criterios para configurar el currículum básico han sido variados: el valor de los contenidos (valor intrínseco), su relevancia y utilidad social, el desarrollo de la mente y la herencia cultural."
+      },
+      {
+        cat: "Epistemología del currículum",
+        p: "El texto distingue dos grandes formas de pensar sobre el conocimiento. Según la posición realista, el valor del conocimiento educativo:",
+        o: [
+          "Es una construcción social que refleja valores dominantes del grupo.",
+          "Reside en su capacidad de reflejar una realidad externa con cierto grado de fiabilidad.",
+          "Depende de su utilidad para cada cultura y grupo concreto.",
+          "Es siempre subjetivo y carece de objetividad científica."
+        ],
+        c: 1,
+        f: "La posición realista sostiene que el valor del conocimiento reside en su capacidad de reflejar una realidad externa con cierto grado de fiabilidad. La relevancia del conocimiento educativo radicaría en que permite acceder a una realidad objetiva, proviene sobre todo de las disciplinas científicas y se trata de conocimiento académico."
+      },
+      {
+        cat: "Epistemología del currículum",
+        p: "La posición sociocrítica o socioconstructivista sobre el conocimiento, según el texto, sostiene que:",
+        o: [
+          "El conocimiento proviene sobre todo de las disciplinas científicas como saber académico.",
+          "El valor del conocimiento radica en permitir acceder a una realidad objetiva.",
+          "El conocimiento es una construcción social que refleja valores sociales dominantes.",
+          "El conocimiento escolar es neutro y ajeno a toda carga ideológica."
+        ],
+        c: 2,
+        f: "La posición relativista (sociocrítica o socioconstructivista) considera que el conocimiento, tanto en general como el escolar, es una construcción social que refleja determinados valores sociales dominantes. No puede decirse que sea objetivo pues su valor dependerá de su utilidad para el grupo."
+      },
+      {
+        cat: "Fuentes del currículum",
+        p: "STENHOUSE (1984) plantea distintos ámbitos de los que extraer el currículum escolar. Señale cuál de los siguientes NO corresponde a los identificados por el autor:",
+        o: [
+          "Las disciplinas académicas, como saberes procedentes de comunidades de estudio.",
+          "El campo de las artes, provenientes de grupos menos estructurados o sujetos particulares.",
+          "Las destrezas básicas.",
+          "Las necesidades del mercado laboral y productivo."
+        ],
+        c: 3,
+        f: "STENHOUSE (1984) plantea cinco ámbitos: 1) las disciplinas académicas; 2) el campo de las artes; 3) las destrezas básicas; 4) las lenguas; y 5) las convenciones y valores que impregnan toda la enseñanza escolar. Las «necesidades del mercado laboral» no figuran entre ellos."
+      },
+      {
+        cat: "Fuentes del currículum",
+        p: "PÉREZ GÓMEZ (1998) propone que los contenidos del currículum deben tener cuatro tipos de virtualidades. Indique cuál es el conjunto correcto:",
+        o: [
+          "Explicativa y aplicada, artística-creativa, político-moral y psicopedagógica.",
+          "Científica, técnica, humanística y socialmente productiva.",
+          "Instrumental, cognitiva, afectiva y práctica-profesional.",
+          "Teórica, metodológica, evaluativa y organizativa."
+        ],
+        c: 0,
+        f: "PÉREZ GÓMEZ (1998) propone cuatro tipos de virtualidades que deben tener los contenidos del currículum: explicativa y aplicada, artística-creativa, político-moral y psicopedagógica."
+      },
+      {
+        cat: "Marco curricular",
+        p: "BOURDIEU y GROS (1990) ofrecen un marco sobre los contenidos del currículum. ¿Cuál de los siguientes es uno de sus principios fundamentales?",
+        o: [
+          "La educación debe primar los modos de pensamiento dotados de validez y aplicabilidad general.",
+          "Los programas deben ser instrumentos coercitivos de aplicación obligatoria.",
+          "La aspiración a la coherencia debe favorecer la especialización disciplinar estricta.",
+          "La revisión de los programas debe ser exclusivamente quinquenal y centralizada."
+        ],
+        c: 0,
+        f: "BOURDIEU y GROS (1990) proponen, entre otros principios: la educación debe primar los modos de pensamiento dotados de validez y aplicabilidad general (pensamiento deductivo, experimental, histórico, crítico, reflexivo, cualitativo); los programas deben ser marco de actuación, no coercitivos; aspiración a la coherencia favoreciendo la interdisciplinariedad; y revisión periódica de los programas."
+      },
+      {
+        cat: "Marco curricular",
+        p: "Según BOURDIEU y GROS (1990), respecto a la naturaleza de los programas escolares, estos deben concebirse como:",
+        o: [
+          "Instrumentos coercitivos de obligado cumplimiento para el profesorado.",
+          "Un marco de actuación que debe ser interpretado por expertos y profesores de forma flexible.",
+          "Una lista cerrada de contenidos obligatorios sin margen de interpretación.",
+          "Documentos exclusivamente administrativos sin valor pedagógico."
+        ],
+        c: 1,
+        f: "BOURDIEU y GROS (1990) sostienen que los programas deben ser un marco de actuación, no instrumentos coercitivos. Deben ser interpretados por los expertos y profesores y practicados de forma flexible, distinguiendo lo obligatorio de lo opcional."
+      },
+      {
+        cat: "Ámbito administrativo",
+        p: "Según el texto, respecto al papel de las administraciones en decisiones pedagógicas, ¿cuál de los siguientes aspectos NO sería legítimo que entre en su competencia?",
+        o: [
+          "La selección de los objetivos generales del sistema educativo.",
+          "El establecimiento de áreas de contenidos y pautas de optatividad.",
+          "Las prescripciones sobre cuestiones metodológicas y formas de evaluación.",
+          "La política de creación de materiales y normas de regulación del sistema."
+        ],
+        c: 2,
+        f: "El texto afirma que no sería legítimo que las administraciones entren en aspectos profesionales de competencia exclusiva del profesorado, como prescripciones sobre cuestiones metodológicas, formas de evaluación u opciones sobre tipos de agrupamiento, pues son decisiones propias de la función docente."
+      },
+      {
+        cat: "Ámbito administrativo",
+        p: "Según el texto, los límites del ámbito administrativo en el diseño curricular están en:",
+        o: [
+          "Señalar objetivos y contenidos mínimos, distribución, optatividad, materiales y normas del sistema.",
+          "Establecer métodos de enseñanza obligatorios y formas unificadas de evaluación.",
+          "Determinar tipos de agrupamiento y opciones metodológicas del aula.",
+          "Decidir formas de evaluación y agrupamientos docentes en cada aula."
+        ],
+        c: 0,
+        f: "Los límites del ámbito administrativo están en: señalar los objetivos y contenidos mínimos exigibles a cada etapa, dictar pautas sobre distribución, establecer máximos y mínimos de optatividad, potenciar políticas de creación de materiales y dar normas que regulen el sistema para permitir la transición de los estudiantes."
+      },
+      {
+        cat: "Ámbito del centro",
+        p: "ESCUDERO y GONZÁLEZ (1994) señalan, respecto al ámbito del centro como nivel de diseño curricular en nuestro país, que:",
+        o: [
+          "Es inexistente y no se ha desarrollado en la legislación española.",
+          "Es relativamente reciente en el contexto educativo nacional.",
+          "Tiene una tradición consolidada desde finales del siglo XIX.",
+          "Es exclusivo de la educación secundaria obligatoria."
+        ],
+        c: 1,
+        f: "ESCUDERO y GONZÁLEZ (1994) señalan que, en nuestro país, el ámbito del centro como nivel de diseño curricular es relativamente reciente. Fue con la reforma de los noventa cuando, a través de prescripciones ministeriales, se instó a los centros a la realización de proyectos propios."
+      },
+      {
+        cat: "Ámbito del centro",
+        p: "Según CLEMENTE (1999 y 2003), en la reforma de los noventa no se produjo una gran implicación de los docentes en los proyectos de centro debido fundamentalmente a:",
+        o: [
+          "La falta de preparación del profesorado y la ausencia de una cultura colaborativa.",
+          "La resistencia organizada de las administraciones educativas autonómicas.",
+          "La escasez de recursos económicos disponibles para los centros.",
+          "La oposición sindical organizada contra la reforma ministerial."
+        ],
+        c: 0,
+        f: "CLEMENTE (1999 y 2003) señala que, probablemente por la falta de preparación del profesorado y la ausencia de una cultura colaborativa, no se produjo una gran implicación de los docentes en los proyectos de centro, aun cuando su realización parece de gran interés para ofrecer mayor calidad en la trayectoria de los alumnos."
+      },
+      {
+        cat: "Ámbito del centro",
+        p: "El texto señala que las decisiones curriculares del centro deben apoyarse en tres pilares fundamentales, además de las relaciones con la comunidad (FERNÁNDEZ ENGUITA, 2001). Señale cuál de los siguientes NO es uno de esos pilares:",
+        o: [
+          "El desarrollo profesional del profesorado del centro.",
+          "La coordinación con otros centros, próximos o distantes.",
+          "La formación de los docentes.",
+          "La evaluación estandarizada del alumnado mediante pruebas externas."
+        ],
+        c: 3,
+        f: "Los tres pilares fundamentales son: el desarrollo profesional del profesorado del centro, la coordinación con otros centros (próximos o distantes) que enriquezcan con intercambios de experiencias y materiales, y la formación de los docentes. A estos se suma, como último aspecto, las relaciones con la comunidad y la apertura al entorno (FERNÁNDEZ ENGUITA, 2001)."
+      },
+      {
+        cat: "Ámbito del aula",
+        p: "Según STENHOUSE (1984), el modelo de proceso en el ámbito del aula se basa en la idea de que lo que hace valioso el currículum es:",
+        o: [
+          "Los objetivos operativos previamente definidos y medidos.",
+          "Las experiencias de aprendizaje y el conocimiento relevante.",
+          "Los resultados cuantificables en pruebas estandarizadas.",
+          "La prescripción administrativa detallada de los contenidos."
+        ],
+        c: 1,
+        f: "STENHOUSE (1984) concibe el modelo de proceso basándose en la idea de que son las experiencias de aprendizaje y el conocimiento relevante lo que hace valioso el currículum. El diseño en el aula debe centrarse en la organización de contenidos, selección de actividades, elección de medios y constante evaluación."
+      },
+      {
+        cat: "Criterios de contenidos",
+        p: "El criterio epistemológico para la selección y organización de contenidos se refiere, según el texto, a:",
+        o: [
+          "La socialización del niño a través de la escuela y la cultura social.",
+          "El carácter de cada ciencia, los tipos de conocimiento y el carácter científico de las disciplinas escolares.",
+          "El nivel de desarrollo del alumno y el aprendizaje significativo.",
+          "Los condicionantes estructurales del centro y la concepción curricular del profesorado."
+        ],
+        c: 1,
+        f: "El criterio epistemológico se refiere al carácter de cada ciencia, a los distintos tipos de conocimiento, al carácter científico o no de las disciplinas escolares. Aplicarlo significa cuestionarnos cómo presentar una materia, si tratar sus aspectos metodológicos o presentarla como resumen secuencial de los avances científicos."
+      },
+      {
+        cat: "Criterios de contenidos",
+        p: "Según STODOLSKY (1991), cada tipo de disciplina requiere por parte del docente:",
+        o: [
+          "Una metodología uniforme y estandarizada para todas las materias.",
+          "Planteamientos didácticos en cierto modo diferenciales según la disciplina.",
+          "La exclusión del conocimiento vulgar del aula en todos los casos.",
+          "La aplicación obligatoria del paradigma científico más reciente vigente."
+        ],
+        c: 1,
+        f: "STODOLSKY (1991) muestra que cada tipo de disciplina requiere planteamientos didácticos en cierto modo diferenciales. Las particularidades de cada materia conllevan diferencias esenciales para su conocimiento y, lo más importante, exigen un tratamiento didáctico específico."
+      },
+      {
+        cat: "Disciplinas escolares",
+        p: "Según CHERVEL (1991), respecto a la naturaleza de las disciplinas escolares, el autor sostiene que estas:",
+        o: [
+          "Son simples adaptaciones del conocimiento científico universitario.",
+          "No son simples adaptaciones del conocimiento científico, sino que adquieren formas peculiares en el ámbito escolar.",
+          "Deben seguir fielmente los paradigmas vigentes en la investigación universitaria.",
+          "Carecen de autonomía respecto a la ciencia de referencia y son meras transposiciones."
+        ],
+        c: 1,
+        f: "CHERVEL (1991) sostiene que las disciplinas escolares no son simples adaptaciones del conocimiento científico. En el ámbito escolar adquieren formas peculiares, lo que las dota de una identidad propia más allá de la mera transposición didáctica del saber científico."
+      },
+      {
+        cat: "Disciplinas escolares",
+        p: "Según CUESTA (1997), las disciplinas escolares integran elementos que las hacen ser «algo más» que saber científico adaptado. Esos elementos son:",
+        o: [
+          "Discursos, contenidos y prácticas que interaccionan y se transforman por los usos de las instituciones escolares.",
+          "Únicamente los contenidos académicos derivados de la ciencia de referencia.",
+          "Métodos uniformes que se aplican igual en todos los niveles educativos.",
+          "Únicamente prácticas reproductoras sin transformación institucional."
+        ],
+        c: 0,
+        f: "CUESTA (1997) prueba que las disciplinas son algo más que saber científico adaptado: integran discursos, contenidos y prácticas que interaccionan y se transforman por los usos de las instituciones escolares. Presentan el conocimiento como verdades absolutas y de forma segmentada."
+      },
+      {
+        cat: "Organización de contenidos",
+        p: "El texto identifica tres modalidades básicas de organizar el contenido escolar. Señale el conjunto correcto:",
+        o: [
+          "Disciplinas, áreas y currícula integrados.",
+          "Asignaturas, módulos y proyectos interdisciplinares.",
+          "Materias troncales, materias optativas y actividades extraescolares.",
+          "Disciplinas científicas, disciplinas técnicas y disciplinas humanísticas."
+        ],
+        c: 0,
+        f: "Las formas básicas de organizar el contenido escolar se agrupan en tres modalidades: disciplinas (basadas en la división del conocimiento universitario), áreas (reagrupación de disciplinas por proximidad de contenidos o metodologías comunes) y currícula integrados (globalización e interdisciplinariedad)."
+      },
+      {
+        cat: "Currícula integrados",
+        p: "La globalización como fórmula de organizar el conocimiento escolar fue propuesta en sus orígenes por:",
+        o: [
+          "DECROLY (1950).",
+          "STENHOUSE (1984).",
+          "TORRES (1994b).",
+          "DEWEY (1995)."
+        ],
+        c: 0,
+        f: "La globalización fue propuesta en principio por DECROLY (1950) y DECROLY y MONCHAMP (1986), quienes pretendían adecuar el conocimiento al modo de pensar de los niños más pequeños, pensamiento que consideraban sincrético y global. De ahí surgieron los centros de interés como unidades globales."
+      },
+      {
+        cat: "Currícula integrados",
+        p: "Según DECROLY y MONCHAMP (1986), la globalización pretendía adecuar el conocimiento al modo de pensar de los niños más pequeños, pensamiento que los autores consideraban:",
+        o: [
+          "Abstracto y formal.",
+          "Sincrético y global.",
+          "Operacional concreto.",
+          "Analítico y secuencial."
+        ],
+        c: 1,
+        f: "DECROLY y MONCHAMP (1986) pretendían adecuar el conocimiento al modo de pensar de los niños más pequeños, pensamiento que consideraban sincrético y global. De ahí surgieron los centros de interés como unidades globales cuya base temática serían los intereses y necesidades infantiles."
+      },
+      {
+        cat: "Currícula integrados",
+        p: "Según el texto, la interdisciplinariedad consiste fundamentalmente en:",
+        o: [
+          "La simple suma de asignaturas en un mismo libro de texto.",
+          "La relación de conocimientos de distintas materias para construir un conocimiento nuevo.",
+          "La agrupación de disciplinas por proximidad de contenidos, sin generar conocimiento nuevo.",
+          "La eliminación de las disciplinas académicas en favor de áreas integradas."
+        ],
+        c: 1,
+        f: "La interdisciplinariedad consiste en la relación de conocimientos de distintas materias para construir un conocimiento nuevo. No concierne exclusivamente a la enseñanza, también se da en la investigación y en las áreas de conocimiento científico. Presenta el conocimiento centrándose en problemas que requieren respuestas globales."
+      },
+      {
+        cat: "Currícula integrados",
+        p: "Aunque la globalización y la interdisciplinariedad comparten una visión integradora del conocimiento, el texto señala una diferencia fundamental entre ambas. Indique cuál:",
+        o: [
+          "La globalización surge de la investigación científica y la interdisciplinariedad de la pedagogía infantil.",
+          "Ambas tienen visión integradora, pero surgen desde motivaciones y argumentos diferentes.",
+          "La interdisciplinariedad es propia de educación infantil y la globalización de secundaria.",
+          "La globalización se basa en disciplinas y la interdisciplinariedad en áreas."
+        ],
+        c: 1,
+        f: "Aunque la globalización y la interdisciplinariedad tienen en común su visión integradora del conocimiento, surgen desde motivaciones y argumentos diferentes. La globalización nace de la adecuación al pensamiento infantil (DECROLY); la interdisciplinariedad, de la relación entre materias para construir conocimiento nuevo."
+      },
+      {
+        cat: "Criterios de contenidos",
+        p: "Según DEWEY (1995), los contenidos en los proyectos de aula deberían aplicar criterios acordes con los sujetos reales, de manera que sean:",
+        o: [
+          "Próximos a la experiencia de los sujetos y al contexto social donde ésta se ubica.",
+          "Universales, abstractos y descontextualizados de la realidad social.",
+          "Exclusivamente académicos y derivados del saber científico vigente.",
+          "Establecidos unilateralmente por la administración educativa competente."
+        ],
+        c: 0,
+        f: "Siguiendo el pensamiento de DEWEY (1995), los contenidos en los proyectos de aula deberían aplicar criterios acordes con los sujetos reales, de manera que sean próximos a la experiencia de los sujetos y al contexto social donde ésta se ubica, en lugar de respondan solo a prescripciones externas."
+      },
+      {
+        cat: "Criterios de contenidos",
+        p: "El criterio socioideológico para la selección de contenidos lleva a considerar, según el texto, que:",
+        o: [
+          "El conocimiento debe presentarse siempre como verdades absolutas e incuestionables.",
+          "La escuela es un elemento clave en la socialización del niño y canaliza la cultura social.",
+          "La ciencia avanza exclusivamente por la superación de paradigmas vigentes.",
+          "El aprendizaje debe basarse únicamente en la madurez cognitiva del alumno."
+        ],
+        c: 1,
+        f: "El criterio socioideológico lleva a tomar en consideración que la escuela es un elemento clave en la socialización del niño, por lo cual se canaliza a través de ella lo que llamamos cultura social. Los contenidos proporcionan un importante cauce para trasmitir las distintas visiones y culturas sobre la realidad."
+      },
+      {
+        cat: "Criterios de contenidos",
+        p: "Respecto al criterio psicológico para la organización y secuenciación de contenidos, el texto afirma que:",
+        o: [
+          "Tiene un carácter distinto a los anteriores y es esencial para organizar y secuenciar contenidos, no solo para seleccionarlos.",
+          "Es equivalente al criterio pedagógico y ambos son indistintos.",
+          "Se refiere exclusivamente a los condicionantes estructurales del centro.",
+          "Está siempre subordinado al criterio epistemológico de la disciplina."
+        ],
+        c: 0,
+        f: "El criterio psicológico tiene un carácter distinto a los anteriores y, además, es esencial para organizar y secuenciar los contenidos y no solo para seleccionarlos. Parece relevante analizar en qué grado se tiene en cuenta el nivel de desarrollo del alumno y cómo hacer del aprendizaje algo significativo."
+      },
+      {
+        cat: "Criterios de contenidos",
+        p: "Respecto a las actividades en el aula, el texto afirma que estas:",
+        o: [
+          "Son únicamente configuradoras de aprendizajes académicos aislados.",
+          "Constituyen el elemento más específico y relevante del aula, pues articulan la propia práctica.",
+          "Deben ser diseñadas exclusivamente por la administración educativa.",
+          "Carecen de valor socializador y solo producen aprendizaje individual."
+        ],
+        c: 1,
+        f: "Las actividades constituyen el elemento más específico y relevante del aula, puesto que articulan la propia práctica y son mucho más que configuradoras de aprendizajes. Permiten analizar el transcurso de la acción educativa y los esquemas prácticos del profesor, median la idea que el alumno tiene de la escuela y configuran las metodologías."
+      }
+    ];
+
+    /* ============================================================
+       ESTADO GLOBAL DE LA APLICACIÓN
+       ============================================================ */
+    let estado = {
+      modo: null,             // 'practica' | 'simulacro'
+      preguntas: [],          // array barajado de preguntas con índice original
+      actual: 0,              // índice actual
+      respuestas: {},         // {indicePregunta: opcionElegida}
+      marcadas: new Set(),    // set de índices marcados para revisión
+      comprobadas: new Set(), // preguntas ya comprobadas (modo práctica)
+      tiempoInicio: 0,
+      tiempoTotal: 45 * 60,     // 45 minutos (modo simulacro)
+      tiempoRestante: 45 * 60,
+      cronometro: null,
+      finalizado: false
+    };
+
+    /* ============================================================
+       UTILIDADES
+       ============================================================ */
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+    function $(id) { return document.getElementById(id) }
+    function toast(msg, tipo = '') {
+      const t = $('toast');
+      t.textContent = msg;
+      t.className = 'toast ' + tipo + ' show';
+      setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    /* ============================================================
+       INICIALIZACIÓN — SELECTOR DE MODO
+       ============================================================ */
+    document.addEventListener('DOMContentLoaded', () => {
+      $('modePractice').addEventListener('click', () => iniciar('practica'));
+      $('modeSimulacro').addEventListener('click', () => iniciar('simulacro'));
+    });
+
+    function iniciar(modo) {
+      estado.modo = modo;
+      // Barajamos preguntas en orden aleatorio
+      const indices = shuffle(PREGUNTAS.map((_, i) => i));
+      estado.preguntas = indices.map(i => ({ ...PREGUNTAS[i], originalIndex: i }));
+      estado.actual = 0;
+      estado.respuestas = {};
+      estado.marcadas = new Set();
+      estado.comprobadas = new Set();
+      estado.finalizado = false;
+
+      $('modeModal').style.display = 'none';
+      $('navbar').style.display = 'block';
+      $('mainContainer').style.display = 'grid';
+      $('navMode').textContent = modo === 'practica' ? 'Práctica' : 'Simulacro';
+      $('navTotal').textContent = estado.preguntas.length;
+
+      if (modo === 'simulacro') {
+        $('navTime').style.display = 'inline-flex';
+        estado.tiempoRestante = estado.tiempoTotal;
+        iniciarCronometro();
+      } else {
+        $('navTime').style.display = 'none';
+      }
+
+      construirGrid();
+      renderPregunta();
+      actualizarStats();
+    }
+
+    /* ============================================================
+       CRONÓMETRO (modo simulacro)
+       ============================================================ */
+    function iniciarCronometro() {
+      if (estado.cronometro) clearInterval(estado.cronometro);
+      estado.tiempoInicio = Date.now();
+      actualizarTiempo();
+      estado.cronometro = setInterval(() => {
+        estado.tiempoRestante--;
+        actualizarTiempo();
+        if (estado.tiempoRestante <= 0) {
+          clearInterval(estado.cronometro);
+          toast('Se ha agotado el tiempo. El examen finalizará.', 'warn');
+          setTimeout(() => finalizarExamen(true), 1000);
+        }
+      }, 1000);
+    }
+    function actualizarTiempo() {
+      const m = Math.floor(estado.tiempoRestante / 60);
+      const s = estado.tiempoRestante % 60;
+      $('timeText').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      if (estado.tiempoRestante <= 300) {
+        $('navTime').classList.add('alerta');
+      }
+    }
+
+    /* ============================================================
+       CONSTRUCCIÓN DEL GRID LATERAL
+       ============================================================ */
+    function construirGrid() {
+      const grid = $('questionGrid');
+      grid.innerHTML = '';
+      estado.preguntas.forEach((_, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'qbtn';
+        btn.textContent = i + 1;
+        btn.addEventListener('click', () => irAPregunta(i));
+        grid.appendChild(btn);
+      });
+    }
+
+    /* ============================================================
+       RENDER DE PREGUNTA ACTUAL
+       ============================================================ */
+    function renderPregunta() {
+      const p = estado.preguntas[estado.actual];
+      const yaComprobada = estado.comprobadas.has(estado.actual);
+      const respondida = estado.respuestas[estado.actual] !== undefined;
+      const esCorrecta = respondida && estado.respuestas[estado.actual] === p.c;
+
+      let opcionesHTML = '';
+      p.o.forEach((op, i) => {
+        let clase = 'option';
+        if (estado.modo === 'practica' && yaComprobada) {
+          clase += ' disabled';
+          if (i === p.c) clase += ' correct';
+          else if (i === estado.respuestas[estado.actual] && !esCorrecta) clase += ' incorrect';
+        } else if (estado.respuestas[estado.actual] === i) {
+          clase += ' selected';
+        }
+        let icono = '';
+        if (estado.modo === 'practica' && yaComprobada) {
+          if (i === p.c) icono = '<span class="option-feedback-icon">&#10003;</span>';
+          else if (i === estado.respuestas[estado.actual] && !esCorrecta) icono = '<span class="option-feedback-icon">&#10007;</span>';
+        }
+        opcionesHTML += `
+      <div class="${clase}" data-idx="${i}">
+        <div class="option-letter">${String.fromCharCode(65 + i)}</div>
+        <div class="option-text">${op}</div>
+        ${icono}
+      </div>`;
+      });
+
+      let feedbackHTML = '';
+      if (estado.modo === 'practica' && yaComprobada) {
+        feedbackHTML = `
+      <div class="feedback-panel ${esCorrecta ? 'correct' : 'incorrect'} show">
+        <h4>${esCorrecta ? '&#10003; Respuesta correcta' : '&#10007; Respuesta incorrecta'}</h4>
+        <p><strong>Respuesta correcta:</strong> ${String.fromCharCode(65 + p.c)}) ${p.o[p.c]}</p>
+        <div class="fundamento"><strong>Fundamento:</strong> ${p.f}</div>
+      </div>`;
+      }
+
+      let btnComprobar = '';
+      if (estado.modo === 'practica' && respondida && !yaComprobada) {
+        btnComprobar = `<button class="btn-check" id="btnComprobar">&#128269; Comprobar respuesta</button>`;
+      }
+
+      $('questionArea').innerHTML = `
+    <div class="question-card">
+      <div class="q-meta">
+        <span class="q-num">Pregunta ${estado.actual + 1} de ${estado.preguntas.length}</span>
+        <span class="q-cat">${p.cat}</span>
+      </div>
+      <div class="q-text">${p.p}</div>
+      <div class="options">${opcionesHTML}</div>
+      ${feedbackHTML}
+      <div class="q-nav">
+        <button class="nav-btn prev" id="btnPrevCard" ${estado.actual === 0 ? 'disabled' : ''}>&larr; Anterior</button>
+        ${btnComprobar}
+        <button class="nav-btn next" id="btnNextCard" ${estado.actual === estado.preguntas.length - 1 ? 'disabled' : ''}>Siguiente &rarr;</button>
+      </div>
+    </div>
+  `;
+
+      // Eventos
+      document.querySelectorAll('.option').forEach(el => {
+        el.addEventListener('click', () => seleccionarOpcion(parseInt(el.dataset.idx)));
+      });
+      const btnPrev = $('btnPrevCard');
+      const btnNext = $('btnNextCard');
+      if (btnPrev) btnPrev.addEventListener('click', () => irAPregunta(estado.actual - 1));
+      if (btnNext) btnNext.addEventListener('click', () => irAPregunta(estado.actual + 1));
+      const btnComp = $('btnComprobar');
+      if (btnComp) btnComp.addEventListener('click', comprobarRespuesta);
+
+      // Actualizar navbar
+      $('navCurrent').textContent = estado.actual + 1;
+      const pct = Math.round(((estado.actual + 1) / estado.preguntas.length) * 100);
+      $('progressFill').style.width = pct + '%';
+      $('progressPercent').textContent = pct + '%';
+
+      actualizarGrid();
+      actualizarStats();
+
+      // Botones laterales
+      $('btnFlag').classList.toggle('active', estado.marcadas.has(estado.actual));
+    }
+
+    /* ============================================================
+       SELECCIONAR OPCIÓN
+       ============================================================ */
+    function seleccionarOpcion(idx) {
+      if (estado.finalizado) return;
+      // En modo práctica, si ya está comprobada, no permitir cambio
+      if (estado.modo === 'practica' && estado.comprobadas.has(estado.actual)) return;
+
+      estado.respuestas[estado.actual] = idx;
+      renderPregunta();
+    }
+
+    /* ============================================================
+       COMPROBAR RESPUESTA (modo práctica)
+       ============================================================ */
+    function comprobarRespuesta() {
+      if (estado.respuestas[estado.actual] === undefined) {
+        toast('Selecciona una opción primero', 'warn');
+        return;
+      }
+      estado.comprobadas.add(estado.actual);
+      renderPregunta();
+      const p = estado.preguntas[estado.actual];
+      const esCorrecta = estado.respuestas[estado.actual] === p.c;
+      toast(esCorrecta ? '¡Respuesta correcta!' : 'Respuesta incorrecta', esCorrecta ? 'success' : 'error');
+      actualizarStats();
+    }
+
+    /* ============================================================
+       NAVEGACIÓN
+       ============================================================ */
+    function irAPregunta(idx) {
+      if (idx < 0 || idx >= estado.preguntas.length) return;
+      estado.actual = idx;
+      renderPregunta();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ============================================================
+       MARCAR PARA REVISIÓN
+       ============================================================ */
+    function toggleFlag() {
+      if (estado.marcadas.has(estado.actual)) {
+        estado.marcadas.delete(estado.actual);
+        toast('Pregunta desmarcada', '');
+      } else {
+        estado.marcadas.add(estado.actual);
+        toast('Pregunta marcada para revisión', 'warn');
+      }
+      renderPregunta();
+      actualizarStats();
+    }
+
+    /* ============================================================
+       ACTUALIZAR GRID Y STATS
+       ============================================================ */
+    function actualizarGrid() {
+      document.querySelectorAll('.qbtn').forEach((btn, i) => {
+        btn.classList.remove('active', 'answered', 'flagged');
+        if (estado.respuestas[i] !== undefined) btn.classList.add('answered');
+        if (estado.marcadas.has(i)) btn.classList.add('flagged');
+        if (i === estado.actual) btn.classList.add('active');
+      });
+    }
+    function actualizarStats() {
+      const respondidas = Object.keys(estado.respuestas).length;
+      const marcadas = estado.marcadas.size;
+      const pendientes = estado.preguntas.length - respondidas;
+      $('statRespondidas').textContent = respondidas;
+      $('statMarcadas').textContent = marcadas;
+      $('statPendientes').textContent = pendientes;
+      if (estado.modo === 'practica') {
+        let aciertos = 0;
+        estado.comprobadas.forEach(i => {
+          if (estado.respuestas[i] === estado.preguntas[i].c) aciertos++;
+        });
+        $('statAciertos').textContent = aciertos;
+      }
+    }
+
+    /* ============================================================
+       FINALIZAR EXAMEN Y MOSTRAR RESULTADOS
+       ============================================================ */
+    function finalizarExamen(porTiempo = false) {
+      if (estado.finalizado) return;
+      if (!porTiempo && estado.modo === 'simulacro') {
+        const respondidas = Object.keys(estado.respuestas).length;
+        if (respondidas < estado.preguntas.length) {
+          if (!confirm(`Te quedan ${estado.preguntas.length - respondidas} pregunta(s) sin responder. ¿Deseas finalizar el examen de todas formas?`)) return;
+        }
+      }
+      estado.finalizado = true;
+      if (estado.cronometro) clearInterval(estado.cronometro);
+      mostrarResultados();
+    }
+
+    /* ============================================================
+       PANEL DE RESULTADOS
+       ============================================================ */
+    function mostrarResultados() {
+      // Calcular estadísticas
+      let correctas = 0, incorrectas = 0, sinResponder = 0;
+      estado.preguntas.forEach((p, i) => {
+        if (estado.respuestas[i] === undefined) sinResponder++;
+        else if (estado.respuestas[i] === p.c) correctas++;
+        else incorrectas++;
+      });
+      const total = estado.preguntas.length;
+      const pct = Math.round((correctas / total) * 100);
+      const aprobado = pct >= 70;
+
+      // Calcular círculo SVG
+      const radio = 80;
+      const circunferencia = 2 * Math.PI * radio;
+      const offset = circunferencia - (pct / 100) * circunferencia;
+      const colorAprobado = aprobado ? '#1f9d55' : '#c0392b';
+
+      // Reporte detallado
+      let reporteHTML = estado.preguntas.map((p, i) => {
+        const resp = estado.respuestas[i];
+        let estado_clase, estado_txt;
+        if (resp === undefined) { estado_clase = 'unanswered'; estado_txt = 'Sin responder'; }
+        else if (resp === p.c) { estado_clase = 'correct'; estado_txt = 'Correcta'; }
+        else { estado_clase = 'incorrect'; estado_txt = 'Incorrecta'; }
+
+        let respUsuarioHTML = resp === undefined
+          ? '<div class="report-item-answer"><span class="lbl">Tu respuesta:</span> —</div>'
+          : `<div class="report-item-answer"><span class="lbl">Tu respuesta:</span> ${String.fromCharCode(65 + resp)}) ${p.o[resp]}</div>`;
+        let respCorrectaHTML = `<div class="report-item-answer"><span class="lbl">Respuesta correcta:</span> ${String.fromCharCode(65 + p.c)}) ${p.o[p.c]}</div>`;
+
+        return `
+      <div class="report-item ${estado_clase}">
+        <div class="report-item-head">
+          <span class="report-item-num">Pregunta ${i + 1} · ${p.cat}</span>
+          <span class="report-item-status">${estado_txt}</span>
+        </div>
+        <div class="report-item-q">${p.p}</div>
+        ${respUsuarioHTML}
+        ${respCorrectaHTML}
+        <div class="report-item-fundamento"><strong>Fundamento:</strong> ${p.f}</div>
+      </div>`;
+      }).join('');
+
+      $('resultsPanel').innerHTML = `
+    <div class="result-card">
+      <div class="result-header">
+        <h2>${aprobado ? '¡Examen Aprobado!' : 'Examen Reprobado'}</h2>
+        <p>${aprobado ? 'Has superado el umbral mínimo del 70% de aciertos.' : 'No has alcanzado el umbral mínimo del 70% de aciertos.'}</p>
+      </div>
+
+      <div class="result-chart-container">
+        <svg class="result-chart-svg" width="200" height="200">
+          <circle class="chart-bg-circle" cx="100" cy="100" r="${radio}"/>
+          <circle class="chart-fill-circle" cx="100" cy="100" r="${radio}"
+                  stroke="${colorAprobado}"
+                  stroke-dasharray="${circunferencia}"
+                  stroke-dashoffset="${circunferencia}"
+                  id="chartFill"/>
+        </svg>
+        <div class="chart-center">
+          <div class="chart-percent" style="color:${colorAprobado}">${pct}%</div>
+          <div class="chart-label">de aciertos</div>
+        </div>
+      </div>
+
+      <div class="result-badge ${aprobado ? 'aprobado' : 'reprobado'}">
+        ${aprobado ? '&#10003; APROBADO' : '&#10007; REPROBADO'}
+      </div>
+
+      <div class="result-stats">
+        <div class="result-stat correctas">
+          <div class="num">${correctas}</div>
+          <div class="lbl">Correctas</div>
+        </div>
+        <div class="result-stat incorrectas">
+          <div class="num">${incorrectas}</div>
+          <div class="lbl">Incorrectas</div>
+        </div>
+        <div class="result-stat sinresponder">
+          <div class="num">${sinResponder}</div>
+          <div class="lbl">Sin responder</div>
+        </div>
+        <div class="result-stat marcadas">
+          <div class="num">${estado.marcadas.size}</div>
+          <div class="lbl">Marcadas</div>
+        </div>
+      </div>
+
+      <div class="report-actions">
+        <button class="action-btn primary" id="btnReiniciar">&#8635; Realizar nuevo intento</button>
+        <button class="action-btn secondary" id="btnVerReporte">&#128203; Ver reporte detallado</button>
+      </div>
+    </div>
+
+    <div class="report-card" id="reporteDetallado" style="display:none">
+      <h3>&#128203; Reporte Detallado de Respuestas</h3>
+      <p style="font-size:13px;color:var(--gris-texto);margin-bottom:18px">
+        A continuación se presenta la revisión rigurosa de cada pregunta, con la respuesta seleccionada, la respuesta correcta y el fundamento académico basado en el Cap. 1 de Clemente Linuesa (Ediciones Morata).
+      </p>
+      ${reporteHTML}
+      <div class="report-actions">
+        <button class="action-btn secondary" id="btnOcultarReporte">&#9650; Ocultar reporte</button>
+      </div>
+    </div>
+  `;
+
+      // Mostrar panel de resultados y ocultar área de pregunta
+      $('questionArea').style.display = 'none';
+      $('resultsPanel').classList.add('show');
+
+      // Animar gráfico circular
+      setTimeout(() => {
+        const fill = $('chartFill');
+        if (fill) fill.style.strokeDashoffset = offset;
+      }, 200);
+
+      // Eventos
+      $('btnReiniciar').addEventListener('click', () => location.reload());
+      $('btnVerReporte').addEventListener('click', () => {
+        $('reporteDetallado').style.display = 'block';
+        $('reporteDetallado').scrollIntoView({ behavior: 'smooth' });
+      });
+      const btnOcultar = $('btnOcultarReporte');
+      if (btnOcultar) btnOcultar.addEventListener('click', () => {
+        $('reporteDetallado').style.display = 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+
+    /* ============================================================
+       EVENTOS GLOBALES (botones laterales)
+       ============================================================ */
+    document.addEventListener('DOMContentLoaded', () => {
+      // Crear botones laterales dinámicamente enlazados
+      document.body.addEventListener('click', e => {
+        if (e.target.id === 'btnFlag') toggleFlag();
+        if (e.target.id === 'btnPrev') irAPregunta(estado.actual - 1);
+        if (e.target.id === 'btnNext') irAPregunta(estado.actual + 1);
+        if (e.target.id === 'btnFinish') {
+          if (estado.modo === 'simulacro') {
+            finalizarExamen(false);
+          } else {
+            // En modo práctica, finalizar muestra directamente los resultados
+            finalizarExamen(true);
+          }
+        }
+      });
+    });
+  </script>
+
+<script src="protect.js"></script>
+</body>
+
+</html>

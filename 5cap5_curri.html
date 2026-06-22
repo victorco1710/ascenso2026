@@ -1,0 +1,1551 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulador de Ascenso de Categoría - El Currículum Real y el Trabajo Escolar</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap"
+    rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f3f4f6;
+      /* Fondo gris claro */
+    }
+
+    .academic-title {
+      font-family: 'Playfair Display', serif;
+    }
+
+    /* Sombra premium suave para tarjetas */
+    .premium-card {
+      box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 2px 8px -1px rgba(0, 0, 0, 0.03);
+      border: 1px solid rgba(229, 231, 235, 0.7);
+    }
+
+    /* Estilos personalizados para transiciones */
+    .option-transition {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Degradado azul marino del encabezado */
+    .marine-gradient {
+      background: linear-gradient(135deg, #0b2545 0%, #134074 50%, #1d4ed8 100%);
+    }
+
+    /* Esconder scrollbar en selectores de pregunta */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+
+<body class="flex flex-col min-h-screen text-slate-800 antialiased">
+
+  <!-- CABECERA PRINCIPAL (HEADER AZUL DEGRADADO) -->
+  <header class="marine-gradient text-white py-8 px-4 sm:px-6 shadow-md relative overflow-hidden">
+    <!-- Efectos de fondo sutiles -->
+    <div class="absolute inset-0 opacity-10 pointer-events-none">
+      <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+        <defs>
+          <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+            <path d="M 20 0 L 0 0 0 20" fill="none" stroke="white" stroke-width="0.5" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#grid)" />
+      </svg>
+    </div>
+
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6 relative z-10">
+      <div>
+        <span
+          class="bg-blue-500/30 text-blue-200 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full border border-blue-400/20">
+          Diseño, desarrollo e innovación del currículum
+        </span>
+        <h1 class="academic-title text-3xl sm:text-4xl font-bold mt-2 tracking-tight">
+          Simulador de Ascenso de Categoría
+        </h1>
+        <p class="text-blue-100 mt-1 max-w-2xl text-sm sm:text-base font-light">
+          Análisis del Capítulo V: <span class="italic">El "currículum" real y el trabajo escolar</span> — Ph. Perrenoud
+        </p>
+      </div>
+      <div class="flex items-center gap-4">
+        <!-- Botón INICIO azul degradado -->
+        <a href="index.html"
+          class="flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-blue-600 to-blue-800 hover:from-blue-700 hover:to-blue-900 text-white font-semibold rounded-lg shadow-md hover:shadow-lg transition-all duration-300 border border-blue-500/30 text-sm">
+          <i data-lucide="home" class="w-4 h-4"></i>
+          INICIO
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- NAVBAR STICKY (MENU SUPERIOR FIJO) -->
+  <div id="sticky-navbar" class="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-sm hidden">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+      <!-- Info de Pregunta Activa -->
+      <div class="flex items-center gap-3">
+        <span class="bg-slate-100 text-slate-700 font-bold px-3 py-1.5 rounded text-sm border border-slate-200">
+          Pregunta <span id="nav-current-question">1</span>/30
+        </span>
+        <div class="hidden sm:flex items-center gap-1.5 text-xs text-slate-500">
+          <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+          <span>Modo: <span id="nav-mode-indicator" class="font-semibold text-slate-700">Simulacro</span></span>
+        </div>
+      </div>
+
+      <!-- Barra de Progreso Central -->
+      <div class="flex-1 max-w-md mx-4 hidden md:block">
+        <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden border border-slate-200">
+          <div id="nav-progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-300"
+            style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Cronómetro e Info Temporal -->
+      <div class="flex items-center gap-4">
+        <div id="timer-box"
+          class="flex items-center gap-2 bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1.5 rounded-lg font-mono text-sm font-semibold transition-colors">
+          <i data-lucide="clock" class="w-4 h-4 animate-pulse text-amber-600"></i>
+          <span id="timer-display">45:00</span>
+        </div>
+
+        <!-- Progreso Numérico Corto -->
+        <div class="text-xs text-slate-500 font-medium">
+          Respondidas: <span id="nav-answered-count" class="text-slate-800 font-bold">0</span>/30
+        </div>
+      </div>
+    </div>
+    <!-- Mini barra de progreso móvil -->
+    <div class="w-full bg-slate-100 h-1 md:hidden">
+      <div id="nav-progress-bar-mobile" class="bg-blue-600 h-1 transition-all duration-300" style="width: 0%"></div>
+    </div>
+  </div>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-4 py-8 flex flex-col gap-6">
+
+    <!-- 1. SECTOR DE CONFIGURACIÓN / PANTALLA DE BIENVENIDA -->
+    <section id="welcome-container"
+      class="max-w-3xl mx-auto w-full bg-white rounded-2xl premium-card p-6 sm:p-10 transition-all duration-500 my-8">
+      <div class="text-center mb-8">
+        <div class="inline-flex p-3 bg-blue-50 text-blue-600 rounded-2xl mb-4 border border-blue-100">
+          <i data-lucide="graduation-cap" class="w-8 h-8"></i>
+        </div>
+        <h2 class="academic-title text-2xl sm:text-3xl font-bold text-slate-900">
+          Capítulo V: El "currículum" real y el trabajo escolar — Ph. Perrenoud
+        </h2>
+        <p class="text-slate-500 mt-2 text-sm sm:text-base">
+          Esta plataforma de evaluación interactiva evalúa de forma rigurosa la asimilación del capítulo <span
+            class="font-medium text-slate-700">"El currículum real y el trabajo escolar"</span> de Perrenoud.
+          Bibliografia para postulantes al ascenso de categoría en el magisterio nacional.
+        </p>
+      </div>
+
+      <!-- Información del Contenido del Examen -->
+      <div class="bg-slate-50 rounded-xl p-4 sm:p-5 border border-slate-200 mb-8">
+        <h3 class="font-semibold text-slate-800 flex items-center gap-2 mb-3 text-sm">
+          <i data-lucide="book-open" class="w-4 h-4 text-blue-600"></i>
+          Ejes cognitivos fundamentales que se evaluarán:
+        </h3>
+        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-600">
+          <li class="flex items-start gap-2">
+            <span class="text-blue-500 font-bold">•</span> Transposición pragmática del currículum.
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="text-blue-500 font-bold">•</span> Reinvención de la cultura escolar por el maestro.
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="text-blue-500 font-bold">•</span> Currículum oculto vs. manifestación de socialización.
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="text-blue-500 font-bold">•</span> Las rutinas de la vida escolar (Jackson y Eggleston).
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="text-blue-500 font-bold">•</span> Oficio de alumno y habitus institucional.
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="text-blue-500 font-bold">•</span> Fragmentación y visualización constante del trabajo escolar.
+          </li>
+        </ul>
+      </div>
+
+      <!-- SELECCIÓN DE MODO DE JUEGO (SELECTOR OBLIGATORIO) -->
+      <div class="space-y-4">
+        <label class="block text-sm font-bold text-slate-700 text-center mb-2 uppercase tracking-wider">
+          Seleccione el modo de juego para iniciar la prueba
+        </label>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Tarjeta de Modo Práctica -->
+          <div id="btn-select-practice"
+            class="group border-2 border-slate-200 hover:border-blue-500 rounded-xl p-5 cursor-pointer bg-white transition-all duration-300 hover:shadow-md flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span
+                  class="inline-flex p-2 bg-blue-50 text-blue-600 group-hover:bg-blue-100 rounded-lg transition-colors">
+                  <i data-lucide="compass" class="w-5 h-5"></i>
+                </span>
+                <span class="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">Formativo</span>
+              </div>
+              <h4 class="font-bold text-slate-800 text-base group-hover:text-blue-700 transition-colors">Modo Práctica
+              </h4>
+              <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                Estudie a su propio ritmo. Recibirá retroalimentación explicativa inmediata fundamentada teóricamente
+                tras cada respuesta seleccionada. Ideal para profundizar conceptos.
+              </p>
+            </div>
+            <div
+              class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-blue-600">
+              <span>Comenzar práctica</span>
+              <i data-lucide="arrow-right" class="w-4 h-4 transform group-hover:translate-x-1 transition-transform"></i>
+            </div>
+          </div>
+
+          <!-- Tarjeta de Modo Simulacro -->
+          <div id="btn-select-exam"
+            class="group border-2 border-slate-200 hover:border-blue-700 rounded-xl p-5 cursor-pointer bg-white transition-all duration-300 hover:shadow-md flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span
+                  class="inline-flex p-2 bg-purple-50 text-purple-600 group-hover:bg-purple-100 rounded-lg transition-colors">
+                  <i data-lucide="hourglass" class="w-5 h-5"></i>
+                </span>
+                <span class="text-xs font-bold text-purple-600 bg-purple-50 px-2 py-0.5 rounded-full">Evaluativo</span>
+              </div>
+              <h4 class="font-bold text-slate-800 text-base group-hover:text-purple-700 transition-colors">Modo
+                Simulacro</h4>
+              <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                Evaluación formal a contrarreloj (45 minutos). Marque preguntas dudosas para revisión, no se revelan las
+                respuestas correctas hasta el envío final y se genera una libreta avanzada de logros.
+              </p>
+            </div>
+            <div
+              class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-purple-600">
+              <span>Iniciar simulación</span>
+              <i data-lucide="arrow-right" class="w-4 h-4 transform group-hover:translate-x-1 transition-transform"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. CONTENEDOR CENTRAL DEL EXAMEN (PLAYGROUND) -->
+    <section id="quiz-playground" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Lado Izquierdo: Tarjeta de Pregunta y Navegación (8 columnas) -->
+      <div class="lg:col-span-8 space-y-6">
+
+        <!-- Tarjeta de Pregunta (Premium Card) -->
+        <div class="bg-white rounded-2xl premium-card p-6 sm:p-8 transition-all duration-300 relative overflow-hidden">
+
+          <!-- Indicador de Categoría y Marca de Pregunta -->
+          <div
+            class="flex items-center justify-between gap-4 pb-4 mb-5 border-b border-slate-100 text-xs text-slate-500">
+            <div class="flex items-center gap-2">
+              <span
+                class="bg-blue-50 text-blue-700 px-2.5 py-1 rounded font-semibold border border-blue-100 uppercase tracking-wider text-[10px]">
+                Eje Temático Evaluado
+              </span>
+              <span id="question-axis-label" class="font-medium text-slate-600">Transposición Curricular</span>
+            </div>
+            <button id="btn-mark-review"
+              class="flex items-center gap-1.5 px-3 py-1 rounded-lg border border-slate-200 hover:border-amber-400 text-slate-600 hover:text-amber-700 transition-colors hover:bg-amber-50/50">
+              <i data-lucide="bookmark" class="w-3.5 h-3.5" id="bookmark-icon"></i>
+              <span id="bookmark-text">Marcar para revisión</span>
+            </button>
+          </div>
+
+          <!-- Enunciado de la Pregunta -->
+          <div class="space-y-3 mb-6">
+            <span class="text-xs font-bold text-slate-400 uppercase tracking-widest block">Pregunta <span
+                id="current-question-num-badge">1</span> de 30</span>
+            <h3 id="question-text" class="text-slate-800 font-bold text-base sm:text-lg leading-relaxed">
+              ¿Cuál de las siguientes afirmaciones describe con mayor exactitud la diferencia ontológica que establece
+              Perrenoud entre el currículum formal y el currículum real?
+            </h3>
+          </div>
+
+          <!-- Opciones de Respuesta -->
+          <div id="options-container" class="space-y-3">
+            <!-- Las opciones se generarán dinámicamente con JS -->
+            <button
+              class="w-full text-left p-4 rounded-xl border border-slate-200 hover:border-slate-300 bg-slate-50/50 hover:bg-slate-50 option-transition flex items-start gap-3">
+              <span
+                class="w-6 h-6 rounded-full bg-slate-200 flex items-center justify-center text-xs font-semibold shrink-0 text-slate-700 mt-0.5">A</span>
+              <span class="text-sm text-slate-700 leading-normal">Opción de prueba</span>
+            </button>
+          </div>
+
+          <!-- Espacio de Alertas / Botones de Comprobar (Solo Modo Práctica) -->
+          <div id="practice-feedback-area" class="mt-6 pt-5 border-t border-slate-100 hidden">
+            <!-- Botón de Comprobar respuesta -->
+            <div id="check-action-wrapper" class="flex justify-end">
+              <button id="btn-check-answer"
+                class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow-sm hover:shadow transition-all duration-200 flex items-center gap-2 text-sm disabled:opacity-50">
+                <i data-lucide="shield-check" class="w-4 h-4"></i>
+                Comprobar Respuesta
+              </button>
+            </div>
+
+            <!-- Panel de retroalimentación inmediata -->
+            <div id="feedback-panel" class="hidden mt-4 p-5 rounded-xl border transition-all duration-300">
+              <div class="flex gap-3">
+                <span id="feedback-icon-wrapper" class="inline-flex p-1.5 rounded-full text-white shrink-0">
+                  <!-- Icono dinámico -->
+                </span>
+                <div class="space-y-1.5">
+                  <h4 id="feedback-title" class="font-bold text-sm"></h4>
+                  <p id="feedback-explanation" class="text-xs leading-relaxed text-slate-600"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Botones de Navegación del Examen -->
+        <div class="flex items-center justify-between gap-4">
+          <button id="btn-prev-question"
+            class="flex items-center gap-2 px-5 py-3 bg-white border border-slate-200 hover:border-slate-300 text-slate-700 font-semibold rounded-xl premium-card hover:bg-slate-50 transition-colors text-sm disabled:opacity-40 disabled:cursor-not-allowed">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            Anterior
+          </button>
+
+          <button id="btn-next-question"
+            class="flex items-center gap-2 px-5 py-3 bg-white border border-slate-200 hover:border-slate-300 text-slate-700 font-semibold rounded-xl premium-card hover:bg-slate-50 transition-colors text-sm disabled:opacity-40 disabled:cursor-not-allowed">
+            Siguiente
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+
+          <button id="btn-finish-quiz"
+            class="hidden flex items-center gap-2 px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-lg shadow-emerald-600/10 transition-all text-sm">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            Finalizar Examen
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Lado Derecho: Panel de Control de Progreso Lateral (4 columnas) -->
+      <div class="lg:col-span-4 space-y-6">
+
+        <!-- Panel Lateral de Control -->
+        <div class="bg-white rounded-2xl premium-card p-5 sm:p-6 space-y-6">
+          <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+            <h4 class="font-bold text-slate-800 text-sm tracking-wide uppercase">Navegador del Examen</h4>
+            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Ascenso de Categoría</span>
+          </div>
+
+          <!-- Leyenda del Navegador -->
+          <div class="grid grid-cols-2 gap-2 text-[10px] text-slate-500 border-b border-slate-100 pb-4">
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-blue-100 border border-blue-400 inline-block"></span>
+              <span>Actual</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-emerald-100 border border-emerald-400 inline-block"></span>
+              <span>Respondido</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-amber-100 border border-amber-400 inline-block"></span>
+              <span>Por revisar</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-slate-50 border border-slate-200 inline-block"></span>
+              <span>Sin contestar</span>
+            </div>
+          </div>
+
+          <!-- Cuadrícula Interactiva de Preguntas -->
+          <div>
+            <div class="grid grid-cols-5 sm:grid-cols-6 gap-2" id="grid-nav-container">
+              <!-- Se cargará mediante JS -->
+            </div>
+          </div>
+
+          <!-- Caja informativa de Acciones Rápidas -->
+          <div class="bg-blue-50/50 border border-blue-100 rounded-xl p-4 space-y-2">
+            <h5 class="text-xs font-bold text-blue-900 flex items-center gap-1.5">
+              <i data-lucide="info" class="w-3.5 h-3.5 text-blue-600"></i>
+              Instrucción clave:
+            </h5>
+            <p class="text-[11px] text-blue-800 leading-relaxed">
+              La prueba consta de <span class="font-bold">30 ítems complejos</span>. En Modo Simulacro, asegúrese de
+              responder todas las preguntas y presionar el botón <span class="font-bold">Finalizar Examen</span> antes
+              de que el reloj marque cero. Las preguntas marcadas para revisión se guardan automáticamente.
+            </p>
+          </div>
+
+          <!-- Botón de Abandonar / Reiniciar -->
+          <div class="pt-2">
+            <button id="btn-abort-quiz"
+              class="w-full flex items-center justify-center gap-2 py-2 px-4 border border-rose-200 hover:bg-rose-50 hover:border-rose-300 text-rose-700 font-semibold rounded-lg text-xs transition-colors">
+              <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+              Regresar al menú de inicio
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- 3. PANEL INTERACTIVO DE RESULTADOS (INFORME FINAL) -->
+    <section id="quiz-results-container" class="hidden space-y-8 animate-fade-in">
+
+      <!-- Bloque de Resumen Global de Desempeño -->
+      <div class="bg-white rounded-2xl premium-card overflow-hidden">
+
+        <!-- Encabezado de la Tarjeta de Resultados (Estatus de Aprobación) -->
+        <div id="results-banner-header"
+          class="p-6 sm:p-8 text-white flex flex-col sm:flex-row items-center justify-between gap-6">
+          <div class="space-y-2 text-center sm:text-left">
+            <span
+              class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest bg-white/20 border border-white/10"
+              id="results-mode-badge">
+              Modo Simulacro
+            </span>
+            <h2 class="academic-title text-2xl sm:text-4xl font-extrabold" id="results-verdict-title">
+              ¡Aprobado con Excelencia!
+            </h2>
+            <p class="text-sm opacity-90 max-w-lg" id="results-verdict-desc">
+              Ha demostrado una asimilación teórica óptima sobre las dinámicas del currículum real de Perrenoud y se
+              encuentra altamente preparado para el examen oficial de ascenso de categoría.
+            </p>
+          </div>
+
+          <!-- Indicador de Logro Circular SVG -->
+          <div class="relative w-32 h-32 flex items-center justify-center shrink-0">
+            <!-- SVG de Progreso Circular -->
+            <svg class="w-full h-full transform -rotate-90">
+              <!-- Círculo de fondo -->
+              <circle cx="64" cy="64" r="54" fill="transparent" stroke="rgba(255,255,255,0.15)" stroke-width="8" />
+              <!-- Círculo de progreso -->
+              <circle id="svg-progress-circle" cx="64" cy="64" r="54" fill="transparent" stroke="white"
+                stroke-width="10" stroke-linecap="round" stroke-dasharray="339.29" stroke-dashoffset="100" />
+            </svg>
+            <!-- Texto Central -->
+            <div class="absolute text-center flex flex-col justify-center items-center">
+              <span id="results-percent-display" class="text-2xl font-black">83%</span>
+              <span class="text-[9px] uppercase font-bold tracking-wider opacity-80">Rendimiento</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Estadísticas Detalladas en Formato de Mosaico -->
+        <div class="grid grid-cols-2 md:grid-cols-4 border-t border-slate-100 bg-slate-50/50">
+          <div class="p-5 text-center border-r border-b md:border-b-0 border-slate-100">
+            <span class="text-xs text-slate-500 font-medium block mb-1">Puntos Obtenidos</span>
+            <span class="text-2xl font-extrabold text-slate-800" id="stat-score">25 <span
+                class="text-sm text-slate-400 font-medium">/ 30</span></span>
+          </div>
+          <div class="p-5 text-center border-r border-b md:border-b-0 border-slate-100">
+            <span class="text-xs text-slate-500 font-medium block mb-1">Porcentaje de Éxito</span>
+            <span class="text-2xl font-extrabold text-slate-800" id="stat-percent">83.3%</span>
+          </div>
+          <div class="p-5 text-center border-r border-slate-100">
+            <span class="text-xs text-slate-500 font-medium block mb-1">Tiempo Utilizado</span>
+            <span class="text-2xl font-extrabold text-slate-800" id="stat-time">18:24 min</span>
+          </div>
+          <div class="p-5 text-center">
+            <span class="text-xs text-slate-500 font-medium block mb-1">Nivel Alcanzado</span>
+            <span class="text-sm font-extrabold px-3 py-1 rounded-full inline-block mt-1"
+              id="stat-level">Aprobado</span>
+          </div>
+        </div>
+
+        <!-- Acciones del Reporte -->
+        <div
+          class="p-4 sm:p-6 bg-slate-100 flex flex-wrap justify-between items-center gap-4 border-t border-slate-200">
+          <p class="text-xs text-slate-500 max-w-md">
+            Deslice hacia abajo para revisar minuciosamente la fundamentación pedagógica y normativa de cada una de las
+            30 preguntas formuladas.
+          </p>
+          <div class="flex items-center gap-2">
+            <button id="btn-retry-quiz"
+              class="flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg text-sm shadow transition-colors">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              Intentar Nuevamente
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- REPORTE DETALLADO CON FUNDAMENTO TÉCNICO (PREGUNTA POR PREGUNTA) -->
+      <div class="space-y-4">
+        <h3 class="academic-title text-xl font-bold text-slate-800 flex items-center gap-2">
+          <i data-lucide="book-check" class="text-blue-600 w-5 h-5"></i>
+          Reporte Detallado del Examen & Fundamentos
+        </h3>
+
+        <div class="space-y-4" id="report-items-container">
+          <!-- Generado dinámicamente con JS -->
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- PIE DE PÁGINA (PIE DE PÁGINA CENTRADO) -->
+  <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 py-6 px-4 mt-auto">
+    <div class="max-w-7xl mx-auto flex flex-col items-center justify-center gap-2">
+      <p class="text-sm font-semibold tracking-wide text-center">
+        Créditos: camino hacia la excelencia-67366949
+      </p>
+      <p class="text-[11px] text-slate-600 text-center max-w-md">
+        Contenidos extraídos y adaptados del Capítulo V "El currículum real y el trabajo escolar" (Philippe Perrenoud,
+        Morata). Desarrollado con tecnología de evaluación interactiva responsiva.
+      </p>
+    </div>
+  </footer>
+
+  <!-- ARCHIVO JAVASCRIPT CON LOGICA E INTERACTIVIDAD DE NIVEL PROFESIONAL -->
+  <script>
+    // BASE DE DATOS DE PREGUNTAS (30 PREGUNTAS COMPLEJAS DE NIVEL DIFICIL PARA EXAMEN DE ASCENSO)
+    // Basadas estrictamente en la información literal del archivo adjunto del Capítulo V de Perrenoud.
+    const PREGUNTAS = [
+      {
+        id: 1,
+        axis: "Transposición Curricular",
+        question: "¿Cuál de las siguientes afirmaciones describe con mayor precisión la diferencia sustancial que Perrenoud establece entre el currículum formal y el currículum real?",
+        options: [
+          { key: "A", text: "El currículum formal es una selección de saberes dignos de transmitirse, codificados con fines didácticos; el currículum real es la transposición pragmática constituida por experiencias, tareas y actividades vividas en clase." },
+          { key: "B", text: "El currículum formal es el conjunto de metas institucionales plasmadas en metodologías, mientras que el real es la suma de improvisaciones desreguladas del docente." },
+          { key: "C", text: "El currículum formal es el que fiscaliza la Administración escolar de manera diaria, en tanto que el real se restringe a las áreas no evaluables académicamente." },
+          { key: "D", text: "El currículum formal se diseña colectivamente por el magisterio de aula, en tanto que el real es una imposición coercitiva y directa de la burocracia estatal." }
+        ],
+        correct: "A",
+        explanation: "Literalmente, Perrenoud indica en la sección 5.2 que 'el currículum formal es una imagen de la cultura digna de transmitirse, con la división, codificación, formación correspondiente a esta intención didáctica; el currículum real es un conjunto de experiencias, tareas, actividades, que originan o se supone han de originar los aprendizajes'."
+      },
+      {
+        id: 2,
+        axis: "Práctica Docente",
+        question: "Según Perrenoud, ¿por qué resulta poco habitual que los docentes relean el plan de estudios general oficial antes de planificar o aplicar una evaluación formal?",
+        options: [
+          { key: "A", text: "Porque la Administración les sanciona si aplican una revisión constante de los programas generales." },
+          { key: "B", text: "Porque las normas de excelencia ya se conocen en estado explícito (en objetivos del maestro) o implícito (en el currículum real), siendo lógico evaluar lo efectivamente realizado." },
+          { key: "C", text: "Debido a que el currículum formal está completamente obsoleto en comparación con las demandas que imponen los padres de familia." },
+          { key: "D", text: "Porque se delega de forma absoluta y exclusiva el diseño evaluativo a comités estudiantiles autónomos." }
+        ],
+        correct: "B",
+        explanation: "El autor explica en la página 1 del texto adjunto que es raro que el maestro relea el programa para evaluar, porque las normas de excelencia ya se conocen bien explícitamente en los objetivos autodefinidos por el maestro o implícitamente en el currículum real y la esencia del trabajo escolar ordinario."
+      },
+      {
+        id: 3,
+        axis: "Planificación Didáctica",
+        question: "¿En qué elementos confía u orienta principalmente un maestro experimentado al traducir el plan de estudios general en lecciones y actividades escolares ordinarias?",
+        options: [
+          { key: "A", text: "En encuestas aleatorias realizadas semanalmente a la comunidad de vecinos." },
+          { key: "B", text: "Directamente y de forma constante en los enunciados constitucionales y los preámbulos abstractos de la ley educativa." },
+          { key: "C", text: "En las metodologías y medios de enseñanza oficiales que ya contienen una interpretación oficial orientada al trabajo práctico y pragmático." },
+          { key: "D", text: "En metodologías construidas empíricamente en el mismo instante en el que inicia cada periodo de clases sin ninguna referencia previa." }
+        ],
+        correct: "C",
+        explanation: "En la página 1, el texto menciona que el maestro convierte el plan en actividades rutinarias inspirándose en 'las metodologías y medios de enseñanza más que en objetivos generales o en los planes de estudios... que se supone constituyen la interpretación oficial de los programas a efectos pragmáticos'."
+      },
+      {
+        id: 4,
+        axis: "Reinvención Curricular",
+        question: "Frente a las prescripciones rígidas de la burocracia escolar, ¿cómo caracteriza Perrenoud la labor diaria de los docentes en relación con la cultura prescrita?",
+        options: [
+          { key: "A", text: "Como una aplicación autómata de protocolos estandarizados donde está vetada la asimilación didáctica personal." },
+          { key: "B", text: "Como un trabajo constante de reinvención, explicitación, ilustración, reformulación y concreción, asemejándose más a la 'comedia dell arte' que a la fiel interpretación de una partitura." },
+          { key: "C", text: "Como un desacato sistemático del programa en aras de impartir una educación totalmente libre de saberes de referencia." },
+          { key: "D", text: "Como una traducción burocrática lineal que anula de forma absoluta la subjetividad, los valores y el habitus profesional del docente." }
+        ],
+        correct: "B",
+        explanation: "El texto (página 2) utiliza de forma explícita la metáfora de la 'comedia dell arte': 'Para pasar de la trama al tejido, el maestro lleva a cabo un trabajo permanente de reinvención... podemos asimilar la enseñanza a la \"comedia dell arte\" más que a la interpretación de una obra escrita de principio a fin'."
+      },
+      {
+        id: 5,
+        axis: "Trabajo Escolar",
+        question: "Cuando un docente decide realizar actividades previas a una evaluación formativa, aplicando pruebas de idénticas características pero sin darles una ponderación cuantitativa (nota), Perrenoud conceptualiza esto como:",
+        options: [
+          { key: "A", text: "Un mecanismo de disciplinamiento punitivo para atemorizar al estudiante." },
+          { key: "B", text: "Un ejercicio de transición entre el trabajo escolar ordinario y la evaluación formal con calificación." },
+          { key: "C", text: "Un desvío curricular prohibido formalmente por las leyes administrativas escolares." },
+          { key: "D", text: "Una pérdida innecesaria de tiempo lectivo que impide el desarrollo progresivo del programa." }
+        ],
+        correct: "B",
+        explanation: "El texto indica que en la preparación para la evaluación 'algunos maestros llevan a cabo ejercicios de transición entre el trabajo ordinario y la evaluación para nota, por ejemplo, administrando pruebas que tienen todas las características de la evaluación, pero no dan lugar a nota'."
+      },
+      {
+        id: 6,
+        axis: "Límites Curriculares",
+        question: "¿Cuáles son las consecuencias de que los docentes posean diferencias individuales en su habitus, su relación personal con la cultura y sus imágenes de la excelencia?",
+        options: [
+          { key: "A", text: "Que los maestros que aplican un mismo currículum formal terminen impartiendo enseñanzas heterogéneas y propongan currículums reales disímiles." },
+          { key: "B", text: "La descalificación automática de los docentes de aula ante cualquier proceso evaluativo de la Administración." },
+          { key: "C", text: "La unificación absoluta y sin desviaciones de las prácticas didácticas y las normas de excelencia reales." },
+          { key: "D", text: "El abandono completo del uso de metodologías oficiales y materiales pedagógicos de apoyo provistos por la escuela." }
+        ],
+        correct: "A",
+        explanation: "Señala Perrenoud (pág. 3) que los maestros encargados de aplicar el mismo currículum formal no imparten de hecho la misma enseñanza ni proponen el mismo currículum real, porque no disponen del mismo habitus ni de los mismos esquemas generadores."
+      },
+      {
+        id: 7,
+        axis: "Límites Curriculares",
+        question: "De acuerdo con el análisis de Perrenoud, ¿cuál de las siguientes situaciones calificaría como una desviación curricular intolerable (o prohibida) por parte de la Administración?",
+        options: [
+          { key: "A", text: "Discutir brevemente el racismo a raíz de un programa de radio en el aula." },
+          { key: "B", text: "Modificar levemente el tiempo previsto para un tema de geografía local para profundizarlo." },
+          { key: "C", text: "Dejar en la sombra componentes esenciales del currículum formal o introducir temas ajenos excluidos en nombre de la laicidad o la neutralidad política." },
+          { key: "D", text: "Utilizar ilustraciones de periódicos locales para enseñar problemas geométricos o aritméticos cotidianos." }
+        ],
+        correct: "C",
+        explanation: "El texto afirma que 'las desviaciones considerables están prohibidas, especialmente si el maestro deja en la sombra algunos componentes del currículum formal que se consideran esenciales... o si introduce contenidos ajenos... en nombre de la laicidad, neutralidad política o valores familiares'."
+      },
+      {
+        id: 8,
+        axis: "Currículum Oculto",
+        question: "Al profundizar en las materias principales (matemáticas y lengua) en la educación primaria, ¿cuáles son los 'pecados por omisión' docentes más rápidamente detectables por los padres y la Administración?",
+        options: [
+          { key: "A", text: "El omitir completamente la formación cívica y patriótica o el cuidado de la higiene personal." },
+          { key: "B", text: "No introducir conceptos centrales explícitos de la disciplina, tales como 'casi no dar gramática' o 'no haber introducido los números decimales'." },
+          { key: "C", text: "Privilegiar el trabajo grupal cooperativo por encima del trabajo individual silencioso." },
+          { key: "D", text: "No usar periódicos de circulación nacional para discutir temas vinculados con la economía del país." }
+        ],
+        correct: "B",
+        explanation: "En la página 4, se señala que 'en las disciplinas consideradas principales, los \"pecados por omisión\" son los más visibles: un maestro que \"casi no da gramática\" o que \"aún no ha introducido los números decimales\" atrae irremediablemente la atención...'"
+      },
+      {
+        id: 9,
+        axis: "Negociación de Aula",
+        question: "La noción del currículum real como un 'trabajo negociado' implica conceptualmente que el desarrollo del mismo:",
+        options: [
+          { key: "A", text: "Depende de contratos colectivos firmados periódicamente por los sindicatos docentes y los ministerios de educación." },
+          { key: "B", text: "Se define única y exclusivamente a partir del plan didáctico inicial que el profesor realiza en su fase preparatoria de aula." },
+          { key: "C", text: "No constituye nunca la estricta realización de la intención del maestro, sino una transposición pragmática influida por resistencias, estrategias y la dinámica interna del grupo de clase." },
+          { key: "D", text: "Se rige únicamente por el ritmo del estudiante más sobresaliente del grupo escolar." }
+        ],
+        correct: "C",
+        explanation: "La sección 5.2 establece que 'nunca el currículum real constituye la estricta realización de una intención del maestro... las resistencias de los alumnos y los avatares de la práctica pedagógica... hacen que las actividades nunca se desarrollen exactamente como estaba previsto'."
+      },
+      {
+        id: 10,
+        axis: "Negociación de Aula",
+        question: "Para Musgrave (1973), citado por Perrenoud, ¿cuál es la definición sintética que se atribuye al currículum en los entornos formativos organizados?",
+        options: [
+          { key: "A", text: "Aquellas experiencias de aprendizaje o sucesión de las mismas que están preparadas a propósito por las organizaciones educativas formales." },
+          { key: "B", text: "La lista taxativa de objetivos puramente conductuales y medibles que rige el comportamiento de los niños." },
+          { key: "C", text: "Un listado de saberes no declarados que los alumnos aprenden por imitación de sus maestros." },
+          { key: "D", text: "Un conjunto de leyes emanadas del órgano legislativo central del Estado." }
+        ],
+        correct: "A",
+        explanation: "El autor cita a Musgrave textualmente en la página 4/5: 'Those learning experiences or succession of such experiences that are purposefully arranged by formal educational organizations'."
+      },
+      {
+        id: 11,
+        axis: "Práctica Docente",
+        question: "Perrenoud ubica la práctica pedagógica real del maestro en un continuo delimitado entre dos extremos de actuación, los cuales son:",
+        options: [
+          { key: "A", text: "La repetición memorística y la rebelión de los estudiantes." },
+          { key: "B", text: "Un 'trabajo de aficionado' en la etapa de preparación de escenarios y la improvisación obligada/regulada en la animación del grupo de clase." },
+          { key: "C", text: "El currículum formal legislativo y las evaluaciones externas nacionales." },
+          { key: "D", text: "La enseñanza directa por transmisión verbal y el aprendizaje autodidacta sin intervención." }
+        ],
+        correct: "B",
+        explanation: "En la página 5, se menciona: 'tratamos de situar la práctica pedagógica entre un \"trabajo de aficionado\" en la etapa de preparación y la improvisación obligada en la animación del grupo de clase'."
+      },
+      {
+        id: 12,
+        axis: "Negociación de Aula",
+        question: "¿Qué rol atribuye Eggleston (1977) a las interacciones cotidianas de fuerza y resistencia entre docentes y estudiantes al describir el currículum real?",
+        options: [
+          { key: "A", text: "Establece que el profesor impone sin ninguna resistencia su programa curricular formal." },
+          { key: "B", text: "Indica que es el resultado de una negociación y confrontación, hora a hora, de sus estrategias respectivas, independientemente de que se logre un compromiso explícito." },
+          { key: "C", text: "Afirma que destruye cualquier posibilidad de aprendizaje formal y conduce al fracaso del sistema escolar." },
+          { key: "D", text: "Afirma que anula el oficio de alumno en beneficio de un aprendizaje puramente informal y callejero." }
+        ],
+        correct: "B",
+        explanation: "En la página 6, se indica textualmente: 'Como subraya EGGLESTON (1977), el currículum real es el resultado de una negociación entre el maestro y sus alumnos y, más frecuentemente, de una confrontación, hora a hora, de sus estrategias respectivas...'"
+      },
+      {
+        id: 13,
+        axis: "Negociación de Aula",
+        question: "De acuerdo con el texto, ¿en qué reside fundamentalmente el poder que tienen los estudiantes para 'comerciar' o condicionar el ritmo y la profundidad del trabajo escolar?",
+        options: [
+          { key: "A", text: "En su capacidad de veto legal y de interponer recursos administrativos formales." },
+          { key: "B", text: "En que las actividades que provocan aprendizajes reales exigen un esfuerzo, interés e implicación personal voluntaria del alumno, más que una sumisión superficial." },
+          { key: "C", text: "En su control discrecional directo sobre los recursos financieros asignados al centro escolar." },
+          { key: "D", text: "En que disponen de un mayor conocimiento técnico de la didáctica que sus propios maestros generalistas." }
+        ],
+        correct: "B",
+        explanation: "Perrenoud indica que dado que las tareas exigen implicación personal y esfuerzo 'y no un simple conformismo superficial. Los alumnos pueden, por tanto, \"comerciar\" con su buena voluntad.' (pág. 6)."
+      },
+      {
+        id: 14,
+        axis: "Currículum Oculto",
+        question: "Al analizar la evolución histórica de la eufemización del currículum moral escolar, ¿cuál es el contraste que señala Perrenoud entre el siglo XIX/mitad del XX y la época contemporánea?",
+        options: [
+          { key: "A", text: "Antes se pretendía formar de manera explícita buenos patriotas, trabajadores e individuos al servicio del Estado; hoy se utilizan términos personalistas como autonomía, desarrollo o creatividad, invisibilizando tensiones sociales." },
+          { key: "B", text: "Antes la escuela era totalmente laica y progresista, mientras que hoy ha retornado a posturas teocráticas y confesionales ultraortodoxas." },
+          { key: "C", text: "Anteriormente la escuela carecía de fines morales y hoy está regida por directrices militares obligatorias." },
+          { key: "D", text: "En el pasado se buscaba la autonomía personal como fin supremo y actualmente se busca solo la alienación masiva sin matices." }
+        ],
+        correct: "A",
+        explanation: "En la página 8, el autor detalla que antes 'no se temía afirmar que la escuela debía formar buenos ciudadanos... Al servicio de la nación' y en cambio hoy se usan discursos de la psicología personalista para obviar contradicciones de la adaptación social."
+      },
+      {
+        id: 15,
+        axis: "Currículum Oculto",
+        question: "Según Perrenoud, ¿por qué el denominado 'currículum moral eufemizado' no puede ser catalogado estrictamente como un currículum 'completamente oculto'?",
+        options: [
+          { key: "A", text: "Porque está escrito con toda crudeza en los reglamentos de evaluación punitivos que se entregan a las familias." },
+          { key: "B", text: "Porque el aprendizaje de los roles de asalariado, ciudadano y consumidor es prioritario para el orden social y no escapa por completo de la conciencia de los actores sociales." },
+          { key: "C", text: "Debido a que los estudiantes de primaria lo analizan de forma explícita en sus clases diarias de gramática avanzada." },
+          { key: "D", text: "Porque carece de cualquier efecto real o duradero sobre la socialización y la formación de la personalidad de los jóvenes." }
+        ],
+        correct: "B",
+        explanation: "Se argumenta en la página 8 que la eufemización del currículum moral no permite considerarlo como verdaderamente oculto, ya que la preparación para el rol social preocupa a quienes defienden el orden y la clase política, sin escapar del todo de la conciencia."
+      },
+      {
+        id: 16,
+        axis: "Currículum Oculto",
+        question: "A diferencia de las visiones que ven el currículum oculto únicamente como un adoctrinamiento ideológico, Perrenoud sostiene que los aspectos más verdaderamente ocultos del currículum escolar atañen a:",
+        options: [
+          { key: "A", text: "Las teorías científicas de la física moderna que se ocultan intencionadamente a las infancias." },
+          { key: "B", text: "Los sistemas de pensamiento soterrados, las rutinas de la vida cotidiana en las aulas y la formación del habitus." },
+          { key: "C", text: "Las directrices secretas que los directores de las escuelas reciben mensualmente por vía diplomática." },
+          { key: "D", text: "Los discursos políticos revolucionarios de carácter explícito expresados en los preámbulos legislativos." }
+        ],
+        correct: "B",
+        explanation: "En la sección 5.3 y 5.4, indica que: 'los aspectos más ocultos del currículum atañen menos a los valores y a las representaciones que a los sistemas de pensamiento... o al hábito' y a las rutinas cotidianas de la vida escolar."
+      },
+      {
+        id: 17,
+        axis: "Sociología Escolar",
+        question: "En su obra 'Life in Classrooms' (La vida en las aulas), Philip Jackson identifica el currículum oculto de manera específica con:",
+        options: [
+          { key: "A", text: "La bibliografía de referencia omitida deliberadamente por los editores de manuales." },
+          { key: "B", text: "Las rutinas cotidianas en las aulas que enseñan a los alumnos a vivir en un medio superpoblado, ser juzgados constantemente y obedecer a quienes detentan el poder." },
+          { key: "C", text: "Los saberes ancestrales de la comunidad que no se integran formalmente en las materias principales." },
+          { key: "D", text: "Un plan sistemático de conspiración corporativa para desfinanciar los centros de enseñanza públicos." }
+        ],
+        correct: "B",
+        explanation: "En la página 10 del texto se establece: 'JACKSON (1968)... identifica el currículum oculto con las rutinas cotidianas que, en el funcionamiento de la clase... hacen que los alumnos aprendan... a vivir en un ambiente superpoblado, a ser juzgados constantemente por profesores o compañeros e, incluso, a obedecer a quienes detentan el poder'."
+      },
+      {
+        id: 18,
+        axis: "Sociología Escolar",
+        question: "Eggleston (1977), basándose en Jackson, sistematiza siete aprendizajes del currículum oculto. El primero de ellos, 'aprender a vivir dentro de una masa' en un espacio exiguo, implica:",
+        options: [
+          { key: "A", text: "La pérdida absoluta y permanente del habla y la motricidad fina de manera orgánica." },
+          { key: "B", text: "La asimilación de una intimidad débil, aprender a aislarse y tolerar interrupciones, y a diferir o renunciar a la satisfacción de deseos personales inmediatos." },
+          { key: "C", text: "La obligación de realizar investigaciones grupales colaborativas sin mediación del profesor de aula." },
+          { key: "D", text: "El abandono completo del rol del maestro generalista a favor del profesor de educación física." }
+        ],
+        correct: "B",
+        explanation: "Literalmente el punto 1 del resumen de Eggleston (pág. 10) señala que vivir en masa en un espacio exiguo 'supone, en especial, una intimidad muy débil, la necesidad de vivir siempre bajo la mirada de los demás; por tanto, se aprende también a aislarse, a no prestar atención... a diferir la satisfacción de los deseos personales o a renunciar a ellos'."
+      },
+      {
+        id: 19,
+        axis: "Sociología Escolar",
+        question: "¿Qué supone conceptualmente el segundo aprendizaje enumerado por Eggleston, definido como 'aprender a matar el tiempo y la paciencia' en el salón de clases?",
+        options: [
+          { key: "A", text: "Que los estudiantes aceleran activamente la marcha curricular boicoteando las lecciones difíciles." },
+          { key: "B", text: "La asimilación del aburrimiento, la espera y la pasividad como componentes inevitables, acostumbrándose a no plantear proyectos escolares de realización inmediata." },
+          { key: "C", text: "Un desarrollo neurológico acelerado que facilita la memorización de datos inconexos." },
+          { key: "D", text: "Una estrategia consciente para exigir la sustitución del maestro generalista por uno especializado." }
+        ],
+        correct: "B",
+        explanation: "El punto 2 indica que se aprende 'a matar el tiempo, a esperar, a acostumbrarse al aburrimiento y la pasividad... se soporta esperar porque uno se acostumbra a no hacer en clase proyectos cuya realización no admitiría ningún retraso'."
+      },
+      {
+        id: 20,
+        axis: "Sociología Escolar",
+        question: "En cuanto al tercer y cuarto aprendizaje de la tipología de Eggleston ('dejarse evaluar por otros' e 'identificar expectativas'), ¿qué estrategia defensiva fundamental desarrollan los alumnos?",
+        options: [
+          { key: "A", text: "Aprender a comportarse de la forma que mejor sirva a sus intereses, proteja su tranquilidad y satisfaga las expectativas del docente." },
+          { key: "B", text: "La confrontación violenta y sistemática contra cualquier figura jerárquica del centro de estudios." },
+          { key: "C", text: "El abandono del aula mediante el ausentismo permanente no justificado." },
+          { key: "D", text: "Exigir evaluaciones estandarizadas internacionales de corte puramente cuantitativo." }
+        ],
+        correct: "A",
+        explanation: "Los incisos 3 y 4 de Eggleston señalan que los estudiantes aprenden 'a ser evaluados de la forma que mejor sirva a nuestros intereses y proteja de la mejor manera nuestra tranquilidad' y a 'satisfacer las expectativas del maestro y de los compañeros'."
+      },
+      {
+        id: 21,
+        axis: "Sociología Escolar",
+        question: "El sexto aprendizaje identificado por Eggleston describe que los alumnos aprenden colectivamente estrategias de distracción para influir sobre el ritmo de trabajo. ¿Cuáles son estas estrategias descritas en el texto?",
+        options: [
+          { key: "A", text: "Fugar de la escuela en el horario de recreo o falsificar las firmas de los padres." },
+          { key: "B", text: "Plantear nuevas preguntas imprevistas, pretender que no se comprende una explicación y tardar en encontrar el material de trabajo." },
+          { key: "C", text: "Desarrollar debates filosóficos de alto nivel para refutar los contenidos del plan oficial." },
+          { key: "D", text: "Exigir evaluaciones orales sorpresivas a fin de desestabilizar el plan de clase del maestro." }
+        ],
+        correct: "B",
+        explanation: "El punto 6 de Eggleston explicita que los alumnos controlan el ritmo escolar mediante estrategias de distracción: 'plantear nuevas preguntas, pretender que no se entiende, no encontrar el material necesario;'"
+      },
+      {
+        id: 22,
+        axis: "Sociología Escolar",
+        question: "Además de los siete puntos de Eggleston, el análisis del currículum real exige incorporar de forma complementaria tres referencias de habitus en el espacio-tiempo de la escuela, que son:",
+        options: [
+          { key: "A", text: "La referencia a las leyes laborales, a la división del trabajo manual e intelectual y al gasto fiscal." },
+          { key: "B", text: "La referencia al tiempo (horarios, plazos, ritmos impuestos), la referencia al espacio (distancias de interacción, fronteras invisibles) y la referencia a las reglas y saberes." },
+          { key: "C", text: "La referencia a la sociología médica, la cultura carcelaria y los manuales de urbanidad antiguos." },
+          { key: "D", text: "La referencia al bilingüismo de la comunidad, las pautas de alimentación y el uso de tecnologías virtuales." }
+        ],
+        correct: "B",
+        explanation: "En la página 11 del texto se añade explícitamente: 'a) una referencia al tiempo... b) una referencia al espacio privado y público (Hall, 1971)... c) una referencia a las reglas y los saberes'."
+      },
+      {
+        id: 23,
+        axis: "Sociología Escolar",
+        question: "Al contrastar el papel de la escuela con la socialización generalizada, ¿qué papel adjudica Perrenoud al 'sentido común' y dónde se encuentra este contenido primordialmente?",
+        options: [
+          { key: "A", text: "Es de dominio exclusivo de la escuela primaria, transmitido solo a través de las materias de lengua y matemáticas." },
+          { key: "B", text: "Es un saber científico riguroso que solo se adquiere en el tramo de la enseñanza universitaria superior." },
+          { key: "C", text: "El sentido común es difuso y está contenido en la menor práctica, interacción, objeto y aspecto de la organización social, operando con independencia de la escolaridad." },
+          { key: "D", text: "Es una ideología obsoleta de la cual la escuela debe liberar obligatoriamente al estudiante." }
+        ],
+        correct: "C",
+        explanation: "En la página 13, Perrenoud indica que un niño sin escuela no estaría excluido del sentido común, porque éste 'es difuso, está contenido en la menor práctica, la menor interacción, el más menudo objeto, el más mínimo aspecto de la organización social'."
+      },
+      {
+        id: 24,
+        axis: "Oficio de Alumno",
+        question: "¿Qué es en esencia lo que Perrenoud denomina conceptualmente como el aprendizaje del 'oficio de alumno'?",
+        options: [
+          { key: "A", text: "La adquisición rápida de competencias técnicas destinadas exclusivamente al trabajo industrial fabril." },
+          { key: "B", text: "La asimilación de saberes, saberes hacer, valores, códigos, costumbres y actitudes que convierten al escolar en un miembro integrado de la organización escolar y le facilitan sobrevivir en ella." },
+          { key: "C", text: "La preparación militarizada para la obediencia ciega a las dictaduras políticas estatales." },
+          { key: "D", text: "Un trayecto formativo formal extracurricular diseñado de manera colectiva por los padres de familia." }
+        ],
+        correct: "B",
+        explanation: "En la sección 5.5, se define el oficio de alumno: 'el escolar adquiere los saberes y el saber hacer, valores y códigos, costumbres y actitudes que lo convertirán en el perfecto \"indígena\" de la organización escolar o, al menos, le permitirán sobrevivir...'"
+      },
+      {
+        id: 25,
+        axis: "Cultura Escolar",
+        question: "Al analizar la noción de 'cultura escolar', Perrenoud advierte una asimetría semántica en su uso convencional. ¿En qué consiste esta asimetría?",
+        options: [
+          { key: "A", text: "En que generalmente no designa la cultura compartida por los miembros de la escuela (como ocurre con la 'cultura carcelaria'), sino los saberes externos que la institución tiene el encargo de transmitir." },
+          { key: "B", text: "En que privilegia de forma absoluta los aportes artísticos tradicionales en detrimento de los saberes científicos lógicos." },
+          { key: "C", text: "En que rige únicamente para los docentes generalistas de primaria, excluyendo a los profesores del ciclo secundario." },
+          { key: "D", text: "En que está en contradicción con las leyes de neutralidad e integralidad pedagógica del Estado." }
+        ],
+        correct: "A",
+        explanation: "En la página 15, Perrenoud expone que 'Cuando se habla de cultura hospitalaria o carcelaria, se designa... la cultura compartida por las personas en ese lugar. Al hablar de cultura escolar, de ordinario no se designa lo equivalente... sino saberes y actitudes... definidos desde fuera'."
+      },
+      {
+        id: 26,
+        axis: "Cultura Escolar",
+        question: "De acuerdo con el análisis institucional de Perrenoud, la escuela, en tanto que organización, ¿es neutral respecto a las actitudes del estudiante o posee sus propias prioridades valorativas?",
+        options: [
+          { key: "A", text: "Es enteramente neutral, dando idéntica ponderación a la rebeldía creativa que a la aplicación memorística." },
+          { key: "B", text: "Es marcadamente más partidaria del orden y del esfuerzo que del espíritu crítico o la creatividad, acomodándose muy bien a estudiantes dóciles y desprovistos de imaginación." },
+          { key: "C", text: "Tiene como prioridad absoluta la subversión de todo orden social preestablecido de carácter externo." },
+          { key: "D", text: "Fomenta la insumisión académica como el indicador principal de la excelencia de un estudiante." }
+        ],
+        correct: "B",
+        explanation: "El texto afirma explícitamente en la página 17: 'es evidente, no obstante, que la escuela es más partidaria del orden y el esfuerzo que del espíritu crítico o la creatividad. Puede pasar sin estos últimos...'"
+      },
+      {
+        id: 27,
+        axis: "Evaluación Escolar",
+        question: "En la práctica cotidiana del aula, ¿con qué suele identificarse la 'excelencia escolar' real, más allá de las metas del currículum formal?",
+        options: [
+          { key: "A", text: "Con la capacidad de los estudiantes de cuestionar con solvencia las didácticas del profesor." },
+          { key: "B", text: "Con el ejercicio cualificado del 'oficio de alumno' y la conformidad con las normas morales y de trabajo de la clase." },
+          { key: "C", text: "Con la obtención sistemática de notas sobresalientes mediante procedimientos de fraude consensuados." },
+          { key: "D", text: "Con el desarrollo autónomo de investigaciones de campo desvinculadas de toda materia curricular regular." }
+        ],
+        correct: "B",
+        explanation: "El texto señala en la página 17: 'Por eso, la excelencia escolar, definida en abstracto como la apropiación del currículum formal, se identifica muchas veces, en la práctica, con el ejercicio cualificado del oficio de alumno'."
+      },
+      {
+        id: 28,
+        axis: "Trabajo Escolar",
+        question: "¿Cuál de las siguientes es una de las normas de excelencia implícitas de un 'buen trabajo' en el marco de una 'situación de investigación' en el aula, descrita en el texto?",
+        options: [
+          { key: "A", text: "Conformarse con respuestas automáticas dadas de antemano y no plantear preguntas." },
+          { key: "B", text: "Dar pruebas de imaginación, curiosidad, trabajar con método y perseverancia, y expresar con seguridad las hipótesis." },
+          { key: "C", text: "Delegar la resolución total de la tarea al maestro generalista de forma colectiva." },
+          { key: "D", text: "Interrumpir la sesión para forzar un cambio inmediato a la clase de aritmética tradicional." }
+        ],
+        correct: "B",
+        explanation: "En la página 19 se detalla el punto 5 'situaciones de investigación': 'trabajar bien consiste en: a) interesarse... b) dar pruebas de imaginación y curiosidad; c) trabajar con método y perseverancia... d) expresar con seguridad y precisión las hipótesis'."
+      },
+      {
+        id: 29,
+        axis: "Trabajo Escolar",
+        question: "Perrenoud afirma que el trabajo escolar posee una naturaleza particular que lo diferencia de otras formas de trabajo social. Esta particularidad reside en que el trabajo escolar:",
+        options: [
+          { key: "A", text: "Genera bienes de consumo de alta demanda mercantil de manera inmediata." },
+          { key: "B", text: "Carece de utilidad productiva inmediata y visible; el producto no rinde servicio directo, sino que el valor estriba en el aprendizaje del propio autor." },
+          { key: "C", text: "Está exento de cualquier forma de control evaluativo o fiscalización adulta." },
+          { key: "D", text: "Se ejecuta de manera totalmente secreta y aislada de la mirada de terceros." }
+        ],
+        correct: "B",
+        explanation: "El autor explica en la página 20 (punto 5.7) que 'El trabajo escolar no es como los demás porque carece de utilidad inmediata, visible, en el sentido de que lo producido rinda algún servicio a alguien... su valor estriba en el propio autor' (su aprendizaje)."
+      },
+      {
+        id: 30,
+        axis: "Trabajo Escolar",
+        question: "¿Por qué el trabajo escolar exige al estudiante el desarrollo de un alto nivel de competencia para movilizar saberes de forma fragmentaria y en tiempos extremadamente acotados?",
+        options: [
+          { key: "A", text: "Debido al 'despropósito' permanente del horario de aula, que impone rápidas alternancias de asignaturas inconexas, obligando a cambiar de foco cognitivo en cuestión de minutos." },
+          { key: "B", text: "Porque se busca adiestrar a los escolares para competencias olímpicas de velocidad mental pura." },
+          { key: "C", text: "Porque las directrices internacionales prohíben dar más de diez minutos a las actividades de lectura." },
+          { key: "D", text: "Debido a que los estudiantes más rezagados dominan de mejor manera la planeación del tiempo lectivo." }
+        ],
+        correct: "A",
+        explanation: "La sección 5.7 detalla la fragmentación del tiempo (pág. 21-22): 'Este despropósito permanente exige no solo unas mínimas competencias... sino la capacidad de movilizarlas en unos minutos', pasando rápidamente de rombos, a homónimos, cantos o cálculo en breves lapsos."
+      }
+    ];
+
+    // ESTADO DE LA APLICACIÓN (STATE)
+    let currentMode = null; // 'practice' o 'exam'
+    let currentQuestionIndex = 0;
+    let userAnswers = Array(30).fill(null); // Guarda la respuesta seleccionada ('A', 'B', 'C', 'D')
+    let markedForReview = Array(30).fill(false); // Guarda el estatus de revisión (bandera)
+    let isCheckedInPractice = Array(30).fill(false); // Guarda si ya se comprobó la respuesta en modo práctica
+    let examTimeSeconds = 45 * 60; // 45 minutos para el modo simulacro
+    let timerInterval = null;
+    let timeElapsed = 0; // Tiempo total empleado en segundos
+
+    // ELEMENTOS DEL DOM
+    const welcomeContainer = document.getElementById('welcome-container');
+    const quizPlayground = document.getElementById('quiz-playground');
+    const resultsContainer = document.getElementById('quiz-results-container');
+    const stickyNavbar = document.getElementById('sticky-navbar');
+
+    // Selectores del juego
+    const btnSelectPractice = document.getElementById('btn-select-practice');
+    const btnSelectExam = document.getElementById('btn-select-exam');
+
+    // Componentes de Pregunta
+    const questionAxisLabel = document.getElementById('question-axis-label');
+    const questionText = document.getElementById('question-text');
+    const optionsContainer = document.getElementById('options-container');
+    const currentQuestionNumBadge = document.getElementById('current-question-num-badge');
+    const btnMarkReview = document.getElementById('btn-mark-review');
+    const bookmarkIcon = document.getElementById('bookmark-icon');
+    const bookmarkText = document.getElementById('bookmark-text');
+
+    // Acciones de Navegación
+    const btnPrevQuestion = document.getElementById('btn-prev-question');
+    const btnNextQuestion = document.getElementById('btn-next-question');
+    const btnFinishQuiz = document.getElementById('btn-finish-quiz');
+    const btnAbortQuiz = document.getElementById('btn-abort-quiz');
+
+    // Área de Retroalimentación de Práctica
+    const practiceFeedbackArea = document.getElementById('practice-feedback-area');
+    const btnCheckAnswer = document.getElementById('btn-check-answer');
+    const feedbackPanel = document.getElementById('feedback-panel');
+    const feedbackIconWrapper = document.getElementById('feedback-icon-wrapper');
+    const feedbackTitle = document.getElementById('feedback-title');
+    const feedbackExplanation = document.getElementById('feedback-explanation');
+
+    // Elementos del Navegador Lateral
+    const gridNavContainer = document.getElementById('grid-nav-container');
+
+    // Elementos de la Sticky Navbar
+    const navCurrentQuestion = document.getElementById('nav-current-question');
+    const navModeIndicator = document.getElementById('nav-mode-indicator');
+    const navProgressBar = document.getElementById('nav-progress-bar');
+    const navProgressBarMobile = document.getElementById('nav-progress-bar-mobile');
+    const timerBox = document.getElementById('timer-box');
+    const timerDisplay = document.getElementById('timer-display');
+    const navAnsweredCount = document.getElementById('nav-answered-count');
+
+    // Elementos de Resultados
+    const resultsBannerHeader = document.getElementById('results-banner-header');
+    const resultsVerdictTitle = document.getElementById('results-verdict-title');
+    const resultsVerdictDesc = document.getElementById('results-verdict-desc');
+    const resultsPercentDisplay = document.getElementById('results-percent-display');
+    const svgProgressCircle = document.getElementById('svg-progress-circle');
+    const statScore = document.getElementById('stat-score');
+    const statPercent = document.getElementById('stat-percent');
+    const statTime = document.getElementById('stat-time');
+    const statLevel = document.getElementById('stat-level');
+    const reportItemsContainer = document.getElementById('report-items-container');
+    const btnRetryQuiz = document.getElementById('btn-retry-quiz');
+    const resultsModeBadge = document.getElementById('results-mode-badge');
+
+    // INICIALIZACIÓN DE LA PÁGINA
+    window.addEventListener('DOMContentLoaded', () => {
+      // Registrar eventos de selección de modo
+      btnSelectPractice.addEventListener('click', () => startQuiz('practice'));
+      btnSelectExam.addEventListener('click', () => startQuiz('exam'));
+
+      // Registrar eventos de navegación de preguntas
+      btnPrevQuestion.addEventListener('click', navigatePrevious);
+      btnNextQuestion.addEventListener('click', navigateNext);
+      btnFinishQuiz.addEventListener('click', confirmFinishQuiz);
+      btnAbortQuiz.addEventListener('click', abortQuiz);
+
+      // Acciones específicas de modo práctica
+      btnCheckAnswer.addEventListener('click', checkPracticeAnswer);
+
+      // Marcador de revisión
+      btnMarkReview.addEventListener('click', toggleMarkReview);
+
+      // Reintentar prueba
+      btnRetryQuiz.addEventListener('click', restartApp);
+
+      // Re-renderizar iconos Lucide iniciales
+      lucide.createIcons();
+    });
+
+    // INICIAR EL EXAMEN / CONFIGURACIONES INICIALES
+    function startQuiz(mode) {
+      currentMode = mode;
+      currentQuestionIndex = 0;
+      userAnswers = Array(30).fill(null);
+      markedForReview = Array(30).fill(false);
+      isCheckedInPractice = Array(30).fill(false);
+      timeElapsed = 0;
+
+      // Transiciones estéticas
+      welcomeContainer.classList.add('hidden');
+      quizPlayground.classList.remove('hidden');
+      stickyNavbar.classList.remove('hidden');
+
+      // Ajuste de UI según el Modo Seleccionado
+      if (currentMode === 'practice') {
+        navModeIndicator.textContent = "Práctica";
+        navModeIndicator.className = "font-semibold text-blue-700";
+        timerBox.classList.add('hidden'); // Sin tiempo en modo de práctica
+        practiceFeedbackArea.classList.remove('hidden');
+      } else {
+        navModeIndicator.textContent = "Simulacro";
+        navModeIndicator.className = "font-semibold text-purple-700";
+        timerBox.classList.remove('hidden');
+        practiceFeedbackArea.classList.add('hidden');
+
+        // Iniciar Temporizador
+        examTimeSeconds = 45 * 60; // 45 Minutos
+        updateTimerDisplay();
+        timerInterval = setInterval(handleTimerTick, 1000);
+      }
+
+      // Generar Cuadrícula Lateral de Preguntas
+      buildNavigationGrid();
+
+      // Cargar Primera Pregunta
+      loadQuestion(0);
+
+      // Scroll automático al inicio
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // CARGAR UNA PREGUNTA EN PANTALLA
+    function loadQuestion(index) {
+      currentQuestionIndex = index;
+      const questionData = PREGUNTAS[index];
+
+      // Actualizar Barra de Navegación Sticky
+      navCurrentQuestion.textContent = index + 1;
+      currentQuestionNumBadge.textContent = index + 1;
+
+      // Actualizar Barra de Progreso
+      const progressPercent = ((index + 1) / 30) * 100;
+      navProgressBar.style.width = `${progressPercent}%`;
+      navProgressBarMobile.style.width = `${progressPercent}%`;
+
+      // Eje temático y Enunciado
+      questionAxisLabel.textContent = questionData.axis;
+      questionText.textContent = questionData.question;
+
+      // Renderizar Opciones de Respuesta
+      optionsContainer.innerHTML = '';
+      questionData.options.forEach((opt) => {
+        const isSelected = userAnswers[index] === opt.key;
+
+        // Estilos condicionales de selección
+        let borderClass = "border-slate-200 hover:border-slate-300 bg-slate-50/50 hover:bg-slate-50";
+        let badgeClass = "bg-slate-200 text-slate-700";
+
+        if (isSelected) {
+          if (currentMode === 'practice' && isCheckedInPractice[index]) {
+            // Si ya se comprobó en modo práctica
+            if (opt.key === questionData.correct) {
+              borderClass = "border-emerald-500 bg-emerald-50/30 ring-2 ring-emerald-500/20";
+              badgeClass = "bg-emerald-500 text-white";
+            } else {
+              borderClass = "border-rose-500 bg-rose-50/30 ring-2 ring-rose-500/20";
+              badgeClass = "bg-rose-500 text-white";
+            }
+          } else {
+            // Selección normal
+            const activeColorClass = currentMode === 'practice' ? 'blue' : 'purple';
+            borderClass = `border-${activeColorClass}-600 bg-${activeColorClass}-50/30 ring-2 ring-${activeColorClass}-600/20`;
+            badgeClass = `bg-${activeColorClass}-600 text-white`;
+          }
+        } else if (currentMode === 'practice' && isCheckedInPractice[index] && opt.key === questionData.correct) {
+          // Resaltar la respuesta correcta si se falló en modo práctica
+          borderClass = "border-emerald-500 bg-emerald-50/30";
+          badgeClass = "bg-emerald-500 text-white";
+        }
+
+        // Estructura del botón de opción
+        const optButton = document.createElement('button');
+        optButton.className = `w-full text-left p-4 rounded-xl border option-transition flex items-start gap-3 text-slate-700 ${borderClass}`;
+
+        // Deshabilitar opciones si ya se comprobó en modo práctica
+        if (currentMode === 'practice' && isCheckedInPractice[index]) {
+          optButton.disabled = true;
+          optButton.classList.remove('hover:bg-slate-50', 'hover:border-slate-300');
+        }
+
+        optButton.innerHTML = `
+          <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold shrink-0 mt-0.5 transition-colors duration-200 ${badgeClass}">${opt.key}</span>
+          <span class="text-sm leading-normal font-medium">${opt.text}</span>
+        `;
+
+        // Listener de selección de respuesta
+        optButton.addEventListener('click', () => selectAnswer(opt.key));
+        optionsContainer.appendChild(optButton);
+      });
+
+      // Actualizar botón de marcar para revisión
+      updateBookmarkButton();
+
+      // Actualizar visibilidad de botones Anterior/Siguiente/Terminar
+      btnPrevQuestion.disabled = index === 0;
+
+      if (index === 29) {
+        btnNextQuestion.classList.add('hidden');
+        btnFinishQuiz.classList.remove('hidden');
+      } else {
+        btnNextQuestion.classList.remove('hidden');
+        btnFinishQuiz.classList.add('hidden');
+      }
+
+      // Lógica de Retroalimentación de Práctica para esta pregunta
+      if (currentMode === 'practice') {
+        const isAnswerSelected = userAnswers[index] !== null;
+        const alreadyChecked = isCheckedInPractice[index];
+
+        practiceFeedbackArea.classList.remove('hidden');
+
+        if (isAnswerSelected && !alreadyChecked) {
+          btnCheckAnswer.classList.remove('hidden');
+          btnCheckAnswer.disabled = false;
+          feedbackPanel.classList.add('hidden');
+        } else if (alreadyChecked) {
+          btnCheckAnswer.classList.add('hidden');
+          showFeedbackPanel(index);
+        } else {
+          // Sin respuesta seleccionada aún
+          btnCheckAnswer.classList.remove('hidden');
+          btnCheckAnswer.disabled = true;
+          feedbackPanel.classList.add('hidden');
+        }
+      } else {
+        practiceFeedbackArea.classList.add('hidden');
+      }
+
+      // Sincronizar cuadrícula lateral
+      updateNavigationGrid();
+
+      // Actualizar contador de respondidas
+      const answeredCount = userAnswers.filter(ans => ans !== null).length;
+      navAnsweredCount.textContent = answeredCount;
+
+      // Volver a renderizar iconos de la tarjeta
+      lucide.createIcons();
+    }
+
+    // REGISTRAR SELECCIÓN DE RESPUESTA
+    function selectAnswer(key) {
+      if (currentMode === 'practice' && isCheckedInPractice[currentQuestionIndex]) return;
+
+      userAnswers[currentQuestionIndex] = key;
+
+      // Habilitar botón de comprobar si estamos en modo práctica
+      if (currentMode === 'practice') {
+        btnCheckAnswer.disabled = false;
+      }
+
+      // Volver a cargar la vista del ítem actual para actualizar estilos de selección
+      loadQuestion(currentQuestionIndex);
+    }
+
+    // COMPROBAR RESPUESTA (MODO PRÁCTICA)
+    function checkPracticeAnswer() {
+      const idx = currentQuestionIndex;
+      if (userAnswers[idx] === null) return;
+
+      isCheckedInPractice[idx] = true;
+      btnCheckAnswer.classList.add('hidden');
+
+      // Cargar pregunta nuevamente para deshabilitar opciones y resaltar aciertos/errores
+      loadQuestion(idx);
+    }
+
+    // REVELAR EL PANEL DE RETROALIMENTACIÓN DE PRÁCTICA
+    function showFeedbackPanel(index) {
+      const questionData = PREGUNTAS[index];
+      const selected = userAnswers[index];
+      const isCorrect = selected === questionData.correct;
+
+      feedbackPanel.classList.remove('hidden');
+
+      if (isCorrect) {
+        feedbackPanel.className = "mt-4 p-5 rounded-xl border border-emerald-200 bg-emerald-50/50 flex gap-3 transition-all duration-300";
+        feedbackIconWrapper.className = "inline-flex p-2 bg-emerald-500 text-white rounded-full shrink-0 h-9 w-9 items-center justify-center";
+        feedbackIconWrapper.innerHTML = `<i data-lucide="check-circle" class="w-5 h-5"></i>`;
+        feedbackTitle.className = "font-bold text-sm text-emerald-900";
+        feedbackTitle.textContent = "¡Respuesta Correcta!";
+      } else {
+        feedbackPanel.className = "mt-4 p-5 rounded-xl border border-rose-200 bg-rose-50/50 flex gap-3 transition-all duration-300";
+        feedbackIconWrapper.className = "inline-flex p-2 bg-rose-500 text-white rounded-full shrink-0 h-9 w-9 items-center justify-center";
+        feedbackIconWrapper.innerHTML = `<i data-lucide="alert-triangle" class="w-5 h-5"></i>`;
+        feedbackTitle.className = "font-bold text-sm text-rose-900";
+        feedbackTitle.textContent = `Respuesta Incorrecta. La opción correcta es la ${questionData.correct}.`;
+      }
+
+      feedbackExplanation.textContent = questionData.explanation;
+      lucide.createIcons();
+    }
+
+    // MARCAR/DESMARCAR PREGUNTA PARA REVISIÓN
+    function toggleMarkReview() {
+      const idx = currentQuestionIndex;
+      markedForReview[idx] = !markedForReview[idx];
+      updateBookmarkButton();
+      updateNavigationGrid();
+    }
+
+    // ACTUALIZAR BOTÓN DE MARCAR REVISIÓN
+    function updateBookmarkButton() {
+      const isMarked = markedForReview[currentQuestionIndex];
+      if (isMarked) {
+        btnMarkReview.className = "flex items-center gap-1.5 px-3 py-1 rounded-lg border border-amber-400 text-amber-700 bg-amber-50 font-medium transition-colors";
+        bookmarkIcon.className = "w-3.5 h-3.5 text-amber-600 fill-amber-600";
+        bookmarkText.textContent = "Marcada para revisión";
+      } else {
+        btnMarkReview.className = "flex items-center gap-1.5 px-3 py-1 rounded-lg border border-slate-200 hover:border-amber-400 text-slate-600 hover:text-amber-700 transition-colors hover:bg-amber-50/50";
+        bookmarkIcon.className = "w-3.5 h-3.5 text-slate-400";
+        bookmarkIcon.classList.remove('fill-amber-600');
+        bookmarkText.textContent = "Marcar para revisión";
+      }
+      lucide.createIcons();
+    }
+
+    // NAVEGACIÓN EN PREGUNTAS
+    function navigatePrevious() {
+      if (currentQuestionIndex > 0) {
+        loadQuestion(currentQuestionIndex - 1);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function navigateNext() {
+      if (currentQuestionIndex < 29) {
+        loadQuestion(currentQuestionIndex + 1);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    // CONSTRUIR CUADRÍCULA DE PREGUNTAS LATERAL
+    function buildNavigationGrid() {
+      gridNavContainer.innerHTML = '';
+      for (let i = 0; i < 30; i++) {
+        const gridBtn = document.createElement('button');
+        gridBtn.id = `grid-btn-${i}`;
+        gridBtn.className = "w-10 h-10 rounded-lg border text-xs font-extrabold flex items-center justify-center transition-all duration-200 shadow-sm";
+        gridBtn.textContent = i + 1;
+
+        // Listener para ir directamente a la pregunta seleccionada
+        gridBtn.addEventListener('click', () => {
+          loadQuestion(i);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        gridNavContainer.appendChild(gridBtn);
+      }
+      updateNavigationGrid();
+    }
+
+    // ACTUALIZAR ESTADOS DE LA CUADRÍCULA DE NAVEGACIÓN LATERAL
+    function updateNavigationGrid() {
+      for (let i = 0; i < 30; i++) {
+        const gridBtn = document.getElementById(`grid-btn-${i}`);
+        if (!gridBtn) continue;
+
+        const isCurrent = i === currentQuestionIndex;
+        const isAnswered = userAnswers[i] !== null;
+        const isMarked = markedForReview[i];
+
+        // Configurar clases estéticas en cascada de prioridad
+        let btnClasses = "border-slate-200 text-slate-600 bg-slate-50/70 hover:bg-slate-100";
+
+        if (isAnswered) {
+          btnClasses = "border-emerald-300 text-emerald-800 bg-emerald-100 hover:bg-emerald-200";
+        }
+
+        if (isMarked) {
+          btnClasses = "border-amber-400 text-amber-800 bg-amber-100 hover:bg-amber-200";
+        }
+
+        if (isCurrent) {
+          // Destacar la activa
+          const activeBorder = currentMode === 'practice' ? 'border-blue-600 ring-2 ring-blue-500/20' : 'border-purple-600 ring-2 ring-purple-500/20';
+          btnClasses += ` ${activeBorder} font-black text-slate-900`;
+        }
+
+        gridBtn.className = `w-10 h-10 rounded-lg border text-xs font-extrabold flex items-center justify-center transition-all duration-200 shadow-sm ${btnClasses}`;
+      }
+    }
+
+    // MANEJAR TEMPORIZADOR DE SIMULACRO
+    function handleTimerTick() {
+      if (examTimeSeconds <= 0) {
+        clearInterval(timerInterval);
+        finishQuiz(true); // Finalización forzada por tiempo agotado
+      } else {
+        examTimeSeconds--;
+        timeElapsed++;
+        updateTimerDisplay();
+      }
+    }
+
+    // ACTUALIZAR VISTA DEL CRONÓMETRO
+    function updateTimerDisplay() {
+      const minutes = Math.floor(examTimeSeconds / 60);
+      const seconds = examTimeSeconds % 60;
+      const formattedMin = String(minutes).padStart(2, '0');
+      const formattedSec = String(seconds).padStart(2, '0');
+      timerDisplay.textContent = `${formattedMin}:${formattedSec}`;
+
+      // Alerta de tiempo crítico (últimos 5 minutos)
+      if (examTimeSeconds < 5 * 60) {
+        timerBox.className = "flex items-center gap-2 bg-rose-50 border border-rose-200 text-rose-800 px-3 py-1.5 rounded-lg font-mono text-sm font-semibold animate-pulse";
+      } else {
+        timerBox.className = "flex items-center gap-2 bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1.5 rounded-lg font-mono text-sm font-semibold";
+      }
+    }
+
+    // CONFIRMAR ACCIÓN DE FINALIZACIÓN POR EL USUARIO
+    function confirmFinishQuiz() {
+      // Verificar si hay preguntas sin responder
+      const unansweredIndices = [];
+      for (let i = 0; i < 30; i++) {
+        if (userAnswers[i] === null) {
+          unansweredIndices.push(i + 1);
+        }
+      }
+
+      if (unansweredIndices.length > 0) {
+        const confirmMsg = `Atención: Tiene todavía ${unansweredIndices.length} pregunta(s) sin responder (Preguntas: ${unansweredIndices.join(', ')}).\n\n¿Desea finalizar el examen y procesar el reporte de resultados de todas formas?`;
+        // Reemplazo de alert/confirm nativo mediante Modal o interacción segura
+        const userConfirmed = confirmAction(confirmMsg);
+        if (userConfirmed) {
+          finishQuiz(false);
+        }
+      } else {
+        const confirmMsg = `¿Está seguro de que desea finalizar su examen de ascenso de categoría? Su desempeño será evaluado inmediatamente.`;
+        const userConfirmed = confirmAction(confirmMsg);
+        if (userConfirmed) {
+          finishQuiz(false);
+        }
+      }
+    }
+
+    // FUNCIÓN DE CONFIRMACIÓN AUXILIAR (SIN ALERT/CONFIRM IMPEDIDO POR IFRAMES)
+    function confirmAction(message) {
+      // Usamos el diálogo integrado de confirmación por compatibilidad del framework iframe
+      return window.confirm(message);
+    }
+
+    // PROCESAR Y FINALIZAR EXAMEN
+    function finishQuiz(timeOut = false) {
+      clearInterval(timerInterval);
+
+      // Ocultar sección de juego y navbar sticky
+      quizPlayground.classList.add('hidden');
+      stickyNavbar.classList.add('hidden');
+      resultsContainer.classList.remove('hidden');
+
+      // Calcular puntajes
+      let correctCount = 0;
+      for (let i = 0; i < 30; i++) {
+        if (userAnswers[i] === PREGUNTAS[i].correct) {
+          correctCount++;
+        }
+      }
+
+      const scorePercent = Math.round((correctCount / 30) * 100);
+      const isApproved = scorePercent >= 70; // Aprobado con >= 70%
+
+      // Renderizar indicador de logro circular SVG
+      const perimeter = 2 * Math.PI * 54; // Radio = 54 -> ~339.29
+      const dashOffset = perimeter - (scorePercent / 100) * perimeter;
+      svgProgressCircle.style.strokeDashoffset = dashOffset;
+      resultsPercentDisplay.textContent = `${scorePercent}%`;
+
+      // Renderizar textos de veredicto
+      resultsModeBadge.textContent = currentMode === 'practice' ? "Modo Práctica" : "Modo Simulacro";
+
+      if (isApproved) {
+        resultsVerdictTitle.textContent = "¡Aprobado con Excelencia!";
+        resultsVerdictDesc.textContent = "Excelente desempeño docente. Su asimilación de los postulados de Ph. Perrenoud respecto a la transposición pragmática del currículum escolar refleja un nivel óptimo de preparación para el examen oficial de ascenso de categoría.";
+        resultsBannerHeader.className = "p-6 sm:p-8 bg-gradient-to-r from-emerald-600 to-teal-800 text-white flex flex-col sm:flex-row items-center justify-between gap-6";
+        statLevel.className = "text-sm font-extrabold px-4 py-1 rounded-full inline-block mt-1 bg-emerald-100 text-emerald-800 border border-emerald-200";
+        statLevel.textContent = "Aprobado";
+      } else {
+        resultsVerdictTitle.textContent = "Requiere Reforzamiento Pedagógico";
+        resultsVerdictDesc.textContent = "No ha logrado el puntaje mínimo de aprobación (70%). Le recomendamos revisar de manera exhaustiva el reporte detallado que figura abajo, prestando especial interés en los conceptos del oficio de alumno, rutinas escolares de Eggleston e improvisación regulada.";
+        resultsBannerHeader.className = "p-6 sm:p-8 bg-gradient-to-r from-rose-600 to-orange-700 text-white flex flex-col sm:flex-row items-center justify-between gap-6";
+        statLevel.className = "text-sm font-extrabold px-4 py-1 rounded-full inline-block mt-1 bg-rose-100 text-rose-800 border border-rose-200";
+        statLevel.textContent = "Reprobado";
+      }
+
+      // Cargar Estadísticas
+      statScore.innerHTML = `${correctCount} <span class="text-sm text-slate-400 font-medium">/ 30</span>`;
+      statPercent.textContent = `${scorePercent}%`;
+
+      // Calcular tiempo utilizado
+      if (currentMode === 'practice') {
+        statTime.textContent = "Sin límite";
+      } else {
+        const timeMin = Math.floor(timeElapsed / 60);
+        const timeSec = timeElapsed % 60;
+        statTime.textContent = `${timeMin}m ${timeSec}s`;
+      }
+
+      // Generar Reporte Pregunta por Pregunta con Fundamento Teórico
+      generateTechnicalReport();
+
+      // Re-renderizar iconos de resultados
+      lucide.createIcons();
+
+      // Desplazar vista al inicio
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // GENERAR REPORTE DETALLADO PREGUNTA POR PREGUNTA (TECNICAL REPORT)
+    function generateTechnicalReport() {
+      reportItemsContainer.innerHTML = '';
+
+      PREGUNTAS.forEach((q, idx) => {
+        const userAns = userAnswers[idx];
+        const isCorrect = userAns === q.correct;
+
+        const reportItem = document.createElement('div');
+        reportItem.className = "bg-white rounded-xl border border-slate-200 p-5 space-y-4 shadow-sm";
+
+        // Encabezado del ítem
+        let badgeStyle = "bg-rose-50 border-rose-200 text-rose-800";
+        let iconName = "x-circle";
+        let checkText = `Incorrecto (Marcó la opción: ${userAns || "Sin responder"})`;
+
+        if (isCorrect) {
+          badgeStyle = "bg-emerald-50 border-emerald-200 text-emerald-800";
+          iconName = "check-circle";
+          checkText = "Correcto";
+        } else if (userAns === null) {
+          badgeStyle = "bg-slate-100 border-slate-200 text-slate-500";
+          iconName = "help-circle";
+          checkText = "No respondida";
+        }
+
+        // Formatear texto de opciones para el informe detallado
+        let optionsListHtml = "";
+        q.options.forEach(opt => {
+          let optStyle = "text-slate-600";
+          let badgeOptStyle = "bg-slate-100 text-slate-700";
+
+          if (opt.key === q.correct) {
+            optStyle = "text-emerald-800 font-semibold";
+            badgeOptStyle = "bg-emerald-500 text-white";
+          } else if (opt.key === userAns) {
+            optStyle = "text-rose-800 font-semibold";
+            badgeOptStyle = "bg-rose-500 text-white";
+          }
+
+          optionsListHtml += `
+            <div class="flex items-start gap-2.5 text-xs ${optStyle}">
+              <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5 ${badgeOptStyle}">${opt.key}</span>
+              <span>${opt.text}</span>
+            </div>
+          `;
+        });
+
+        reportItem.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2">
+              <span class="bg-slate-100 text-slate-800 text-[10px] font-bold px-2 py-1 rounded">
+                Pregunta ${q.id}
+              </span>
+              <span class="text-xs text-slate-500 font-medium">${q.axis}</span>
+            </div>
+            
+            <span class="flex items-center gap-1 text-xs font-bold px-3 py-1 rounded-full border ${badgeStyle}">
+              <i data-lucide="${iconName}" class="w-3.5 h-3.5"></i>
+              ${checkText}
+            </span>
+          </div>
+          
+          <h4 class="font-bold text-slate-800 text-sm leading-relaxed">${q.question}</h4>
+          
+          <div class="space-y-2.5 bg-slate-50/50 p-4 rounded-lg border border-slate-100">
+            ${optionsListHtml}
+          </div>
+          
+          <div class="p-4 bg-blue-50/40 border border-blue-100 rounded-lg space-y-1.5">
+            <h5 class="text-xs font-bold text-blue-900 flex items-center gap-1">
+              <i data-lucide="book-open" class="w-3.5 h-3.5 text-blue-600"></i>
+              Sustento Teórico de la Respuesta (Perrenoud):
+            </h5>
+            <p class="text-xs text-blue-800 leading-relaxed">${q.explanation}</p>
+          </div>
+        `;
+
+        reportItemsContainer.appendChild(reportItem);
+      });
+    }
+
+    // ABANDONAR EL EXAMEN Y REINICIAR AL MENÚ PRINCIPAL
+    function abortQuiz() {
+      const confirmAbort = confirmAction("¿Está seguro de que desea abandonar el examen en curso? Todo el progreso actual se perderá de forma permanente.");
+      if (confirmAbort) {
+        restartApp();
+      }
+    }
+
+    // VOLVER A LA PANTALLA INICIAL
+    function restartApp() {
+      clearInterval(timerInterval);
+      currentMode = null;
+      currentQuestionIndex = 0;
+      userAnswers = Array(30).fill(null);
+      markedForReview = Array(30).fill(false);
+      isCheckedInPractice = Array(30).fill(false);
+
+      resultsContainer.classList.add('hidden');
+      quizPlayground.classList.add('hidden');
+      stickyNavbar.classList.add('hidden');
+      welcomeContainer.classList.remove('hidden');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+<script src="protect.js"></script>
+</body>
+
+</html>

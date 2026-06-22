@@ -1,0 +1,1800 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Ascenso de Categoría 2026| Bolivia</title>
+    <meta name="description" content="Simulador de Examen de Ascenso de Categoría para Maestras y Maestros de Bolivia.">
+
+    <style>
+        /* ==========================================================================
+           1. VARIABLES CSS (Design Tokens)
+           ========================================================================== */
+        :root {
+            /* Paleta de Colores Premium */
+            --primary-color: #0A2540;
+            --primary-light: #1A3C61;
+            --accent-color: #0070F3;
+            --accent-hover: #005bb5;
+            --success-color: #10B981;
+
+            --bg-body: #F4F6F9;
+            --bg-card: rgba(255, 255, 255, 0.92);
+
+            --text-main: #111827;
+            --text-muted: #4B5563;
+            --text-light: #F9FAFB;
+
+            /* Tipografía limpia (System Fonts) */
+            --font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+
+            /* Sombras suaves y elevaciones */
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-hover: 0 30px 40px -10px rgba(0, 0, 0, 0.25), 0 15px 20px -10px rgba(0, 0, 0, 0.15);
+
+            /* Bordes y Transiciones */
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --transition-normal: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-bounce: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+
+            /* Colores Orbes */
+            --color-pink: #EC4899;
+            --color-cyan: #06B6D4;
+            --color-purple: #8B5CF6;
+            --color-yellow: #EAB308;
+            --color-orange: #F97316;
+        }
+
+        /* ==========================================================================
+           2. RESET & BASE
+           ========================================================================== */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: transparent;
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* ==========================================================================
+           FONDO DINAMICO
+           ========================================================================== */
+        .dynamic-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -2;
+            overflow: hidden;
+            background: linear-gradient(-45deg, #0A2540, #1A3C61, #2c1a40, #0a3040);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .grid-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+            animation: moveGrid 20s linear infinite;
+            opacity: 0.6;
+        }
+
+        @keyframes moveGrid {
+            0% {
+                transform: translateY(0);
+            }
+
+            100% {
+                transform: translateY(40px);
+            }
+        }
+
+        .orbs {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            filter: blur(80px);
+            opacity: 0.5;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            animation: floatOrb 12s infinite ease-in-out alternate;
+        }
+
+        .orb-1 {
+            width: 350px;
+            height: 350px;
+            background: var(--color-pink);
+            top: -5%;
+            left: -5%;
+            animation-delay: 0s;
+        }
+
+        .orb-2 {
+            width: 400px;
+            height: 400px;
+            background: var(--color-cyan);
+            top: 50%;
+            left: 60%;
+            animation-delay: -2s;
+        }
+
+        .orb-3 {
+            width: 300px;
+            height: 300px;
+            background: var(--color-purple);
+            top: 30%;
+            left: 20%;
+            animation-delay: -4s;
+        }
+
+        .orb-4 {
+            width: 250px;
+            height: 250px;
+            background: var(--color-yellow);
+            top: 80%;
+            left: 10%;
+            animation-delay: -6s;
+        }
+
+        .orb-5 {
+            width: 350px;
+            height: 350px;
+            background: var(--color-orange);
+            top: 10%;
+            left: 60%;
+            animation-delay: -8s;
+        }
+
+        @keyframes floatOrb {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            50% {
+                transform: translate(50px, -50px) scale(1.1);
+            }
+
+            100% {
+                transform: translate(-30px, 30px) scale(0.9);
+            }
+        }
+
+        .lines {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .line {
+            position: absolute;
+            width: 2px;
+            height: 15vh;
+            background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.6), transparent);
+            animation: fallLine linear infinite;
+        }
+
+        @keyframes fallLine {
+            0% {
+                transform: translateY(-20vh);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 1;
+            }
+
+            90% {
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(120vh);
+                opacity: 0;
+            }
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            font-family: inherit;
+        }
+
+        /* Utilidad de Accesibilidad (Ocultar visualmente pero disponible para lectores de pantalla) */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+
+        /* ==========================================================================
+           3. PANTALLA DE BIENVENIDA (MODAL)
+           ========================================================================== */
+        #welcome-modal {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.6s ease-out, visibility 0.6s ease-out;
+        }
+
+        .modal-content {
+            text-align: center;
+            color: var(--text-light);
+            animation: slideUpFade 0.8s ease-out forwards;
+            padding: 2rem;
+            max-width: 500px;
+        }
+
+        .modal-icon svg {
+            width: 80px;
+            height: 80px;
+            fill: none;
+            stroke: var(--text-light);
+            stroke-width: 1.5;
+            margin-bottom: 1.5rem;
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        .modal-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 2rem;
+        }
+
+        .loader {
+            width: 48px;
+            height: 48px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-bottom-color: var(--text-light);
+            border-radius: 50%;
+            margin: 0 auto;
+            animation: spin 1s linear infinite;
+        }
+
+        /* Ocultar modal */
+        #welcome-modal.fade-out {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        /* ==========================================================================
+           4. BARRA SUPERIOR (HEADER)
+           ========================================================================== */
+        .main-header {
+            background: rgba(10, 37, 64, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            transition: box-shadow var(--transition-normal), padding var(--transition-normal), background var(--transition-normal);
+            padding: 1.2rem 0;
+        }
+
+        .main-header.scrolled {
+            box-shadow: var(--shadow-md);
+            padding: 0.8rem 0;
+        }
+
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-weight: 700;
+            font-size: 1.25rem;
+            letter-spacing: 0.5px;
+        }
+
+        .brand svg {
+            width: 32px;
+            height: 32px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+        }
+
+        .main-nav ul {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .main-nav a {
+            font-size: 0.95rem;
+            font-weight: 500;
+            position: relative;
+            padding: 0.5rem 0;
+            transition: color var(--transition-normal);
+            opacity: 0.9;
+        }
+
+        .main-nav a:hover,
+        .main-nav a:focus {
+            opacity: 1;
+            outline: none;
+        }
+
+        .main-nav a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0%;
+            height: 2px;
+            background-color: var(--accent-color);
+            transition: width var(--transition-normal);
+        }
+
+        .main-nav a:hover::after,
+        .main-nav a:focus::after {
+            width: 100%;
+        }
+
+        /* ==========================================================================
+           5. LAYOUT PRINCIPAL Y CABECERA DE CONTENIDO
+           ========================================================================== */
+        main {
+            flex: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem;
+            width: 100%;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            opacity: 0;
+            /* Para animación inicial */
+            transform: translateY(20px);
+        }
+
+        .section-title {
+            font-size: 2.2rem;
+            color: #FFFFFF;
+            margin-bottom: 0.5rem;
+            font-weight: 800;
+            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            animation: pulse 4s infinite;
+        }
+
+        .section-desc {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.9);
+            max-width: 600px;
+            margin: 0 auto;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Controles (Cuenta regresiva, Progreso y Buscador) */
+        .controls-wrapper {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        /* Tarjeta de Cuenta Regresiva */
+        .countdown-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: var(--radius-md);
+            padding: 1.2rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .countdown-header {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 0.8rem;
+            text-align: center;
+            font-size: 1.05rem;
+        }
+
+        .countdown-timer {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .time-box {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .time-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            line-height: 1.2;
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        .time-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .exam-info-badges {
+            display: flex;
+            justify-content: center;
+            gap: 0.8rem;
+            border-top: 1px solid rgba(0, 0, 0, 0.08);
+            padding-top: 0.8rem;
+        }
+
+        .badge {
+            background: rgba(0, 112, 243, 0.1);
+            color: var(--accent-color);
+            padding: 0.3rem 0.6rem;
+            border-radius: 99px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .badge.badge-success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+        }
+
+        .badge svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        /* Tarjeta de Progreso */
+        .progress-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.8rem;
+        }
+
+        .progress-title {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .progress-percentage {
+            font-weight: 700;
+            color: var(--success-color);
+            font-size: 1.2rem;
+            animation: pulse 2s infinite;
+        }
+
+        .progress-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background-color: #E5E7EB;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--success-color);
+            width: 0%;
+            /* Inicia en 0 para animar */
+            border-radius: 999px;
+            transition: width 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Buscador */
+        .search-container {
+            display: flex;
+            align-items: center;
+            position: relative;
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: var(--radius-md);
+            padding: 0 1.5rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: box-shadow var(--transition-normal), transform 0.3s;
+        }
+
+        .search-container:hover {
+            transform: translateY(-2px);
+        }
+
+        .search-container:focus-within {
+            box-shadow: 0 0 0 2px var(--accent-color);
+        }
+
+        .search-container svg {
+            width: 24px;
+            height: 24px;
+            stroke: var(--text-muted);
+            fill: none;
+            stroke-width: 2;
+        }
+
+        .search-input {
+            flex: 1;
+            border: none;
+            padding: 1.5rem 1rem;
+            font-size: 1.05rem;
+            background: transparent;
+            color: var(--text-main);
+            outline: none;
+        }
+
+        .search-input::placeholder {
+            color: #9CA3AF;
+        }
+
+        /* ==========================================================================
+           6. CUADRÍCULA DE TARJETAS (GRID)
+           ========================================================================== */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+
+        .doc-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            box-shadow: var(--shadow-md);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform var(--transition-bounce), box-shadow var(--transition-normal), background-color var(--transition-normal);
+            opacity: 0;
+            /* Para animación inicial */
+            transform: translateY(30px);
+        }
+
+        .doc-card:hover,
+        .doc-card:focus {
+            transform: translateY(-12px) scale(1.03);
+            box-shadow: var(--shadow-hover);
+            background: rgba(255, 255, 255, 0.98);
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Efecto Brillo deslizante (Shine effect) */
+        .doc-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(to right, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.4) 50%, rgba(255, 255, 255, 0) 100%);
+            transform: skewX(-20deg);
+            z-index: 1;
+            pointer-events: none;
+            transition: none;
+        }
+
+        .doc-card:hover::before {
+            animation: shine 1.2s ease;
+        }
+
+        /* Etiqueta de Categoría */
+        .card-category {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 0.3rem 0.8rem;
+            border-radius: 999px;
+            margin-bottom: 1.2rem;
+        }
+
+        .cat-normativa {
+            background-color: #E0F2FE;
+            color: #0284C7;
+        }
+
+        .cat-pedagogia {
+            background-color: #FEF3C7;
+            color: #D97706;
+        }
+
+        .card-icon-wrapper {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, rgba(0, 112, 243, 0.1), rgba(0, 112, 243, 0.02));
+            transition: background var(--transition-normal);
+        }
+
+        .doc-card:hover .card-icon-wrapper {
+            background: var(--accent-color);
+        }
+
+        .card-icon-wrapper svg {
+            width: 28px;
+            height: 28px;
+            stroke: var(--accent-color);
+            fill: none;
+            stroke-width: 1.5;
+            transition: stroke var(--transition-normal);
+        }
+
+        .doc-card:hover .card-icon-wrapper svg {
+            stroke: white;
+        }
+
+        .card-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.8rem;
+            line-height: 1.4;
+            transition: color var(--transition-normal);
+        }
+
+        .doc-card:hover .card-title {
+            color: var(--accent-color);
+        }
+
+        .card-desc {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* Ocultamiento para búsqueda dinámica */
+        .doc-card.hidden {
+            display: none;
+        }
+
+        /* ==========================================================================
+           7. MENÚ LATERAL (OFFCANVAS DRAWER)
+           ========================================================================== */
+        .drawer-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 37, 64, 0.4);
+            /* Backdrop overlay */
+            backdrop-filter: blur(2px);
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity var(--transition-normal), visibility var(--transition-normal);
+        }
+
+        .drawer-overlay.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .drawer {
+            position: fixed;
+            top: 0;
+            right: -450px;
+            width: 100%;
+            max-width: 450px;
+            height: 100vh;
+            background: var(--bg-card);
+            box-shadow: -10px 0 30px rgba(0, 0, 0, 0.1);
+            z-index: 2001;
+            display: flex;
+            flex-direction: column;
+            transition: right 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .drawer.open {
+            right: 0;
+        }
+
+        .drawer-header {
+            padding: 2rem;
+            border-bottom: 1px solid #E5E7EB;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            background: var(--bg-body);
+        }
+
+        .drawer-title-wrapper {
+            flex: 1;
+            padding-right: 1rem;
+        }
+
+        .drawer-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .drawer-subtitle {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .btn-close {
+            background: #E5E7EB;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-main);
+            transition: background var(--transition-normal), color var(--transition-normal);
+        }
+
+        .btn-close:hover,
+        .btn-close:focus {
+            background: #EF4444;
+            color: white;
+            outline: none;
+        }
+
+        .drawer-body {
+            padding: 2rem;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .drawer-options {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            width: 100%;
+            padding: 1.2rem;
+            border-radius: var(--radius-md);
+            font-size: 1.1rem;
+            font-weight: 600;
+            background: #F9FAFB;
+            border: 1px solid #E5E7EB;
+            color: var(--text-main);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), background var(--transition-normal), box-shadow var(--transition-normal);
+            position: relative;
+            overflow: hidden;
+            /* Para Ripple */
+            z-index: 1;
+        }
+
+        .action-btn svg {
+            width: 24px;
+            height: 24px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            transition: transform var(--transition-bounce);
+        }
+
+        .action-btn:hover,
+        .action-btn:focus {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.15);
+            outline: none;
+        }
+
+        .action-btn:hover svg {
+            transform: scale(1.2) rotate(-5deg);
+        }
+
+        .btn-read {
+            border-left: 4px solid #3B82F6;
+        }
+
+        .btn-read:hover {
+            background: #EFF6FF;
+            color: #1D4ED8;
+        }
+
+        .btn-sim {
+            border-left: 4px solid #10B981;
+        }
+
+        .btn-sim:hover {
+            background: #ECFDF5;
+            color: #047857;
+        }
+
+        .btn-stats {
+            border-left: 4px solid #8B5CF6;
+        }
+
+        .btn-stats:hover {
+            background: #F5F3FF;
+            color: #6D28D9;
+        }
+
+        /* ==========================================================================
+           8. ANIMACIONES GLOBALES (CLASES Y KEYFRAMES)
+           ========================================================================== */
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.05);
+                opacity: 0.8;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes shine {
+            100% {
+                left: 200%;
+            }
+        }
+
+        /* Partículas CSS (posicionamiento base) */
+        .particle {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10;
+            animation: particleAnim 1s ease-out forwards;
+        }
+
+        @keyframes particleAnim {
+            0% {
+                transform: scale(0) translateY(0);
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(1.5) translateY(-50px) translateX(calc(20px - 40px * var(--rand, 0.5)));
+                opacity: 0;
+            }
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes slideUpFade {
+            0% {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Clases de utilidad para revelar contenido al cargar la página */
+        .reveal-loaded {
+            animation: slideUpFade 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Efecto Ripple */
+        .ripple-effect {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.1);
+            transform: scale(0);
+            animation: rippleAnim 0.6s linear;
+            pointer-events: none;
+        }
+
+        @keyframes rippleAnim {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        /* ==========================================================================
+           9. FOOTER
+           ========================================================================== */
+        .main-footer {
+            background: rgba(10, 37, 64, 0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: rgba(255, 255, 255, 0.8);
+            text-align: center;
+            padding: 2rem 1rem;
+            margin-top: auto;
+            /* Empuja el footer al final usando flexbox en el body */
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            transition: background var(--transition-normal);
+        }
+
+        .main-footer:hover {
+            background: rgba(10, 37, 64, 0.95);
+        }
+
+        .main-footer p {
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-light);
+            animation: pulse 3s infinite;
+        }
+
+        .main-footer small {
+            font-size: 0.85rem;
+        }
+
+        /* ==========================================================================
+           10. RESPONSIVE DESIGN (Media Queries)
+           ========================================================================== */
+        @media (max-width: 992px) {
+            .controls-wrapper {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-nav {
+                display: none;
+                /* Simplificado para móviles en este alcance */
+            }
+
+            .section-title {
+                font-size: 1.8rem;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            main {
+                padding: 2rem 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dynamic-bg">
+        <div class="grid-overlay"></div>
+        <div class="orbs">
+            <div class="orb orb-1"></div>
+            <div class="orb orb-2"></div>
+            <div class="orb orb-3"></div>
+            <div class="orb orb-4"></div>
+            <div class="orb orb-5"></div>
+        </div>
+        <div class="lines"></div>
+    </div>
+
+    <!-- =======================================================================
+         PANTALLA DE BIENVENIDA (MODAL)
+         ======================================================================= -->
+    <div id="welcome-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-content">
+            <div class="modal-icon">
+                <!-- Icono de Graduación / Educación -->
+                <svg viewBox="0 0 24 24">
+                    <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                    <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                </svg>
+            </div>
+            <h1 id="modal-title" class="modal-title">Simulador de Examen de Ascenso de Categoría-2026</h1>
+            <p class="modal-subtitle">Más de 20 simuladores basados en la bibliografía oficial del Ministerio de
+                Educación.</p>
+            <div class="loader" aria-label="Cargando plataforma..."></div>
+        </div>
+    </div>
+
+    <!-- =======================================================================
+         BARRA SUPERIOR (HEADER)
+         ======================================================================= -->
+    <header class="main-header" id="main-header">
+        <div class="header-container">
+            <div class="brand">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 14l9-5-9-5-9 5 9 5z"></path>
+                    <path
+                        d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z">
+                    </path>
+                </svg>
+                <span>SIMULADOR DE ASCENSO DE CATEGORÍA-2026</span>
+            </div>
+            <nav class="main-nav" aria-label="Navegación principal">
+                <ul>
+                    <li><a href="#">Inicio</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- =======================================================================
+         CONTENIDO PRINCIPAL
+         ======================================================================= -->
+    <main>
+        <header class="section-header" id="hero-header">
+            <h2 class="section-title">Bibliografía Oficial para Maestras y Maestros</h2>
+            <p class="section-desc">Seleccione uno de los documentos oficiales para acceder a los simuladores
+                disponibles.</p>
+        </header>
+
+        <section class="controls-wrapper" id="controls">
+            <!-- Panel de Cuenta Regresiva -->
+            <article class="countdown-card">
+                <div class="countdown-header">Tiempo restante para el día del Examen de Ascenso 2026</div>
+                <div class="countdown-timer">
+                    <div class="time-box">
+                        <span class="time-value" id="cd-days">00</span>
+                        <span class="time-label">Días</span>
+                    </div>
+                    <div class="time-box">
+                        <span class="time-value" id="cd-hours">00</span>
+                        <span class="time-label">Hrs</span>
+                    </div>
+                    <div class="time-box">
+                        <span class="time-value" id="cd-minutes">00</span>
+                        <span class="time-label">Min</span>
+                    </div>
+                    <div class="time-box">
+                        <span class="time-value" id="cd-seconds">00</span>
+                        <span class="time-label">Seg</span>
+                    </div>
+                </div>
+                <div class="exam-info-badges">
+                    <span class="badge">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                        130 Min
+                    </span>
+                    <span class="badge badge-success">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                            <polyline points="10 9 9 9 8 9"></polyline>
+                        </svg>
+                        90 Preguntas
+                    </span>
+                </div>
+            </article>
+
+            <!-- Indicador de Progreso -->
+            <article class="progress-card">
+                <div class="progress-header">
+                    <span class="progress-title">Progreso General</span>
+                    <span class="progress-percentage">35%</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="progress-bar"></div>
+                </div>
+                <p class="progress-subtitle">7 de 20 simuladores completados</p>
+            </article>
+
+            <!-- Buscador en tiempo real -->
+            <div class="search-container">
+                <svg viewBox="0 0 24 24">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="search-input" class="search-input"
+                    placeholder="Buscar normativa o texto pedagógico..." aria-label="Buscar documento">
+            </div>
+        </section>
+
+        <!-- Cuadrícula de Tarjetas Dinámicas -->
+        <section class="cards-grid" id="cards-container">
+            <!-- Las tarjetas se generan vía JavaScript para mantener el HTML limpio y escalable, 
+                 pero aquí se incluyen directamente según los requerimientos para no usar BD -->
+
+            <!-- TARJETA 1 -->
+            <article class="doc-card" data-title="Reglamento del Escalafón Nacional DS 4688" data-link1="escalafon.html"
+                data-name1="Simulador escalafón" tabindex="0" role="button">
+                <span class="card-category cat-normativa">Normativa Básica</span>
+                <div class="card-icon-wrapper">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                </div>
+                <h3 class="card-title">Reglamento del Escalafón Nacional (DS 4688)</h3>
+                <p class="card-desc">Norma fundamental que regula el ingreso, permanencia y ascenso de categoría en la
+                    carrera docente boliviana.</p>
+            </article>
+
+            <!-- TARJETA 2 -->
+            <article class="doc-card" data-title="Reglamento de Faltas y Sanciones" data-link1="rs212414.html"
+                data-name1="Simulador Faltas y Sanciones" tabindex="0" role="button">
+                <span class="card-category cat-normativa">Normativa Básica</span>
+                <div class="card-icon-wrapper">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                </div>
+                <h3 class="card-title">Reglamento de Faltas y Sanciones</h3>
+                <p class="card-desc">Disposiciones disciplinarias para el personal docente y administrativo del Sistema
+                    Educativo Plurinacional.</p>
+            </article>
+
+            <!-- TARJETA 3 -->
+            <article class="doc-card" data-title="Protocolo de Prevención y Actuación"
+                data-link1="protocolo_violencia.html" data-name1="Simulador protocolo_Prevención" tabindex="0"
+                role="button">
+                <span class="card-category cat-normativa">Normativa Básica</span>
+                <div class="card-icon-wrapper">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    </svg>
+                </div>
+                <h3 class="card-title">Protocolo de Prevención y Actuación</h3>
+                <p class="card-desc">Estrategias y pasos formales para proteger la integridad de los estudiantes en
+                    unidades educativas.</p>
+            </article>
+
+            <!-- TARJETA 4 -->
+            <article class="doc-card" data-title="Guía de Identificación y Denuncia de Violencia Intrafamiliar"
+                data-link1="guia_vio_intra.html" data-name1="Simulador 1 Guía de Identificación y Denuncia "
+                data-link2="guia_vio_intra1.html" data-name2="Simulador 2 Guía de Identificación y Denuncia"
+                tabindex="0" role="button">
+                <span class="card-category cat-normativa">Normativa Básica</span>
+                <div class="card-icon-wrapper">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                </div>
+                <h3 class="card-title">Guía de Identificación y Denuncia de Violencia Intrafamiliar</h3>
+                <p class="card-desc">Rol del maestro frente a casos de violencia, marco normativo para la detección y
+                    derivación oportuna.</p>
+            </article>
+
+            <!-- TARJETA 5 -->
+            <article class="doc-card" data-title="Ley N.º 223 – Personas con Discapacidad" data-link1="ley223.html"
+                data-name1="Simulador Ley 223 Personas con discapacidad" tabindex="0" role="button">
+                <span class="card-category cat-normativa">Normativa Básica</span>
+                <div class="card-icon-wrapper">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M12 16v-4"></path>
+                        <path d="M12 8h.01"></path>
+                    </svg>
+                </div>
+                <h3 class="card-title">Ley N.º 223 – Personas con Discapacidad</h3>
+                <p class="card-desc">Marco legal que garantiza los derechos de las personas con discapacidad, incluyendo
+                    su acceso a la educación inclusiva.</p>
+            </article>
+
+            <!-- TARJETA 6 -->
+            <article class="doc-card"
+                data-title="Reglamento para el Fortalecimiento de la Educación Inclusiva Modalidad Indirecta"
+                data-link1="ed_inclu.html" data-name1="Simulador Fortalecimiento de la Educación Inclusiva Modalidad Indirecta
+                (2025)" tabindex="0" role="button">
+                <span class="card-category cat-normativa">Normativa Básica</span>
+                <div class="card-icon-wrapper">
+                    <svg viewBox="0 0 24 24">
+                        <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                        <polyline points="2 17 12 22 22 17"></polyline>
+                        <polyline points="2 12 12 17 22 12"></polyline>
+                    </svg>
+                </div>
+                <h3 class="card-title">Reglamento para la Educación Inclusiva (Modalidad Indirecta)</h3>
+                <p class="card-desc">Lineamientos para el apoyo técnico metodológico a estudiantes con barreras para el
+                    aprendizaje en unidades educativas regulares.</p>
+            </article>
+
+            <!-- TARJETA 7 -->
+            <article class="doc-card" data-title="Diseño, Desarrollo e Innovación del Currículum"
+                data-link1="1cap1_curri.html" data-name1="Curriculum_cap1" data-link2="1cap1_1curri.html"
+                data-name2="Curriculum_cap1.1" data-link3="2cap2_curri.html" data-name3="Curriculum_cap2"
+                data-link4="3cap3_curri.html" data-name4="Curriculum_cap3" data-link5="4cap4_curri.html"
+                data-name5="Curriculum_cap4" data-link6="5cap5_curri.html" data-name6="Curriculum_cap5"
+                data-link7="6cap6_curri.html" data-name7="Curriculum_cap6" tabindex="0" role="button">
+                <span class="card-category cat-pedagogia">Textos Pedagógicos</span>
+                <div class="card-icon-wrapper">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                    </svg>
+                </div>
+                <h3 class="card-title">Diseño, Desarrollo e Innovación del Currículum</h3>
+                <p class="card-desc">J. Gimeno Sacristán, R. Feito Alonso, P. Perrenoud. Fundamentos de la planificación
+                    curricular contemporánea.</p>
+            </article>
+
+            <!-- TARJETA 8 -->
+            <article class="doc-card" data-title="Estilos de Aprendizaje y Métodos" data-link1="cap1_est_apr.html"
+                data-name1="Simulador Capitulo 1" data-link2="cap2_est_apr.html" data-name2="Simulador capitulo 2"
+                data-link3="cap3_est_apr.html" data-name3="Simulador capitulo 3" data-link4="cap4_est_apr.html"
+                data-name4="Simulador capitulo 4" tabindex="0" role="button">
+                <span class="card-category cat-pedagogia">Textos Pedagógicos</span>
+                <div class="card-icon-wrapper">
+                    <svg viewBox="0 0 24 24">
+                        <polygon
+                            points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+                        </polygon>
+                    </svg>
+                </div>
+                <h3 class="card-title">Estilos de Aprendizaje y Métodos</h3>
+                <p class="card-desc">Diversidad metodológica y adaptaciones en el aula en función a las particularidades
+                    cognitivas del estudiante.</p>
+            </article>
+
+            <!-- TARJETA 9 -->
+            <article class="doc-card" data-title="Neurociencia y Neuroaprendizizaje" data-link1="neuroed.html"
+                data-name1="Simulador Neuroeducación" tabindex="0" role="button">
+                <span class="card-category cat-pedagogia">Textos Pedagógicos</span>
+                <div class="card-icon-wrapper">
+                    <!-- Icono Cerebro (Brain concept) -->
+                    <svg viewBox="0 0 24 24">
+                        <path
+                            d="M12 4c-3.3 0-6 2.7-6 6 0 1.6.6 3 1.6 4.1L6 18h12l-1.6-3.9c1-1.1 1.6-2.5 1.6-4.1 0-3.3-2.7-6-6-6z">
+                        </path>
+                        <path d="M12 4v4"></path>
+                        <path d="M8 8h8"></path>
+                    </svg>
+                </div>
+                <h3 class="card-title">Neurociencia y Neuroaprendizizaje</h3>
+                <p class="card-desc">Aportes del funcionamiento cerebral al proceso educativo. Atención, memoria y
+                    emociones en el aula.</p>
+            </article>
+
+            <!-- TARJETA 10 -->
+            <article class="doc-card" data-title="Innovación Educativa – UNESCO" data-link1="unesco_inno.html"
+                data-name1="Simulador Innovación Educativa" tabindex="0" role="button">
+                <span class="card-category cat-pedagogia">Textos Pedagógicos</span>
+                <div class="card-icon-wrapper">
+                    <svg viewBox="0 0 24 24">
+                        <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                        <line x1="8" y1="21" x2="16" y2="21"></line>
+                        <line x1="12" y1="17" x2="12" y2="21"></line>
+                    </svg>
+                </div>
+                <h3 class="card-title">Innovación Educativa – UNESCO</h3>
+                <p class="card-desc">Perspectivas globales sobre la transformación tecnológica y metodológica de la
+                    educación hacia el futuro.</p>
+            </article>
+        </section>
+    </main>
+
+    <!-- =======================================================================
+         MENÚ LATERAL (DRAWER)
+         ======================================================================= -->
+    <div class="drawer-overlay" id="drawer-overlay" aria-hidden="true"></div>
+    <aside class="drawer" id="drawer" role="dialog" aria-labelledby="drawer-title" aria-modal="true">
+        <div class="drawer-header">
+            <div class="drawer-title-wrapper">
+                <h3 class="drawer-title" id="drawer-title">Título del Documento</h3>
+                <span class="drawer-subtitle" id="drawer-category">Categoría</span>
+            </div>
+            <button class="btn-close" id="btn-close-drawer" aria-label="Cerrar panel">
+                <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        <div class="drawer-body">
+            <div class="drawer-options">
+                <a href="https://www.google.com" target="_blank" id="drawer-sim-1"
+                    class="action-btn btn-read ripple-target">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 20h9"></path>
+                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                    </svg>
+                    <span class="sim-label">Simulador 1</span>
+                </a>
+                <a href="https://www.google.com" target="_blank" id="drawer-sim-2"
+                    class="action-btn btn-sim ripple-target">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 20h9"></path>
+                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                    </svg>
+                    <span class="sim-label">Simulador 2</span>
+                </a>
+                <a href="https://www.google.com" target="_blank" id="drawer-sim-3"
+                    class="action-btn btn-stats ripple-target">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 20h9"></path>
+                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                    </svg>
+                    <span class="sim-label">Simulador 3</span>
+                </a>
+                <a href="https://www.google.com" target="_blank" id="drawer-sim-4"
+                    class="action-btn btn-read ripple-target" style="display: none;">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 20h9"></path>
+                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                    </svg>
+                    <span class="sim-label">Simulador 4</span>
+                </a>
+                <a href="https://www.google.com" target="_blank" id="drawer-sim-5"
+                    class="action-btn btn-sim ripple-target" style="display: none;">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 20h9"></path>
+                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                    </svg>
+                    <span class="sim-label">Simulador 5</span>
+                </a>
+                <a href="https://www.google.com" target="_blank" id="drawer-sim-6"
+                    class="action-btn btn-stats ripple-target" style="display: none;">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 20h9"></path>
+                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                    </svg>
+                    <span class="sim-label">Simulador 6</span>
+                </a>
+                <a href="https://www.google.com" target="_blank" id="drawer-sim-7"
+                    class="action-btn btn-read ripple-target" style="display: none;">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 20h9"></path>
+                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                    </svg>
+                    <span class="sim-label">Simulador 7</span>
+                </a>
+                <a href="https://www.google.com" target="_blank" id="drawer-sim-8"
+                    class="action-btn btn-sim ripple-target" style="display: none;">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 20h9"></path>
+                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                    </svg>
+                    <span class="sim-label">Simulador 8</span>
+                </a>
+                <a href="https://www.google.com" target="_blank" id="drawer-sim-9"
+                    class="action-btn btn-stats ripple-target" style="display: none;">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 20h9"></path>
+                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                    </svg>
+                    <span class="sim-label">Simulador 9</span>
+                </a>
+                <a href="https://www.google.com" target="_blank" id="drawer-sim-10"
+                    class="action-btn btn-read ripple-target" style="display: none;">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 20h9"></path>
+                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                    </svg>
+                    <span class="sim-label">Simulador 10</span>
+                </a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- =======================================================================
+         FOOTER
+         ======================================================================= -->
+    <footer class="main-footer">
+        <p>Camino hacia la Excelencia</p>
+        <small>Créditos: 67366949</small>
+    </footer>
+
+    <!-- =======================================================================
+         JAVASCRIPT VANILLA (ES6+)
+         ======================================================================= -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- 0. CUENTA REGRESIVA ---
+            const countdownDate = new Date('July 18, 2026 09:00:00').getTime();
+            const daysEl = document.getElementById('cd-days');
+            const hoursEl = document.getElementById('cd-hours');
+            const minutesEl = document.getElementById('cd-minutes');
+            const secondsEl = document.getElementById('cd-seconds');
+
+            const updateCountdown = () => {
+                const now = new Date().getTime();
+                const distance = countdownDate - now;
+
+                if (distance < 0) {
+                    if (daysEl) {
+                        document.querySelector('.countdown-timer').innerHTML = '<div class="time-value" style="font-size: 1.2rem; width:100%;">¡El examen ha comenzado!</div>';
+                    }
+                    return;
+                }
+
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+                if (daysEl) daysEl.textContent = days.toString().padStart(2, '0');
+                if (hoursEl) hoursEl.textContent = hours.toString().padStart(2, '0');
+                if (minutesEl) minutesEl.textContent = minutes.toString().padStart(2, '0');
+                if (secondsEl) secondsEl.textContent = seconds.toString().padStart(2, '0');
+            };
+
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+
+            // --- 1. GESTIÓN DEL MODAL DE BIENVENIDA ---
+            const welcomeModal = document.getElementById('welcome-modal');
+            const initDelay = 300; // 3 segundos especificados
+
+            setTimeout(() => {
+                welcomeModal.classList.add('fade-out');
+                // Revelar el contenido secuencialmente después del modal
+                setTimeout(revealContent, 400);
+                // Eliminar del DOM después de la transición por rendimiento y accesibilidad
+                setTimeout(() => welcomeModal.remove(), 600);
+            }, initDelay);
+
+
+            // --- 2. ANIMACIÓN DE ENTRADA Y BARRA DE PROGRESO ---
+            function revealContent() {
+                document.getElementById('hero-header').classList.add('reveal-loaded');
+                setTimeout(() => document.getElementById('controls').classList.add('reveal-loaded'), 200);
+
+                // Animar tarjetas de forma secuencial
+                const cards = document.querySelectorAll('.doc-card');
+                cards.forEach((card, index) => {
+                    setTimeout(() => {
+                        card.style.opacity = '1';
+                        card.style.transform = 'translateY(0)';
+                        // Restablecer estilos inline tras la animación para permitir hover effects
+                        setTimeout(() => {
+                            card.style.transition = 'transform var(--transition-bounce), box-shadow var(--transition-normal)';
+                        }, 500);
+                    }, 400 + (index * 80)); // Stagger effect
+                });
+
+                // Animar barra de progreso al 35%
+                setTimeout(() => {
+                    document.getElementById('progress-bar').style.width = '35%';
+                }, 800);
+            }
+
+
+            // --- 3. STICKY HEADER (Efecto sombra al hacer scroll) ---
+            const header = document.getElementById('main-header');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 10) {
+                    header.classList.add('scrolled');
+                } else {
+                    header.classList.remove('scrolled');
+                }
+            }, { passive: true }); // Optimización del listener
+
+
+            // --- 4. BUSCADOR EN TIEMPO REAL ---
+            const searchInput = document.getElementById('search-input');
+            const cards = document.querySelectorAll('.doc-card');
+
+            searchInput.addEventListener('input', (e) => {
+                const term = e.target.value.toLowerCase().trim();
+
+                cards.forEach(card => {
+                    // Buscar en el texto completo de la tarjeta
+                    const cardText = card.textContent.toLowerCase();
+                    if (cardText.includes(term)) {
+                        card.classList.remove('hidden');
+                        // Asegurar que si estaban ocultas recuperen su opacidad
+                        card.style.opacity = '1';
+                        card.style.transform = 'translateY(0)';
+                    } else {
+                        card.classList.add('hidden');
+                    }
+                });
+            });
+
+
+            // --- 5. LÓGICA DEL OFFCANVAS DRAWER ---
+            const drawer = document.getElementById('drawer');
+            const overlay = document.getElementById('drawer-overlay');
+            const btnCloseDrawer = document.getElementById('btn-close-drawer');
+            const drawerTitle = document.getElementById('drawer-title');
+            const drawerCategory = document.getElementById('drawer-category');
+
+            const drawerSims = [
+                document.getElementById('drawer-sim-1'),
+                document.getElementById('drawer-sim-2'),
+                document.getElementById('drawer-sim-3'),
+                document.getElementById('drawer-sim-4'),
+                document.getElementById('drawer-sim-5'),
+                document.getElementById('drawer-sim-6'),
+                document.getElementById('drawer-sim-7'),
+                document.getElementById('drawer-sim-8'),
+                document.getElementById('drawer-sim-9'),
+                document.getElementById('drawer-sim-10')
+            ];
+
+            let lastFocusedElement = null; // Para accesibilidad (retorno de foco)
+
+            const openDrawer = (title, category, sourceElement) => {
+                lastFocusedElement = sourceElement; // Guardamos el elemento que lo abrió
+                drawerTitle.textContent = title;
+                drawerCategory.textContent = category;
+
+                // Enlazar, nombrar y mostrar dinámicamente hasta 10 botones según data attributes
+                drawerSims.forEach((btn, index) => {
+                    const linkUrl = sourceElement.dataset[`link${index + 1}`];
+                    const linkName = sourceElement.dataset[`name${index + 1}`];
+
+                    if (linkUrl) {
+                        btn.href = linkUrl;
+
+                        // Actualizar el texto del label si se define data-nameX, si no usar "Simulador X"
+                        const labelSpan = btn.querySelector('.sim-label');
+                        if (labelSpan) {
+                            labelSpan.textContent = linkName ? linkName : `Simulador ${index + 1}`;
+                        }
+
+                        btn.style.display = 'flex'; // Usamos flex porque las action-btn lo son por defecto
+                    } else {
+                        btn.style.display = 'none';
+                    }
+                });
+
+                drawer.classList.add('open');
+                overlay.classList.add('visible');
+                drawer.setAttribute('aria-hidden', 'false');
+
+                // Bloquear scroll del body
+                document.body.style.overflow = 'hidden';
+
+                // Mover el foco al botón de cerrar por accesibilidad
+                setTimeout(() => btnCloseDrawer.focus(), 100);
+            };
+
+            const closeDrawer = () => {
+                drawer.classList.remove('open');
+                overlay.classList.remove('visible');
+                drawer.setAttribute('aria-hidden', 'true');
+
+                // Restaurar scroll
+                document.body.style.overflow = '';
+
+                // Restaurar foco al elemento originador
+                if (lastFocusedElement) {
+                    lastFocusedElement.focus();
+                }
+            };
+
+            // Asignar eventos de apertura a cada tarjeta
+            cards.forEach(card => {
+                const handler = (e) => {
+                    // Evitar activar si el click se propaga de manera no deseada
+                    const title = card.querySelector('.card-title').textContent;
+                    const category = card.querySelector('.card-category').textContent;
+                    openDrawer(title, category, card);
+                };
+
+                card.addEventListener('click', handler);
+                // Soporte para teclado (Enter o Espacio)
+                card.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handler(e);
+                    }
+                });
+            });
+
+            // Eventos de cierre
+            btnCloseDrawer.addEventListener('click', closeDrawer);
+            overlay.addEventListener('click', closeDrawer);
+
+            // Cerrar con tecla Escape
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && drawer.classList.contains('open')) {
+                    closeDrawer();
+                }
+            });
+
+
+            // --- 6. EFECTO RIPPLE PREMIUM PARA BOTONES DEL MENÚ LATERAL ---
+            const rippleTargets = document.querySelectorAll('.ripple-target');
+
+            rippleTargets.forEach(button => {
+                button.addEventListener('mousedown', function (e) {
+                    const rect = this.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+
+                    const circle = document.createElement('span');
+                    circle.classList.add('ripple-effect');
+
+                    // Asegurar que el círculo cubra todo el botón
+                    const diameter = Math.max(rect.width, rect.height);
+                    circle.style.width = circle.style.height = `${diameter}px`;
+                    circle.style.left = `${x - diameter / 2}px`;
+                    circle.style.top = `${y - diameter / 2}px`;
+
+                    this.appendChild(circle);
+
+                    // Remover del DOM después de la animación (0.6s)
+                    setTimeout(() => circle.remove(), 600);
+                });
+            });
+
+            // --- 7. PARTICULAS AL HACER HOVER EN TARJETAS ---
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function (e) {
+                    for (let i = 0; i < 6; i++) {
+                        createParticle(e.clientX, e.clientY, this);
+                    }
+                });
+            });
+
+            function createParticle(x, y, parent) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+
+                const rect = parent.getBoundingClientRect();
+                const relX = Math.random() * rect.width;
+                const relY = Math.random() * rect.height;
+
+                particle.style.left = `${relX}px`;
+                particle.style.top = `${relY}px`;
+                particle.style.setProperty('--rand', Math.random());
+
+                const colors = ['#EC4899', '#06B6D4', '#8B5CF6', '#EAB308', '#F97316'];
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+
+                parent.appendChild(particle);
+
+                setTimeout(() => {
+                    particle.remove();
+                }, 1000);
+            }
+
+            // --- 8. LINEAS VERTICALES ANIMADAS ---
+            const linesContainer = document.querySelector('.lines');
+            if (linesContainer) {
+                for (let i = 0; i < 20; i++) {
+                    const line = document.createElement('div');
+                    line.classList.add('line');
+                    line.style.left = `${Math.random() * 100}%`;
+                    line.style.animationDuration = `${Math.random() * 3 + 2}s`;
+                    line.style.animationDelay = `${Math.random() * 5}s`;
+                    linesContainer.appendChild(line);
+                }
+            }
+
+        });
+    </script>
+<script src="protect.js"></script>
+</body>
+
+</html>

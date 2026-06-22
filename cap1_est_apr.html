@@ -1,0 +1,1185 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Examen de Ascenso - Estilos y Métodos de Enseñanza</title>
+    <style>
+        /* ================= VARIABLES Y RESET ================= */
+        :root {
+            --primary: #1e3c72;
+            --primary-light: #2a5298;
+            --secondary: #f4f7f6;
+            --text-dark: #2c3e50;
+            --text-light: #606f7b;
+            --accent: #3498db;
+            --success: #27ae60;
+            --error: #e74c3c;
+            --warning: #f39c12;
+            --card-bg: #ffffff;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--secondary);
+            color: var(--text-dark);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* ================= HEADER ================= */
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-title h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .header-title p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .btn-inicio {
+            background: linear-gradient(to right, #00c6ff, #0072ff);
+            color: white;
+            text-decoration: none;
+            padding: 0.6rem 1.5rem;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 15px rgba(0, 198, 255, 0.4);
+            transition: var(--transition);
+            border: none;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .btn-inicio:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 198, 255, 0.6);
+        }
+
+        /* ================= NAVBAR (STICKY) ================= */
+        .sticky-nav {
+            position: sticky;
+            top: 0;
+            background: var(--card-bg);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            padding: 1rem 2rem;
+            align-items: center;
+            display: none;
+            /* Hidden on load */
+        }
+
+        .progress-container {
+            flex: 1;
+            margin: 0 2rem;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .stats-badge {
+            background: var(--secondary);
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* ================= MAIN CONTAINER ================= */
+        main {
+            flex: 1;
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+            display: flex;
+            gap: 2rem;
+        }
+
+        /* --- VIEWS --- */
+        .view-section {
+            display: none;
+            width: 100%;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .view-section.active {
+            display: flex;
+            gap: 2rem;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ================= LANDING PAGE ================= */
+        .landing-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 3rem;
+            box-shadow: var(--shadow);
+            text-align: center;
+            max-width: 800px;
+            margin: 2rem auto;
+        }
+
+        .landing-card h2 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            font-size: 2rem;
+        }
+
+        .mode-selection {
+            display: flex;
+            gap: 2rem;
+            margin-top: 2.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .mode-card {
+            flex: 1;
+            min-width: 250px;
+            padding: 2rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .mode-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(52, 152, 219, 0.15);
+        }
+
+        .mode-card h3 {
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+
+        /* ================= QUIZ AREA ================= */
+        .quiz-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .premium-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 2.5rem;
+            box-shadow: var(--shadow);
+            border-top: 4px solid var(--primary);
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 500;
+            margin-bottom: 2rem;
+            color: var(--text-dark);
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .option-btn {
+            background: var(--secondary);
+            border: 2px solid transparent;
+            padding: 1.2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            text-align: left;
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .option-letter {
+            background: var(--card-bg);
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .option-btn:hover:not(.disabled) {
+            background: #e2e8f0;
+            border-color: #cbd5e1;
+        }
+
+        .option-btn.selected {
+            background: rgba(52, 152, 219, 0.1);
+            border-color: var(--accent);
+        }
+
+        .option-btn.correct {
+            background: rgba(39, 174, 96, 0.1);
+            border-color: var(--success);
+        }
+
+        .option-btn.wrong {
+            background: rgba(231, 76, 60, 0.1);
+            border-color: var(--error);
+        }
+
+        .option-btn.disabled {
+            cursor: default;
+            opacity: 0.8;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            border: none;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--text-light);
+            color: var(--text-light);
+        }
+
+        .btn-outline:hover {
+            background: var(--secondary);
+            color: var(--text-dark);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(30, 60, 114, 0.3);
+        }
+
+        .btn-mark {
+            background: transparent;
+            border: 2px solid var(--warning);
+            color: var(--warning);
+        }
+
+        .btn-mark.marked {
+            background: var(--warning);
+            color: white;
+        }
+
+        /* Feedback Panel */
+        .feedback-panel {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            border-radius: 8px;
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .feedback-panel.show {
+            display: block;
+        }
+
+        .feedback-panel.success {
+            background: rgba(39, 174, 96, 0.1);
+            border-left: 4px solid var(--success);
+        }
+
+        .feedback-panel.error {
+            background: rgba(231, 76, 60, 0.1);
+            border-left: 4px solid var(--error);
+        }
+
+        .feedback-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        /* ================= SIDEBAR ================= */
+        .sidebar {
+            width: 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .sidebar-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .sidebar-title {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #e2e8f0;
+            color: var(--primary);
+        }
+
+        .grid-questions {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+
+        .grid-btn {
+            aspect-ratio: 1;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            background: var(--secondary);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        .grid-btn:hover {
+            background: #cbd5e1;
+        }
+
+        .grid-btn.current {
+            border: 2px solid var(--primary);
+            transform: scale(1.1);
+        }
+
+        .grid-btn.answered {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .grid-btn.marked {
+            border: 3px solid var(--warning);
+        }
+
+        /* Specific status for practice mode */
+        .grid-btn.correct-ans {
+            background: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+
+        .grid-btn.wrong-ans {
+            background: var(--error);
+            color: white;
+            border-color: var(--error);
+        }
+
+        /* ================= RESULTS VIEW ================= */
+        .results-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .chart-container {
+            width: 200px;
+            margin: 0 auto 1.5rem;
+            position: relative;
+        }
+
+        .circular-chart {
+            display: block;
+            margin: 0 auto;
+            max-width: 80%;
+            max-height: 250px;
+        }
+
+        .circle-bg {
+            fill: none;
+            stroke: #eee;
+            stroke-width: 3.8;
+        }
+
+        .circle {
+            fill: none;
+            stroke-width: 2.8;
+            stroke-linecap: round;
+            transition: stroke-dasharray 1s ease-out;
+        }
+
+        .circular-chart.aprobado .circle {
+            stroke: var(--success);
+        }
+
+        .circular-chart.reprobado .circle {
+            stroke: var(--error);
+        }
+
+        .percentage {
+            fill: var(--text-dark);
+            font-family: sans-serif;
+            font-size: 0.5em;
+            text-anchor: middle;
+            font-weight: bold;
+        }
+
+        .result-status {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .status-aprobado {
+            color: var(--success);
+        }
+
+        .status-reprobado {
+            color: var(--error);
+        }
+
+        .detailed-report {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .report-item {
+            border-left: 5px solid;
+            padding: 1.5rem;
+            background: var(--card-bg);
+            border-radius: 0 8px 8px 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .report-item.correct {
+            border-color: var(--success);
+        }
+
+        .report-item.incorrect {
+            border-color: var(--error);
+        }
+
+        .report-item.omitted {
+            border-color: var(--warning);
+        }
+
+        .report-q-text {
+            font-weight: 600;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .report-ans {
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .report-ans strong {
+            color: var(--text-dark);
+        }
+
+        .report-feedback {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px dashed #cbd5e1;
+            font-style: italic;
+            color: #555;
+            font-size: 0.95rem;
+        }
+
+        /* ================= FOOTER ================= */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-top: auto;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .view-section.active {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                order: -1;
+                /* Sidebar on top for mobile */
+            }
+
+            .grid-questions {
+                grid-template-columns: repeat(10, 1fr);
+            }
+
+            header {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .grid-questions {
+                grid-template-columns: repeat(5, 1fr);
+            }
+
+            .sticky-nav {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            .progress-container {
+                margin: 0.5rem 0;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Encabezado -->
+    <header>
+        <div class="header-title">
+            <h1>Estilos de aprendizaje y métodos de enseñanza (J.M. Sáez López)</h1>
+            <p>Capítulo 1: "Estilos de aprendizaje, escuela y posmodernidad" </p>
+        </div>
+        <a href="index.html" class="btn-inicio">INICIO</a>
+    </header>
+
+    <!-- Navegación pegajosa (oculta en inicio) -->
+    <div class="sticky-nav" id="stickyNav">
+        <div class="stats-badge" id="navInfo">
+            <span>Pregunta <span id="currentQNum">1</span>/20</span>
+        </div>
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+        </div>
+        <div class="stats-badge" id="timerBadge" style="display:none;">
+            ⏱️ <span id="timerText">20:00</span>
+        </div>
+    </div>
+
+    <!-- Contenedor Principal -->
+    <main>
+
+        <!-- VISTA 1: INICIO Y SELECCIÓN DE MODO -->
+        <section class="view-section active" id="viewLanding">
+            <div class="landing-card" style="width: 100%;">
+                <h2>Simulador Capítulo 1: "Estilos de aprendizaje, escuela y posmodernidad"</h2>
+                <p>Este simulador contiene 20 preguntas de alto nivel basadas en el capítulo 1: "Estilos de aprendizaje,
+                    escuela y posmodernidad" del autor José Manuel Sáez López. Selecciona la modalidad para comenzar.
+                </p>
+
+                <div class="mode-selection">
+                    <div class="mode-card" onclick="startQuiz('practice')">
+                        <h3>📚 Modo Práctica</h3>
+                        <p>Ideal para estudiar. Recibirás retroalimentación inmediata, explicaciones técnicas por cada
+                            pregunta y sin límite de tiempo.</p>
+                    </div>
+                    <div class="mode-card" onclick="startQuiz('exam')">
+                        <h3>⏱️ Modo Simulacro</h3>
+                        <p>Evaluación formal. Cuentas con 20 minutos. No sabrás las respuestas hasta el final. Podrás
+                            marcar preguntas para revisión.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VISTA 2: CUESTIONARIO -->
+        <section class="view-section" id="viewQuiz">
+            <div class="quiz-content">
+                <div class="premium-card">
+                    <div class="question-text" id="questionText">Cargando pregunta...</div>
+                    <div class="options-grid" id="optionsContainer">
+                        <!-- Opciones dinámicas -->
+                    </div>
+
+                    <!-- Feedback panel (Solo Práctica o al final) -->
+                    <div class="feedback-panel" id="feedbackPanel">
+                        <div class="feedback-title" id="feedbackTitle"></div>
+                        <div id="feedbackText"></div>
+                    </div>
+                </div>
+
+                <!-- Controles -->
+                <div class="controls">
+                    <button class="btn btn-outline" id="btnPrev" onclick="navQuestion(-1)">Anterior</button>
+                    <button class="btn btn-mark" id="btnMark" onclick="toggleMark()">⭐ Marcar para revisión</button>
+                    <!-- El botón Comprobar solo aparece en modo Práctica -->
+                    <button class="btn btn-primary" id="btnCheck" style="display:none;"
+                        onclick="checkPracticeAnswer()">Comprobar Respuesta</button>
+                    <button class="btn btn-primary" id="btnNext" onclick="navQuestion(1)">Siguiente</button>
+                </div>
+            </div>
+
+            <!-- Panel Lateral (Sidebar) -->
+            <div class="sidebar">
+                <div class="sidebar-card">
+                    <div class="sidebar-title">Panel de Navegación</div>
+                    <div class="grid-questions" id="gridQuestions">
+                        <!-- Botones generados dinámicamente -->
+                    </div>
+                </div>
+                <div class="sidebar-card">
+                    <div class="sidebar-title">Acciones</div>
+                    <button class="btn btn-primary" style="width: 100%;" onclick="confirmFinish()">Finalizar
+                        Prueba</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- VISTA 3: RESULTADOS -->
+        <section class="view-section" id="viewResults">
+            <div class="premium-card" style="width: 100%;">
+                <div class="results-header">
+                    <h2>Reporte de Evaluación</h2>
+                    <p>Análisis detallado de tu desempeño interactivo.</p>
+
+                    <div class="chart-container">
+                        <svg viewBox="0 0 36 36" class="circular-chart" id="resultChart">
+                            <path class="circle-bg" d="M18 2.0845
+                                a 15.9155 15.9155 0 0 1 0 31.831
+                                a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            <path class="circle" id="resultCirclePath" stroke-dasharray="0, 100" d="M18 2.0845
+                                a 15.9155 15.9155 0 0 1 0 31.831
+                                a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            <text x="18" y="20.35" class="percentage" id="resultPercentage">0%</text>
+                        </svg>
+                    </div>
+
+                    <div class="result-status" id="resultStatusText">--</div>
+                    <p id="resultSummary" style="margin-top: 10px; color: var(--text-light);"></p>
+                </div>
+
+                <h3 style="margin: 2rem 0 1rem; color: var(--primary);">Revisión Detallada</h3>
+                <div class="detailed-report" id="detailedReportContainer">
+                    <!-- Reportes dinámicos -->
+                </div>
+
+                <div style="text-align: center; margin-top: 3rem;">
+                    <button class="btn btn-primary" onclick="location.reload()">Volver a Intentar</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Pie de página -->
+    <footer>
+        <p>Créditos: camino hacia la excelencia-67366949</p>
+    </footer>
+
+    <!-- LÓGICA JAVASCRIPT -->
+    <script>
+        // ================= DATOS DE LAS PREGUNTAS =================
+        const sourceQuestions = [
+            {
+                q: "Según la teoría del Aprendizaje por Ensayo Error de Thorndike, ¿cuál de las siguientes leyes establece que 'el efecto o consecuencia decide el destino de su aprendizaje'?",
+                options: ["Ley de preparación", "Ley de asimilación", "Ley de efecto", "Ley del ejercicio"],
+                correct: "Ley de efecto",
+                feedback: "Thorndike propagó la 'Ley de efecto', que indica que las consecuencias y los efectos deciden el destino del aprendizaje fortaleciendo o debilitando los vínculos."
+            },
+            {
+                q: "¿Qué tipo de aprendizaje se define como un cambio en el comportamiento resultante de un evento, y cuyos registros de memoria se integran junto con la memoria perceptiva y semántica?",
+                options: ["Aprendizaje episódico", "Impronta", "Enculturación", "Aprendizaje tangencial"],
+                correct: "Aprendizaje episódico",
+                feedback: "El aprendizaje episódico se basa en eventos específicos (ej. miedo tras la mordida de un perro) y se almacena en la memoria episódica explícita."
+            },
+            {
+                q: "Cuando los estudiantes se autoeducan sistemáticamente sobre un tema porque interactúan en un contexto que disfrutan (ej. aprender a tocar un instrumento tras jugar un videojuego musical), se hace referencia al:",
+                options: ["Aprendizaje tangencial", "Aprendizaje formal", "Aprendizaje asincrónico", "Imprinting"],
+                correct: "Aprendizaje tangencial",
+                feedback: "El aprendizaje tangencial ocurre cuando las personas se autoeducan al interactuar en un contexto que disfrutan y les motiva."
+            },
+            {
+                q: "Según la taxonomía de Bloom del dominio cognitivo, ¿qué nivel implica desglosar los materiales informativos en sus partes, comprender la estructura e identificar motivos o causas para desarrollar conclusiones divergentes?",
+                options: ["Síntesis", "Comprensión", "Evaluación", "Análisis"],
+                correct: "Análisis",
+                feedback: "El análisis implica el desglose de los materiales para examinar y entender su estructura organizativa y deducir inferencias o causas."
+            },
+            {
+                q: "Un estudiante está aprendiendo a configurar y mover las piezas de ajedrez correctamente en el tablero. Según los dominios del aprendizaje de Bloom, el desarrollo de esta habilidad de ejecución requiere práctica y pertenece al:",
+                options: ["Dominio afectivo", "Dominio metacognitivo", "Dominio psicomotor", "Dominio cognitivo"],
+                correct: "Dominio psicomotor",
+                feedback: "El dominio psicomotor incluye el movimiento físico, coordinación y habilidades motoras, medidas en términos de precisión o técnica en ejecución."
+            },
+            {
+                q: "En el diseño de objetivos de aprendizaje mediante el acrónimo S-K-A, ¿qué aspecto responde a la pregunta: '¿Cuáles serán las opiniones de los estudiantes sobre el tema del curso en el momento en que se complete?'?",
+                options: ["Knowledge (Conocimiento)", "Skills (Habilidades)", "Abilities (Capacidades)", "Attitudes (Actitudes)"],
+                correct: "Attitudes (Actitudes)",
+                feedback: "La letra 'A' en S-K-A refiere a Actitudes (Attitudes), y se centra en las opiniones, valores y perspectivas de los estudiantes."
+            },
+            {
+                q: "Dentro del modelo de Kolb, ¿qué estilo de aprendizaje caracteriza a los estudiantes que combinan el concepto abstracto con la experimentación activa, destacando en situaciones técnicas con más de una respuesta y mostrando menos interés por los aspectos emotivos?",
+                options: ["Divergentes", "Asimiladores", "Convergentes", "Acomodadores"],
+                correct: "Convergentes",
+                feedback: "Los convergentes poseen pensamiento abstracto, procesan la información de forma activa, y destacan en aplicaciones prácticas e ingeniería."
+            },
+            {
+                q: "Según Kolb, si un estudiante tiene un componente excesivo del estilo 'Asimilador' y carece de equilibrio, corre el riesgo principal de:",
+                options: ["Construir 'castillos en el aire' y ser incapaz de aplicar sus conocimientos en situaciones prácticas.", "Actuar de forma impulsiva saltando a la acción antes de pensar.", "Asumir riesgos excesivos dejándose llevar por la intuición y el ensayo/error.", "Centrarse demasiado en las emociones y las relaciones personales abandonando la lógica."],
+                correct: "Construir 'castillos en el aire' y ser incapaz de aplicar sus conocimientos en situaciones prácticas.",
+                feedback: "Los asimiladores priorizan los modelos teóricos; si este componente es excesivo, pueden desconectarse de la aplicación práctica real."
+            },
+            {
+                q: "Para favorecer el aprendizaje en los distintos estilos (Activo, Reflexivo, Teórico y Pragmático), ¿qué técnica didáctica es recomendada por propiciar acercamientos creativos, desinhibición y análisis desde diferentes roles o puntos de vista?",
+                options: ["Lluvia de ideas", "Exposición magistral", "Juego de roles", "Método de proyectos"],
+                correct: "Juego de roles",
+                feedback: "El juego de roles permite resolver problemas desde distintos puntos de vista, motivando y propiciando la desinhibición; favorece a los cuatro estilos de Kolb."
+            },
+            {
+                q: "En función de las preferencias de los estudiantes, aquellos aprendices que tienden a memorizar hechos fácilmente, prefieren métodos bien establecidos y son pacientes y cuidadosos con los detalles, se clasifican como:",
+                options: ["Estudiantes reflexivos", "Estudiantes globales", "Aprendices intuitivos", "Aprendices sensoriales"],
+                correct: "Aprendices sensoriales",
+                feedback: "Los estudiantes sensoriales tienden a aprender hechos, resuelven problemas por métodos establecidos, son detallistas y no les gustan las sorpresas."
+            },
+            {
+                q: "En la técnica de aprendizaje cooperativo 'Jigsaw' o Puzle, ¿qué acción deben realizar los estudiantes inmediatamente después de culminar su trabajo en los 'grupos de expertos'?",
+                options: ["Recibir tutorización directa y exclusiva del profesor.", "Formar grupos de trabajo iniciales para elegir los temas.", "Realizar una evaluación y calificación individual escrita.", "Retornar al grupo original o base para presentar y enseñar a sus compañeros la información recopilada."],
+                correct: "Retornar al grupo original o base para presentar y enseñar a sus compañeros la información recopilada.",
+                feedback: "Tras especializarse en los grupos de expertos, los alumnos retornan a su grupo rompecabezas para enseñar a sus pares su porción del contenido."
+            },
+            {
+                q: "En el marco del Aprendizaje Basado en Problemas (ABP), ¿cómo se define el rol inicial del 'problema' planteado al estudiante?",
+                options: ["Como una evaluación sumativa al final del proceso de enseñanza tradicional.", "Como un estímulo inicial y marco abierto que incentiva el proceso indagador y la adquisición de conocimientos básicos.", "Como un ejercicio de memorización que consolida la lección magistral dictada previamente.", "Como un proyecto cerrado donde el profesor dicta estrictamente cada paso y recurso a consultar."],
+                correct: "Como un estímulo inicial y marco abierto que incentiva el proceso indagador y la adquisición de conocimientos básicos.",
+                feedback: "El ABP utiliza un problema abierto y motivador como estímulo inicial (punto de partida) para desencadenar el aprendizaje autodirigido y la integración de saberes."
+            },
+            {
+                q: "De Miguel (2006) clasifica el Método de Caso en tres modelos en razón de sus propósitos. ¿Cuál de las siguientes opciones NO corresponde a uno de esos modelos?",
+                options: ["Centrado en el análisis de soluciones tomadas por expertos.", "Centrado en la validación de hipótesis empíricas mediante experimentación en laboratorio.", "Centrado en la aplicación de principios, normas y legislación para cada caso.", "Centrado en el entrenamiento y resolución considerando la singularidad y complejidad del contexto."],
+                correct: "Centrado en la validación de hipótesis empíricas mediante experimentación en laboratorio.",
+                feedback: "Los modelos de De Miguel se centran en: análisis de expertos, aplicación de principios legales, y entrenamiento resolutivo ante la complejidad, no en experimentación de laboratorio."
+            },
+            {
+                q: "Al implementar el Aprendizaje Basado en Problemas (ABP) en aulas acostumbradas a enfoques tradicionales, la dificultad principal más frecuente reportada por los estudiantes es:",
+                options: ["El rechazo a la tecnología y recursos digitales.", "La frustración con el aprendizaje auto-dirigido, demandando mayor explicación estructurada y dirigida.", "La competencia desleal y falta de compañerismo en las calificaciones.", "El exceso de memorización requerida para superar el problema inicial."],
+                correct: "La frustración con el aprendizaje auto-dirigido, demandando mayor explicación estructurada y dirigida.",
+                feedback: "Los estudiantes a menudo expresan dificultades con el aprendizaje autodirigido propio del ABP debido a que están acostumbrados al dirigismo de la educación tradicional."
+            },
+            {
+                q: "En dinámicas de aprendizaje cooperativo puede surgir el denominado 'Efecto Gandul'. ¿A qué fenómeno conductual hace referencia este concepto?",
+                options: ["A que los estudiantes muy motivados aprenden y trabajan en exceso, rezagando al resto.", "A que los alumnos se frustran al no comprender las directrices y abandonan la tarea.", "A que se lleva a cabo un acercamiento meramente individualista sin interacción social.", "A que los sujetos se distribuyen la tarea de grupo para trabajar menos de lo que harían individualmente."],
+                correct: "A que los sujetos se distribuyen la tarea de grupo para trabajar menos de lo que harían individualmente.",
+                feedback: "El 'Efecto Gandul' ocurre cuando los integrantes dividen el trabajo grupal con la intención de realizar menos esfuerzo (no hacerla completa) comparado a si trabajaran solos."
+            },
+            {
+                q: "A la hora de definir el Método de Proyectos, W.H. Kilpatrick lo conceptualizó históricamente como:",
+                options: ["Una revelación sistemática de contenidos teóricos por el docente para verificar hipótesis.", "Una actividad intencional realizada con compromiso (de corazón) y desarrollada colectivamente.", "Un programa acumulativo en pequeños pasos para evitar el fracaso en el aprendizaje.", "Un estudio de casos hipotéticos para inferir conclusiones abstractas en filosofía."],
+                correct: "Una actividad intencional realizada con compromiso (de corazón) y desarrollada colectivamente.",
+                feedback: "Kilpatrick definió el proyecto didáctico como 'Una actividad intencional realizada con compromiso (de corazón) y desarrollada colectivamente'."
+            },
+            {
+                q: "Aquel aprendizaje que surge en respuesta a la diversidad entre materias, contenidos, métodos y estudiantes, buscando intencionalmente rebasar los límites estrictos de las disciplinas académicas tradicionales, se denomina:",
+                options: ["Aprendizaje Episódico", "Aprendizaje Tangencial", "Aprendizaje Transversal e Integrado", "Aprendizaje Impronta"],
+                correct: "Aprendizaje Transversal e Integrado",
+                feedback: "El Aprendizaje Transversal e Integrado busca conexiones, rebasa los límites de las materias tradicionales y da respuesta a la diversidad curricular."
+            },
+            {
+                q: "Según Panitz (2001), ¿cuál es una diferencia estructural profunda entre el 'Aprendizaje Colaborativo' y el 'Aprendizaje Cooperativo'?",
+                options: ["El cooperativo es virtual y el colaborativo es presencial y físico.", "El cooperativo carece de metas y recompensas grupales, a diferencia del colaborativo.", "En el colaborativo los estudiantes diseñan la estructura y decisiones de su aprendizaje; en el cooperativo el profesor mantiene un mayor control de dicha estructura.", "El colaborativo penaliza el trabajo en equipo; el cooperativo premia la sumisión metodológica."],
+                correct: "En el colaborativo los estudiantes diseñan la estructura y decisiones de su aprendizaje; en el cooperativo el profesor mantiene un mayor control de dicha estructura.",
+                feedback: "Panitz (2001) destaca que el colaborativo requiere mayor autonomía del estudiante en el diseño de interacciones, mientras que el cooperativo es más estructurado por el profesor."
+            },
+            {
+                q: "El método de enseñanza denominado 'Aprendizaje Programado', basado en fortalecer enlaces de estímulo-respuesta a través de unidades pequeñas y retroalimentación controlada, tiene su fundamento original en:",
+                options: ["El Constructivismo de Vygotsky", "El Condicionamiento Operante de Skinner", "El Aprendizaje Observacional de Bandura", "La Teoría Gestalt de Kohler"],
+                correct: "El Condicionamiento Operante de Skinner",
+                feedback: "Inventada por Skinner, esta metodología aplica principios del conductismo (condicionamiento operante) moldeando el comportamiento con recompensas sistemáticas."
+            },
+            {
+                q: "Entre las condiciones para un aprendizaje efectivo, se señala que la repetición o ejercicio no producirán aprendizaje a menos que ocurra un 'nuevo patrón'. Esta reestructuración cognitiva de la experiencia está categorizada bajo la condición de:",
+                options: ["Seguridad psicológica", "Experimentación empírica", "Retroalimentación formativa", "Pertenencia y configuración"],
+                correct: "Pertenencia y configuración",
+                feedback: "Esta condición indica que el aprendizaje es, en esencia, una reestructuración de la experiencia percibiendo nuevas relaciones (patrones). Sin esa configuración, la mera repetición no resulta en aprendizaje."
+            }
+        ];
+
+        // ================= ESTADO DE LA APLICACIÓN =================
+        let quizData = [];
+        let currentMode = ''; // 'practice' or 'exam'
+        let currentIndex = 0;
+        let answers = []; // Stores user selections
+        let checked = []; // Stores boolean if question was checked (practice mode)
+        let marked = new Set(); // Set of indexes
+        let timerInterval;
+        let timeLeft = 1200; // 20 minutes in seconds
+
+        // ================= UTILIDADES =================
+        function shuffleArray(array) {
+            let curId = array.length, randomId;
+            while (0 !== curId) {
+                randomId = Math.floor(Math.random() * curId);
+                curId -= 1;
+                let tmp = array[curId];
+                array[curId] = array[randomId];
+                array[randomId] = tmp;
+            }
+            return array;
+        }
+
+        function initQuizData() {
+            // Clonar y barajar preguntas
+            let data = JSON.parse(JSON.stringify(sourceQuestions));
+            data = shuffleArray(data);
+
+            // Barajar opciones y registrar index de respuesta correcta
+            data.forEach(q => {
+                let options = JSON.parse(JSON.stringify(q.options));
+                options = shuffleArray(options);
+                q.options = options;
+            });
+            return data;
+        }
+
+        function formatTime(seconds) {
+            const m = Math.floor(seconds / 60);
+            const s = seconds % 60;
+            return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+        }
+
+        // ================= FLUJO PRINCIPAL =================
+        function startQuiz(mode) {
+            currentMode = mode;
+            quizData = initQuizData();
+            answers = new Array(quizData.length).fill(null);
+            checked = new Array(quizData.length).fill(false);
+            marked.clear();
+            currentIndex = 0;
+
+            // DOM Updates
+            document.getElementById('viewLanding').classList.remove('active');
+            document.getElementById('viewQuiz').classList.add('active');
+            document.getElementById('stickyNav').style.display = 'flex';
+
+            buildSidebar();
+
+            if (mode === 'exam') {
+                timeLeft = 1200;
+                document.getElementById('timerBadge').style.display = 'flex';
+                document.getElementById('btnCheck').style.display = 'none';
+                startTimer();
+            } else {
+                document.getElementById('timerBadge').style.display = 'none';
+                document.getElementById('btnCheck').style.display = 'inline-block';
+            }
+
+            renderQuestion();
+        }
+
+        function startTimer() {
+            const timerText = document.getElementById('timerText');
+            timerText.innerText = formatTime(timeLeft);
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerText.innerText = formatTime(timeLeft);
+
+                // Color warning when < 3 mins
+                if (timeLeft <= 180) {
+                    timerText.style.color = 'var(--error)';
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    alert("¡Tiempo agotado! Tu prueba será enviada automáticamente.");
+                    finishExam(true); // force finish
+                }
+            }, 1000);
+        }
+
+        function buildSidebar() {
+            const grid = document.getElementById('gridQuestions');
+            grid.innerHTML = '';
+            for (let i = 0; i < quizData.length; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'grid-btn';
+                btn.id = `gridBtn-${i}`;
+                btn.innerText = i + 1;
+                btn.onclick = () => goToQuestion(i);
+                grid.appendChild(btn);
+            }
+        }
+
+        function updateSidebar() {
+            for (let i = 0; i < quizData.length; i++) {
+                const btn = document.getElementById(`gridBtn-${i}`);
+                btn.className = 'grid-btn';
+
+                if (i === currentIndex) btn.classList.add('current');
+
+                if (currentMode === 'practice' && checked[i]) {
+                    // Si ya se comprobó en modo práctica, mostrar si acertó o falló
+                    if (answers[i] === quizData[i].correct) {
+                        btn.classList.add('correct-ans');
+                    } else {
+                        btn.classList.add('wrong-ans');
+                    }
+                } else if (answers[i] !== null) {
+                    btn.classList.add('answered');
+                }
+
+                if (marked.has(i)) btn.classList.add('marked');
+            }
+        }
+
+        function updateProgress() {
+            const answeredCount = answers.filter(a => a !== null).length;
+            const percentage = (answeredCount / quizData.length) * 100;
+            document.getElementById('progressBar').style.width = `${percentage}%`;
+            document.getElementById('currentQNum').innerText = currentIndex + 1;
+        }
+
+        function renderQuestion() {
+            const q = quizData[currentIndex];
+            document.getElementById('questionText').innerText = `${currentIndex + 1}. ${q.q}`;
+
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+
+            const isChecked = currentMode === 'practice' && checked[currentIndex];
+            const letters = ['A', 'B', 'C', 'D'];
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                if (answers[currentIndex] === opt) btn.classList.add('selected');
+
+                // Si está en modo práctica y ya fue comprobada
+                if (isChecked) {
+                    btn.classList.add('disabled');
+                    if (opt === q.correct) {
+                        btn.classList.add('correct');
+                    } else if (answers[currentIndex] === opt) {
+                        btn.classList.add('wrong');
+                    }
+                }
+
+                btn.innerHTML = `<span class="option-letter">${letters[idx]}</span> <span style="flex:1;">${opt}</span>`;
+
+                if (!isChecked) {
+                    btn.onclick = () => selectOption(opt);
+                }
+                optionsContainer.appendChild(btn);
+            });
+
+            // Feedback panel
+            const fp = document.getElementById('feedbackPanel');
+            if (isChecked) {
+                fp.className = `feedback-panel show ${answers[currentIndex] === q.correct ? 'success' : 'error'}`;
+                document.getElementById('feedbackTitle').innerText = answers[currentIndex] === q.correct ? '¡Correcto!' : 'Incorrecto';
+                document.getElementById('feedbackText').innerText = q.feedback;
+                document.getElementById('btnCheck').style.display = 'none';
+            } else {
+                fp.className = 'feedback-panel';
+                if (currentMode === 'practice') {
+                    document.getElementById('btnCheck').style.display = 'inline-block';
+                    document.getElementById('btnCheck').disabled = answers[currentIndex] === null;
+                    document.getElementById('btnCheck').style.opacity = answers[currentIndex] === null ? '0.5' : '1';
+                }
+            }
+
+            // Marcar botón
+            const btnMark = document.getElementById('btnMark');
+            if (marked.has(currentIndex)) {
+                btnMark.classList.add('marked');
+                btnMark.innerText = '⭐ Desmarcar revisión';
+            } else {
+                btnMark.classList.remove('marked');
+                btnMark.innerText = '⭐ Marcar para revisión';
+            }
+
+            // Navegación
+            document.getElementById('btnPrev').disabled = currentIndex === 0;
+            document.getElementById('btnPrev').style.opacity = currentIndex === 0 ? '0.5' : '1';
+
+            updateSidebar();
+            updateProgress();
+        }
+
+        function selectOption(optText) {
+            if (currentMode === 'practice' && checked[currentIndex]) return; // locked
+
+            answers[currentIndex] = optText;
+            renderQuestion(); // Re-render to show selection
+        }
+
+        function checkPracticeAnswer() {
+            if (answers[currentIndex] === null) return;
+            checked[currentIndex] = true;
+            renderQuestion();
+        }
+
+        function toggleMark() {
+            if (marked.has(currentIndex)) {
+                marked.delete(currentIndex);
+            } else {
+                marked.add(currentIndex);
+            }
+            renderQuestion();
+        }
+
+        function navQuestion(dir) {
+            let newIndex = currentIndex + dir;
+            if (newIndex >= 0 && newIndex < quizData.length) {
+                currentIndex = newIndex;
+                renderQuestion();
+            }
+        }
+
+        function goToQuestion(index) {
+            currentIndex = index;
+            renderQuestion();
+        }
+
+        function confirmFinish() {
+            const unanswered = answers.filter(a => a === null).length;
+            let msg = "¿Estás seguro que deseas finalizar y evaluar la prueba?";
+            if (unanswered > 0) {
+                msg = `¡Atención! Tienes ${unanswered} preguntas sin responder. ` + msg;
+            }
+            if (confirm(msg)) {
+                finishExam(false);
+            }
+        }
+
+        function finishExam(forced = false) {
+            if (timerInterval) clearInterval(timerInterval);
+
+            document.getElementById('viewQuiz').classList.remove('active');
+            document.getElementById('stickyNav').style.display = 'none';
+            document.getElementById('viewResults').classList.add('active');
+            window.scrollTo(0, 0);
+
+            generateReport();
+        }
+
+        function generateReport() {
+            let correctCount = 0;
+            const container = document.getElementById('detailedReportContainer');
+            container.innerHTML = '';
+
+            quizData.forEach((q, i) => {
+                const userAns = answers[i];
+                const isCorrect = userAns === q.correct;
+                if (isCorrect) correctCount++;
+
+                const div = document.createElement('div');
+                div.className = `report-item ${userAns === null ? 'omitted' : (isCorrect ? 'correct' : 'incorrect')}`;
+
+                let stateText = isCorrect ? '<span style="color:var(--success)">Correcto</span>' :
+                    (userAns === null ? '<span style="color:var(--warning)">Omitida</span>' : '<span style="color:var(--error)">Incorrecto</span>');
+
+                div.innerHTML = `
+                    <div class="report-q-text">${i + 1}. ${q.q}</div>
+                    <div class="report-ans"><strong>Tu respuesta:</strong> ${userAns || '<i>Ninguna</i>'} (${stateText})</div>
+                    ${!isCorrect ? `<div class="report-ans"><strong>Respuesta correcta:</strong> ${q.correct}</div>` : ''}
+                    <div class="report-feedback">${q.feedback}</div>
+                `;
+                container.appendChild(div);
+            });
+
+            // Calculate score
+            const percentage = Math.round((correctCount / quizData.length) * 100);
+            const isApproved = percentage >= 70;
+
+            // Chart Animation
+            const chart = document.getElementById('resultChart');
+            chart.className = `circular-chart ${isApproved ? 'aprobado' : 'reprobado'}`;
+            document.getElementById('resultPercentage').innerText = `${percentage}%`;
+
+            setTimeout(() => {
+                // Dasharray is "filled, empty" -> total circumference is approx 100
+                document.getElementById('resultCirclePath').setAttribute('stroke-dasharray', `${percentage}, 100`);
+            }, 100);
+
+            // Texts
+            const statusEl = document.getElementById('resultStatusText');
+            if (isApproved) {
+                statusEl.innerText = "¡APROBADO!";
+                statusEl.className = "result-status status-aprobado";
+            } else {
+                statusEl.innerText = "REPROBADO";
+                statusEl.className = "result-status status-reprobado";
+            }
+
+            document.getElementById('resultSummary').innerText = `Has respondido correctamente ${correctCount} de ${quizData.length} preguntas.`;
+        }
+
+    </script>
+<script src="protect.js"></script>
+</body>
+
+</html>

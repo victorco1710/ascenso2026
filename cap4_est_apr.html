@@ -1,0 +1,1252 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Examen de Ascenso - Estilos y Métodos de Enseñanza</title>
+    <style>
+        /* Variables y Estilos Base */
+        :root {
+            --primary-color: #1e3c72;
+            --primary-gradient: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            --secondary-color: #0ea5e9;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-main: #334155;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --border-radius: 12px;
+            --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 15px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 10px 25px rgba(0, 0, 0, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Encabezado */
+        header {
+            background: var(--primary-gradient);
+            padding: 2rem 5%;
+            color: white;
+            position: relative;
+            box-shadow: var(--shadow-md);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            color: #e2e8f0;
+            font-size: 1.1rem;
+        }
+
+        .btn-inicio {
+            position: absolute;
+            top: 2rem;
+            right: 5%;
+            background: linear-gradient(to right, #2563eb, #1d4ed8);
+            color: white;
+            text-decoration: none;
+            padding: 0.6rem 1.5rem;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-inicio:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Navbar Sticky */
+        .sticky-nav {
+            position: sticky;
+            top: 0;
+            background: var(--card-bg);
+            padding: 1rem 5%;
+            box-shadow: var(--shadow-sm);
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            display: none;
+            /* Oculto hasta que inicie el test */
+        }
+
+        .nav-stats {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .timer {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--danger);
+            font-variant-numeric: tabular-nums;
+            font-size: 1.1rem;
+        }
+
+        .progress-container {
+            flex-grow: 1;
+            max-width: 300px;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--secondary-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Contenedor Principal */
+        main {
+            flex-grow: 1;
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 5%;
+            width: 100%;
+        }
+
+        /* Pantalla de Inicio (Selector de Modos) */
+        #mode-selector {
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .mode-cards {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            margin-top: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .mode-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 3rem 2rem;
+            width: 350px;
+            box-shadow: var(--shadow-md);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .mode-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--secondary-color);
+        }
+
+        .mode-card h2 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .mode-card p {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+
+        .btn {
+            padding: 0.8rem 2rem;
+            border: none;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #152b53;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: var(--text-main);
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e1;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* Layout del Quiz */
+        #quiz-container {
+            display: none;
+            gap: 2rem;
+            align-items: start;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .question-section {
+            flex: 1;
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 2.5rem;
+            box-shadow: var(--shadow-md);
+        }
+
+        .question-text {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            color: var(--primary-color);
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .option-card {
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: #f8fafc;
+        }
+
+        .option-card:hover {
+            border-color: var(--secondary-color);
+            background: #f0f9ff;
+        }
+
+        .option-card.selected {
+            border-color: var(--primary-color);
+            background: #eff6ff;
+            box-shadow: inset 0 0 0 1px var(--primary-color);
+        }
+
+        .option-card input[type="radio"] {
+            transform: scale(1.2);
+            accent-color: var(--primary-color);
+            pointer-events: none;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        /* Panel Lateral */
+        .sidebar {
+            width: 300px;
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            position: sticky;
+            top: 5rem;
+        }
+
+        .grid-numbers {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .num-btn {
+            aspect-ratio: 1;
+            border: 1px solid #cbd5e1;
+            background: white;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-muted);
+        }
+
+        .num-btn:hover {
+            border-color: var(--primary-color);
+        }
+
+        .num-btn.answered {
+            background: #dbeafe;
+            border-color: #93c5fd;
+            color: var(--primary-color);
+        }
+
+        .num-btn.marked {
+            border-color: var(--warning);
+            background: #fef3c7;
+            color: #b45309;
+            border-width: 2px;
+        }
+
+        .num-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .legend {
+            margin-top: 1.5rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .legend div {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .box {
+            width: 15px;
+            height: 15px;
+            border-radius: 3px;
+            border: 1px solid #cbd5e1;
+        }
+
+        .box.answered {
+            background: #dbeafe;
+            border-color: #93c5fd;
+        }
+
+        .box.marked {
+            background: #fef3c7;
+            border-color: var(--warning);
+            border-width: 2px;
+        }
+
+        /* Feedback Modo Práctica */
+        .feedback-box {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            border-radius: 8px;
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        .feedback-box.correct {
+            background: #d1fae5;
+            border-left: 4px solid var(--success);
+            color: #065f46;
+        }
+
+        .feedback-box.incorrect {
+            background: #fee2e2;
+            border-left: 4px solid var(--danger);
+            color: #991b1b;
+        }
+
+        .feedback-box h4 {
+            margin-bottom: 0.5rem;
+        }
+
+        /* Pantalla de Resultados */
+        #results-container {
+            display: none;
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 3rem;
+            box-shadow: var(--shadow-md);
+            animation: fadeIn 0.5s ease;
+        }
+
+        .results-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        /* Gráfico SVG */
+        .chart-container {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 1.5rem;
+            position: relative;
+        }
+
+        .circular-chart {
+            display: block;
+            margin: 0 auto;
+            max-width: 100%;
+            max-height: 250px;
+        }
+
+        .circle-bg {
+            fill: none;
+            stroke: #e2e8f0;
+            stroke-width: 3.8;
+        }
+
+        .circle {
+            fill: none;
+            stroke-width: 2.8;
+            stroke-linecap: round;
+            transition: stroke-dasharray 1s ease-out;
+        }
+
+        .circle.passed {
+            stroke: var(--success);
+        }
+
+        .circle.failed {
+            stroke: var(--danger);
+        }
+
+        .percentage {
+            fill: var(--text-main);
+            font-family: sans-serif;
+            font-size: 0.5em;
+            text-anchor: middle;
+            font-weight: bold;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .status-passed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-failed {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .report-list {
+            margin-top: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .report-item {
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+        }
+
+        .report-item.correct {
+            border-left: 5px solid var(--success);
+        }
+
+        .report-item.incorrect {
+            border-left: 5px solid var(--danger);
+        }
+
+        .report-question {
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+        }
+
+        .report-answers p {
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .report-justification {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: white;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            border: 1px dashed #cbd5e1;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-top: auto;
+        }
+
+        /* Animaciones */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            #quiz-container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                position: static;
+            }
+
+            .mode-cards {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .sticky-nav {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-stats {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="header-content">
+            <h1>Estilos de aprendizaje y métodos de enseñanza (J.M. Sáez López)</h1>
+            <p>Capítulo 4: Modelos de Desarrollo Profesional y Práctica Reflexiva</p>
+            <a href="index.html" class="btn-inicio">INICIO</a>
+        </div>
+    </header>
+
+    <nav class="sticky-nav" id="sticky-nav">
+        <div class="nav-stats">
+            <span id="question-counter">Pregunta 1 de 20</span>
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+        </div>
+        <div class="timer" id="timer-container" style="display: none;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <span id="timer">60:00</span>
+        </div>
+    </nav>
+
+    <main>
+        <!-- Selector de Modos -->
+        <section id="mode-selector">
+            <h2 style="font-size: 1.8rem; color: var(--primary-color);">Seleccione su modalidad de evaluación</h2>
+            <div class="mode-cards">
+                <div class="mode-card" onclick="startApp('practice')">
+                    <h2>Modo Práctica</h2>
+                    <p>Ideal para el estudio guiado. Responde a tu ritmo, verifica tus respuestas instantáneamente y lee
+                        las justificaciones pedagógicas extraídas del texto base.</p>
+                    <button class="btn btn-outline">Iniciar Práctica</button>
+                </div>
+                <div class="mode-card" onclick="startApp('simulacro')">
+                    <h2>Modo Simulacro</h2>
+                    <p>Autoevaluación formal. Tendrás 60 minutos para responder 20 preguntas sin retroalimentación
+                        inmediata. Podrás marcar preguntas para revisión.</p>
+                    <button class="btn btn-primary">Iniciar Simulacro</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contenedor del Quiz -->
+        <section id="quiz-container">
+            <div class="question-section">
+                <h3 class="question-text" id="question-text">Cargando pregunta...</h3>
+                <div class="options-grid" id="options-container">
+                    <!-- Opciones generadas por JS -->
+                </div>
+
+                <div id="feedback-box" class="feedback-box">
+                    <h4 id="feedback-title"></h4>
+                    <p id="feedback-text"></p>
+                </div>
+
+                <div class="controls">
+                    <button class="btn btn-secondary" id="btn-prev" onclick="navigate(-1)">Anterior</button>
+
+                    <div style="display: flex; gap: 1rem;">
+                        <button class="btn btn-outline" id="btn-mark" onclick="toggleMark()">★ Marcar para
+                            revisión</button>
+                        <button class="btn btn-primary" id="btn-verify" onclick="checkAnswer()"
+                            style="display: none;">Verificar Respuesta</button>
+                    </div>
+
+                    <button class="btn btn-primary" id="btn-next" onclick="navigate(1)">Siguiente</button>
+                    <button class="btn btn-primary" id="btn-finish" onclick="confirmFinish()"
+                        style="display: none; background: var(--success);">Finalizar Examen</button>
+                </div>
+            </div>
+
+            <!-- Panel Lateral -->
+            <div class="sidebar">
+                <h3
+                    style="color: var(--primary-color); font-size: 1.1rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem;">
+                    Panel de Navegación</h3>
+                <div class="grid-numbers" id="grid-numbers">
+                    <!-- Botones generados por JS -->
+                </div>
+                <div class="legend">
+                    <div>
+                        <div class="box"></div> Sin responder
+                    </div>
+                    <div>
+                        <div class="box answered"></div> Respondida
+                    </div>
+                    <div>
+                        <div class="box marked"></div> Marcada para revisión
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contenedor de Resultados -->
+        <section id="results-container">
+            <div class="results-header">
+                <h2 style="font-size: 2rem; color: var(--primary-color); margin-bottom: 1rem;">Reporte de Evaluación
+                </h2>
+
+                <div class="chart-container">
+                    <svg viewBox="0 0 36 36" class="circular-chart">
+                        <path class="circle-bg" d="M18 2.0845
+                            a 15.9155 15.9155 0 0 1 0 31.831
+                            a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        <path class="circle" id="result-circle" stroke-dasharray="0, 100" d="M18 2.0845
+                            a 15.9155 15.9155 0 0 1 0 31.831
+                            a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        <text x="18" y="20.35" class="percentage" id="result-percentage">0%</text>
+                    </svg>
+                </div>
+
+                <div id="status-badge" class="status-badge">Calculando...</div>
+                <p style="margin-top: 1rem; color: var(--text-muted);" id="score-text"></p>
+                <button class="btn btn-primary" style="margin-top: 2rem;" onclick="location.reload()">Realizar nuevo
+                    intento</button>
+            </div>
+
+            <div class="report-list" id="report-list">
+                <!-- Reporte generado por JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        Créditos: camino hacia la excelencia-67366949
+    </footer>
+
+    <script>
+        // Base de Datos de Preguntas (Nivel Alto/Complejo) basadas exclusivamente en el PDF proporcionado
+        const questionsDB = [
+            {
+                id: 1,
+                question: "Según el modelo bidimensional de enseñanza efectiva de Lowman (1985), ¿cuáles son los componentes exactos que definen la primera y segunda dimensión respectivamente?",
+                options: [
+                    { text: "Entusiasmo intelectual (contenido y desempeño) y Relación interpersonal (obligación hacia los estudiantes).", isCorrect: true },
+                    { text: "Entusiasmo cognitivo (organización) y Relación conductista (motivación al trabajo independiente).", isCorrect: false },
+                    { text: "Entusiasmo afectivo (claridad de lenguaje) y Relación procedimental (pensamiento independiente).", isCorrect: false },
+                    { text: "Autoridad intelectual (control de clase) y Relación democrática (accesibilidad).", isCorrect: false }
+                ],
+                justification: "El texto afirma explícitamente: 'La primera dimensión hace referencia al entusiasmo intelectual. Esta dimensión incluye contenido y desempeño... La segunda dimensión identificada por Lowman es la relación interpersonal que se refiere a la obligación del maestro hacia los estudiantes'."
+            },
+            {
+                id: 2,
+                question: "Con base en la interacción de dimensiones propuesta por Lowman, ¿qué característica diferencial posee un docente en la posición 6 (Alto entusiasmo intelectual, baja relación interpersonal) frente a uno en la posición 4 (Alta relación interpersonal, bajo entusiasmo intelectual)?",
+                options: [
+                    { text: "El docente en posición 6 mejorará su enseñanza mucho más rápidamente porque presta atención consciente o inconsciente a los aspectos de rendimiento.", isCorrect: true },
+                    { text: "El docente en posición 6 tendrá un mejor desempeño exclusivamente en clases pequeñas con gran participación estudiantil.", isCorrect: false },
+                    { text: "El docente en posición 4 es considerado superior al de la posición 6 debido a su enfoque altamente orientado al estudiante.", isCorrect: false },
+                    { text: "Ambos mejoran a la misma velocidad, pero el docente de posición 6 se vuelve más vital para el consejo personal del estudiante.", isCorrect: false }
+                ],
+                justification: "El documento indica: 'los profesores mejoran su enseñanza mucho más rápidamente aumentando su entusiasmo intelectual que desarrollando una mayor relación... el profesor en la posición 6 será considerado un profesor más pobre que... (espera, el texto dice que el de la posición 4 será considerado más pobre que el de la posición 6)'. Además añade: 'La diferencia... es que estos últimos [alta excitación intelectual], consciente o inconscientemente, prestan más atención a los aspectos de rendimiento'."
+            },
+            {
+                id: 3,
+                question: "Dentro de los cinco modelos de desarrollo profesional descritos por Marcelo, el 'Desarrollo profesional autónomo' se fundamenta principalmente en:",
+                options: [
+                    { text: "Supuestos del aprendizaje adulto, asumiendo la capacidad del docente para diseñar su propia formación mediante seminarios permanentes.", isCorrect: true },
+                    { text: "La exigencia de conocimientos y estrategias específicas dictadas por la administración escolar.", isCorrect: false },
+                    { text: "Un enfoque vertical donde un formador selecciona las estrategias para que el docente logre resultados.", isCorrect: false },
+                    { text: "La resolución obligatoria de conflictos de valor en un currículo prescrito y limitador.", isCorrect: false }
+                ],
+                justification: "Marcelo destaca que el desarrollo autónomo 'Parte de supuestos del aprendizaje adulto, que asume la capacidad de diseñar y desarrollar su propia formación. Este modelo se desarrolla en base a seminarios permanentes'."
+            },
+            {
+                id: 4,
+                question: "En el modelo de 'Desarrollo profesional basado en la reflexión' (Marcelo), la práctica reflexiva es considerada dependiente de:",
+                options: [
+                    { text: "Su intensidad, grado del contexto y factores ambientales dentro de un entorno social.", isCorrect: true },
+                    { text: "La cantidad de horas asignadas en los seminarios permanentes de formación.", isCorrect: false },
+                    { text: "La calificación obtenida en actividades presenciales y no presenciales.", isCorrect: false },
+                    { text: "La aplicación estricta de la teoría sin admitir la incertidumbre en la actuación del aula.", isCorrect: false }
+                ],
+                justification: "El texto especifica explícitamente: 'La práctica reflexiva ocurre dentro de un contexto social dependiendo de su intensidad y grado del contexto y factores ambientales'."
+            },
+            {
+                id: 5,
+                question: "Según el análisis de Marcelo sobre el desarrollo profesional mediante el desarrollo curricular, ¿por qué se considera que esta formación está 'cargada de conflictos de valor'?",
+                options: [
+                    { text: "Porque no existe neutralidad ni uniformidad de valores en la práctica educativa; ni las escuelas ni los profesores son lugares neutrales.", isCorrect: true },
+                    { text: "Debido a que es prescrita y limita completamente la autonomía del profesor para impartir su materia.", isCorrect: false },
+                    { text: "Porque se basa exclusivamente en las experiencias de perfeccionamiento con desunión entre teoría y práctica.", isCorrect: false },
+                    { text: "Porque obliga al profesor a evaluar su actuación basándose únicamente en métricas de rendimiento estandarizadas.", isCorrect: false }
+                ],
+                justification: "El autor explica textualmente sobre este modelo: 'Cargada de conflictos de valor, pues no hay neutralidad y uniformidad de valores en la práctica educativa. Las escuelas no son lugares neutrales y tampoco lo son los profesores'."
+            },
+            {
+                id: 6,
+                question: "Cardona (2008) y Marcelo critican severamente el modelo de 'Desarrollo profesional a través de los cursos de formación' argumentando que:",
+                options: [
+                    { text: "Ha creado una obsesión por los certificados en lugar de un perfeccionamiento real, evidenciando una desunión entre teoría y práctica.", isCorrect: true },
+                    { text: "Incentiva demasiado la investigación-acción, descuidando el currículo prescrito por la administración.", isCorrect: false },
+                    { text: "Depende exclusivamente del diagnóstico individualizado que hace cada docente sin un programa formal.", isCorrect: false },
+                    { text: "Exige demasiada observación cruzada entre colegas, lo que genera fricciones interpersonales.", isCorrect: false }
+                ],
+                justification: "El texto señala: 'cuestionando las experiencias de perfeccionamiento docente... con una desunión entre teoría y práctica. Esta práctica ha creado una obsesión por los certificados más que por el perfeccionamiento real'."
+            },
+            {
+                id: 7,
+                question: "Al analizar la relación entre docencia e investigación, el texto promueve el paradigma de la 'investigación-acción'. ¿Cuál es el rasgo definitorio de este planteamiento en el entorno escolar?",
+                options: [
+                    { text: "Se centra en problemas de preocupación inmediata buscando soluciones prácticas y aplicadas con colaboración en igualdad.", isCorrect: true },
+                    { text: "Delega la investigación a expertos externos para mantener la objetividad científica de la escuela.", isCorrect: false },
+                    { text: "Prioriza la construcción de teorías universales sobre el aprendizaje antes que la resolución de problemas prácticos en el aula.", isCorrect: false },
+                    { text: "Se enfoca en la observación unidireccional donde el formador evalúa al aprendiz pasivo.", isCorrect: false }
+                ],
+                justification: "El texto define la investigación-acción como 'una búsqueda de conocimiento en la reflexión personal, tratando de resolver problemas prácticos en el entorno... se centra en problemas de preocupación inmediata, busca soluciones prácticas... Estimula la colaboración con total igualdad'."
+            },
+            {
+                id: 8,
+                question: "En el modelo de Imbernón denominado 'Formación orientada individualmente', ¿cuál es el mecanismo principal a través del cual aprende el docente?",
+                options: [
+                    { text: "Aprende por sí mismo a través de la lectura, experiencias y puesta en práctica, sin la presencia de un programa formal.", isCorrect: true },
+                    { text: "Aprende mediante un análisis de tareas discutido en seminarios permanentes obligatorios.", isCorrect: false },
+                    { text: "Aprende a través de una orientación vertical dictada por un formador institucional.", isCorrect: false },
+                    { text: "Aprende exclusivamente mediante proyectos de investigación acción liderados por la administración educativa.", isCorrect: false }
+                ],
+                justification: "Imbernón detalla sobre este modelo: 'Lo esencial de este modelo es que los docentes aprenden por sí mismos a través de lectura, experiencias... El docente aprende sin la presencia de un programa formal y de formación permanente'."
+            },
+            {
+                id: 9,
+                question: "De acuerdo con el modelo de 'Observación evaluación' propuesto por Imbernón, ¿cuál es la secuencia correcta de los pasos para construir conocimiento profesional?",
+                options: [
+                    { text: "Reunión; observación; análisis de lo observado; reunión de post observación; análisis de observación.", isCorrect: true },
+                    { text: "Identificación de problema; planear respuesta; iniciar plan de formación; evaluación.", isCorrect: false },
+                    { text: "Reunión previa; formulación de hipótesis; experimentación activa; retroalimentación; certificación.", isCorrect: false },
+                    { text: "Observación; evaluación sumativa; reunión de corrección; entrenamiento institucional.", isCorrect: false }
+                ],
+                justification: "En el apartado 3.2, Imbernón destaca explícitamente los pasos: 'Reunión; observación; análisis de lo observado; reunión de post observación; análisis de observación'."
+            },
+            {
+                id: 10,
+                question: "El modelo de 'Desarrollo y mejora' de Imbernón es considerado análogo a qué fase del modelo propuesto por Marcelo?",
+                options: [
+                    { text: "Al desarrollo profesional a través del desarrollo curricular y la formación del centro.", isCorrect: true },
+                    { text: "Al desarrollo profesional autónomo basado en seminarios.", isCorrect: false },
+                    { text: "Al desarrollo profesional mediante cursos de formación continua.", isCorrect: false },
+                    { text: "Al desarrollo profesional desde la investigación-acción.", isCorrect: false }
+                ],
+                justification: "El texto señala textualmente en la sección 3.3 (Desarrollo y mejora): 'Se considera similar a la fase de Marcelo Desarrollo profesional a través del desarrollo curricular y la formación del centro'."
+            },
+            {
+                id: 11,
+                question: "Imbernón menciona a John Dewey como precursor del pensamiento subyacente de uno de sus modelos. ¿A qué modelo se refiere y cuál es su postulado clave?",
+                options: [
+                    { text: "Al modelo de Investigación o indagativo; subraya el aprendizaje en la reflexión de la experiencia y comprobar el pensamiento por la acción.", isCorrect: true },
+                    { text: "Al modelo de Entrenamiento institucional; enfatiza la orientación vertical y las estructuras organizativas rígidas.", isCorrect: false },
+                    { text: "Al modelo de Formación individual; destaca la motivación intrínseca del adulto por diagnosticar sus carencias.", isCorrect: false },
+                    { text: "Al modelo de Observación evaluación; prioriza la recolección de datos estadísticos para el análisis de retroalimentación.", isCorrect: false }
+                ],
+                justification: "En la sección 3.5 (Investigación o indagativo), el texto indica: 'Imbernon señala a Dewey como precursor... destacando un aprendizaje en la reflexión de su propia experiencia, o la necesidad de comprobar el pensamiento por medio de la acción'."
+            },
+            {
+                id: 12,
+                question: "En la clasificación tipológica de la Tabla 1 del modelo de Lowman, un instructor descrito por los estudiantes como alguien que 'los cautiva por pura fuerza intelectual y los motiva a aprender' se ubica preferentemente en las celdas:",
+                options: [
+                    { text: "7, 8 y 9 (Altos niveles de entusiasmo intelectual).", isCorrect: true },
+                    { text: "4, 5 y 6 (Niveles moderados de ambas dimensiones).", isCorrect: false },
+                    { text: "1, 2 y 3 (Bajos niveles de relación interpersonal).", isCorrect: false },
+                    { text: "1, 4 y 7 (Altos niveles de control y previsibilidad).", isCorrect: false }
+                ],
+                justification: "El texto afirma: 'Todos los instructores en las celdas 7, 8 y 9 son maestros sobresalientes... Es probable que los estudiantes describan a estos maestros como aquellos que los cautivan por pura fuerza intelectual'."
+            },
+            {
+                id: 13,
+                question: "De acuerdo con el modelo de Imbernón, la secuencia: 'Identificación de problema, planear respuesta, iniciar plan de formación, y evaluación' pertenece específicamente al modelo de:",
+                options: [
+                    { text: "Desarrollo y mejora.", isCorrect: true },
+                    { text: "Entrenamiento o institucional.", isCorrect: false },
+                    { text: "Formación orientada individualmente.", isCorrect: false },
+                    { text: "Investigación o indagativo.", isCorrect: false }
+                ],
+                justification: "En el epígrafe 3.3 (Desarrollo y mejora), el texto establece: 'La secuencia a seguir en este modelo es: Identificación de problema, planear respuesta, iniciar plan de formación, y evaluación'."
+            },
+            {
+                id: 14,
+                question: "Bajo la óptica del modelo 'Entrenamiento o institucional' de Imbernón, ¿cuál de las siguientes es una condición necesaria para incidir positivamente en la práctica posterior en el aula?",
+                options: [
+                    { text: "Estructuras organizativas que facilitan el aprendizaje y normas para apoyar la experimentación.", isCorrect: true },
+                    { text: "Que el estudiante seleccione las estrategias en lugar del formador.", isCorrect: false },
+                    { text: "Eliminar el enfoque vertical para garantizar la autonomía absoluta del docente.", isCorrect: false },
+                    { text: "Evitar los cursos de actualización científica y basarse solo en la intuición de la práctica.", isCorrect: false }
+                ],
+                justification: "En la sección 3.4 se señalan condiciones para incidir en la práctica: 'Formación adecuada, oportunidades para resolver problemas, normas para apoyar la experimentación, estructuras organizativas que facilitan el aprendizaje'."
+            },
+            {
+                id: 15,
+                question: "Observe la conceptualización de Marcelo sobre la figura del 'profesor reflexivo'. ¿Qué actitud emocional o cognitiva es señalada explícitamente en el texto como una característica de este tipo de profesor?",
+                options: [
+                    { text: "Manifiesta incertidumbre, cuestionándose su actuación en el aula y centro.", isCorrect: true },
+                    { text: "Proyecta absoluta certeza científica, basando su enseñanza únicamente en dogmas comprobados.", isCorrect: false },
+                    { text: "Asume una postura de frialdad y distanciamiento emocional para garantizar la objetividad.", isCorrect: false },
+                    { text: "Evita el análisis de su conducta docente para centrarse netamente en el diseño curricular.", isCorrect: false }
+                ],
+                justification: "En el apartado 2.2, el texto detalla textualmente: 'El profesor reflexivo manifiesta incertidumbre, cuestionándose su actuación en el aula y centro'."
+            },
+            {
+                id: 16,
+                question: "En la Tabla 1 del modelo de Lowman, la intersección entre un Entusiasmo Intelectual 'Bajo' (Vago y aburrido) y una Relación Interpersonal 'Moderada' resulta en un perfil docente calificado como:",
+                options: [
+                    { text: "Marginal (Posición 2).", isCorrect: true },
+                    { text: "Cálido borroso (Posición 4).", isCorrect: false },
+                    { text: "Inadecuado (Posición 1).", isCorrect: false },
+                    { text: "Adecuado (Posición 3).", isCorrect: false }
+                ],
+                justification: "Según la Tabla 1, Fila 'Bajo: Vago y aburrido' cruzada con Columna 'Moderado' da como resultado la celda con el número 2 y la etiqueta 'Marginal'."
+            },
+            {
+                id: 17,
+                question: "Según el texto, la enseñanza eficaz en el modelo de Lowman se basa fundamentalmente en lograr que los estudiantes sean:",
+                options: [
+                    { text: "Emocionalmente e intelectualmente estimulados.", isCorrect: true },
+                    { text: "Disciplinados y adiestrados en normas estrictas de convivencia.", isCorrect: false },
+                    { text: "Evaluados de manera cuantitativa para garantizar altos niveles de certificación.", isCorrect: false },
+                    { text: "Completamente autónomos desde el primer día sin intervención directiva.", isCorrect: false }
+                ],
+                justification: "El primer párrafo de la página 1 indica: 'La enseñanza eficaz puede definirse como cualquier medio por el cual los estudiantes deben ser emocionalmente e intelectualmente estimulados'."
+            },
+            {
+                id: 18,
+                question: "Al abordar el modelo de Marcelo sobre cursos de formación (2.4), a pesar de las malas prácticas generalizadas, el texto afirma que estos cursos constituyen un recurso imprescindible SI:",
+                options: [
+                    { text: "Se adecúan sus contenidos a las necesidades comunes y exigencias de los contextos educativos bajo una buena administración.", isCorrect: true },
+                    { text: "Se transforman íntegramente en modalidades de aprendizaje a distancia sin evaluación.", isCorrect: false },
+                    { text: "Se elimina cualquier contenido científico para priorizar únicamente el aspecto lúdico cultural.", isCorrect: false },
+                    { text: "Son diseñados y ejecutados exclusivamente por el profesorado sin intervención de especialistas.", isCorrect: false }
+                ],
+                justification: "El documento expresa: 'A pesar de las mencionadas dificultades, los cursos... constituyen desde una buena administración un recurso interesante e imprescindible... Pueden ser recursos útiles adecuando sus contenidos a las necesidades comunes y a las exigencias... de los contextos educativos'."
+            },
+            {
+                id: 19,
+                question: "Un profesor se encuentra en la posición 9 de la Tabla de Lowman ('Maestro completo'). ¿Cuál es la principal ventaja metodológica que posee según la descripción del modelo?",
+                options: [
+                    { text: "Es capaz de actuar magníficamente en distintos entornos y modificar su enfoque para motivar a estudiantes tanto brillantes como mediocres.", isCorrect: true },
+                    { text: "Destaca puramente por su calidez interpersonal, relegando la estructura organizativa a un segundo plano.", isCorrect: false },
+                    { text: "Garantiza un control estricto de la clase de conferencia grande anulando el pensamiento independiente.", isCorrect: false },
+                    { text: "Limita su actuación a seminarios reducidos donde los estudiantes aprenden por ensayo y error.", isCorrect: false }
+                ],
+                justification: "La descripción literal indica: 'Los «Maestros Completos» de la celda 9 son capaces de actuar magníficamente tanto en la sala de conferencias como en la sala de seminarios y modificar su enfoque para motivar a todos los estudiantes, desde lo brillante a lo mediocre'."
+            },
+            {
+                id: 20,
+                question: "En la enseñanza reflexiva (Marcelo), la 'experiencia compartida entre los colegas' se concibe fundamentalmente como:",
+                options: [
+                    { text: "Un elemento esencial de crecimiento profesional para comprender y resolver las contradicciones entre la teoría y la práctica.", isCorrect: true },
+                    { text: "Un requisito burocrático exigido en los proyectos de innovación curricular limitadores.", isCorrect: false },
+                    { text: "Una etapa inicial de la investigación-acción que debe superarse rápidamente para trabajar en solitario.", isCorrect: false },
+                    { text: "Una vía secundaria de formación, de menor impacto frente a los cursos técnicos impartidos por especialistas.", isCorrect: false }
+                ],
+                justification: "En el apartado 2.2 se indica: 'Desde esta concepción de la profesionalización la experiencia compartida entre los colegas es un elemento esencial de crecimiento profesional. La enseñanza reflexiva... presta atención para comprender y resolver las contradicciones de la teoría y la práctica'."
+            }
+        ];
+
+        // Variables de Estado
+        let appState = {
+            mode: null, // 'practice' | 'simulacro'
+            questions: [],
+            currentIndex: 0,
+            answers: {}, // id_pregunta: index_respuesta_seleccionada
+            marked: new Set(),
+            timerId: null,
+            timeRemaining: 3600 // 60 minutos en segundos
+        };
+
+        // DOM Elements
+        const DOM = {
+            nav: document.getElementById('sticky-nav'),
+            modeSelector: document.getElementById('mode-selector'),
+            quizContainer: document.getElementById('quiz-container'),
+            resultsContainer: document.getElementById('results-container'),
+            questionText: document.getElementById('question-text'),
+            optionsContainer: document.getElementById('options-container'),
+            gridNumbers: document.getElementById('grid-numbers'),
+            btnPrev: document.getElementById('btn-prev'),
+            btnNext: document.getElementById('btn-next'),
+            btnMark: document.getElementById('btn-mark'),
+            btnVerify: document.getElementById('btn-verify'),
+            btnFinish: document.getElementById('btn-finish'),
+            feedbackBox: document.getElementById('feedback-box'),
+            feedbackTitle: document.getElementById('feedback-title'),
+            feedbackText: document.getElementById('feedback-text'),
+            questionCounter: document.getElementById('question-counter'),
+            progressBar: document.getElementById('progress-bar'),
+            timerContainer: document.getElementById('timer-container'),
+            timerText: document.getElementById('timer')
+        };
+
+        // Utilidad: Mezclar Array (Fisher-Yates)
+        function shuffleArray(array) {
+            let curId = array.length;
+            while (0 !== curId) {
+                let randId = Math.floor(Math.random() * curId);
+                curId -= 1;
+                let tmp = array[curId];
+                array[curId] = array[randId];
+                array[randId] = tmp;
+            }
+            return array;
+        }
+
+        // Inicializar Aplicación
+        function startApp(mode) {
+            appState.mode = mode;
+            // Clonar y mezclar preguntas y sus opciones
+            appState.questions = shuffleArray([...questionsDB]).map(q => ({
+                ...q,
+                options: shuffleArray([...q.options])
+            }));
+
+            appState.currentIndex = 0;
+            appState.answers = {};
+            appState.marked.clear();
+
+            // UI setup
+            DOM.modeSelector.style.display = 'none';
+            DOM.nav.style.display = 'flex';
+            DOM.quizContainer.style.display = 'flex';
+
+            if (mode === 'practice') {
+                DOM.btnVerify.style.display = 'inline-block';
+                DOM.timerContainer.style.display = 'none';
+            } else {
+                DOM.btnVerify.style.display = 'none';
+                DOM.timerContainer.style.display = 'flex';
+                appState.timeRemaining = 3600;
+                startTimer();
+            }
+
+            buildSidebar();
+            renderQuestion();
+        }
+
+        function startTimer() {
+            updateTimerDisplay();
+            appState.timerId = setInterval(() => {
+                appState.timeRemaining--;
+                updateTimerDisplay();
+                if (appState.timeRemaining <= 0) {
+                    clearInterval(appState.timerId);
+                    finishExam(true);
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const m = Math.floor(appState.timeRemaining / 60).toString().padStart(2, '0');
+            const s = (appState.timeRemaining % 60).toString().padStart(2, '0');
+            DOM.timerText.textContent = `${m}:${s}`;
+            if (appState.timeRemaining < 300) { // menos de 5 min
+                DOM.timerText.style.color = 'var(--danger)';
+                DOM.timerText.style.fontWeight = 'bold';
+            }
+        }
+
+        function buildSidebar() {
+            DOM.gridNumbers.innerHTML = '';
+            appState.questions.forEach((q, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'num-btn';
+                btn.textContent = index + 1;
+                btn.onclick = () => jumpTo(index);
+                btn.id = `nav-btn-${index}`;
+                DOM.gridNumbers.appendChild(btn);
+            });
+            updateSidebarColors();
+        }
+
+        function renderQuestion() {
+            const q = appState.questions[appState.currentIndex];
+            const qIndex = appState.currentIndex;
+
+            // Top Bar
+            DOM.questionCounter.textContent = `Pregunta ${qIndex + 1} de ${appState.questions.length}`;
+            const progress = ((qIndex) / appState.questions.length) * 100;
+            DOM.progressBar.style.width = `${progress}%`;
+
+            // Question content
+            DOM.questionText.textContent = `${qIndex + 1}. ${q.question}`;
+            DOM.optionsContainer.innerHTML = '';
+
+            const hasAnswer = appState.answers[q.id] !== undefined;
+            const selectedOpt = appState.answers[q.id];
+
+            q.options.forEach((opt, idx) => {
+                const card = document.createElement('div');
+                card.className = `option-card ${selectedOpt === idx ? 'selected' : ''}`;
+                card.onclick = () => selectOption(idx);
+
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = `question-${q.id}`;
+                radio.checked = selectedOpt === idx;
+
+                const span = document.createElement('span');
+                span.textContent = opt.text;
+
+                card.appendChild(radio);
+                card.appendChild(span);
+                DOM.optionsContainer.appendChild(card);
+            });
+
+            // Buttons state
+            DOM.btnPrev.disabled = qIndex === 0;
+
+            if (qIndex === appState.questions.length - 1) {
+                DOM.btnNext.style.display = 'none';
+                DOM.btnFinish.style.display = 'inline-block';
+            } else {
+                DOM.btnNext.style.display = 'inline-block';
+                DOM.btnFinish.style.display = 'none';
+            }
+
+            // Mark button
+            if (appState.marked.has(q.id)) {
+                DOM.btnMark.textContent = "★ Desmarcar";
+                DOM.btnMark.style.background = 'var(--warning)';
+                DOM.btnMark.style.color = 'white';
+                DOM.btnMark.style.borderColor = 'var(--warning)';
+            } else {
+                DOM.btnMark.textContent = "★ Marcar para revisión";
+                DOM.btnMark.style.background = 'transparent';
+                DOM.btnMark.style.color = 'var(--primary-color)';
+                DOM.btnMark.style.borderColor = 'var(--primary-color)';
+            }
+
+            // Practice Mode Feedback handling
+            if (appState.mode === 'practice') {
+                DOM.feedbackBox.style.display = 'none'; // ocultar al cambiar pregunta
+            }
+
+            updateSidebarColors();
+        }
+
+        function selectOption(index) {
+            const q = appState.questions[appState.currentIndex];
+            appState.answers[q.id] = index;
+            renderQuestion(); // Re-render to show selection
+            updateSidebarColors();
+        }
+
+        function checkAnswer() {
+            const q = appState.questions[appState.currentIndex];
+            const selectedOptIdx = appState.answers[q.id];
+
+            if (selectedOptIdx === undefined) {
+                alert('Selecciona una opción primero.');
+                return;
+            }
+
+            const isCorrect = q.options[selectedOptIdx].isCorrect;
+
+            DOM.feedbackBox.className = `feedback-box ${isCorrect ? 'correct' : 'incorrect'}`;
+            DOM.feedbackTitle.textContent = isCorrect ? '✅ ¡Correcto!' : '❌ Incorrecto';
+            DOM.feedbackText.innerHTML = `<strong>Justificación:</strong> ${q.justification}`;
+            DOM.feedbackBox.style.display = 'block';
+        }
+
+        function toggleMark() {
+            const qId = appState.questions[appState.currentIndex].id;
+            if (appState.marked.has(qId)) {
+                appState.marked.delete(qId);
+            } else {
+                appState.marked.add(qId);
+            }
+            renderQuestion();
+        }
+
+        function navigate(dir) {
+            const newIndex = appState.currentIndex + dir;
+            if (newIndex >= 0 && newIndex < appState.questions.length) {
+                appState.currentIndex = newIndex;
+                renderQuestion();
+            }
+        }
+
+        function jumpTo(index) {
+            appState.currentIndex = index;
+            renderQuestion();
+        }
+
+        function updateSidebarColors() {
+            appState.questions.forEach((q, index) => {
+                const btn = document.getElementById(`nav-btn-${index}`);
+                btn.className = 'num-btn';
+
+                if (appState.answers[q.id] !== undefined) btn.classList.add('answered');
+                if (appState.marked.has(q.id)) btn.classList.add('marked');
+                if (index === appState.currentIndex) btn.classList.add('active');
+            });
+        }
+
+        function confirmFinish() {
+            const answeredCount = Object.keys(appState.answers).length;
+            const total = appState.questions.length;
+            if (answeredCount < total) {
+                if (!confirm(`Has respondido ${answeredCount} de ${total} preguntas. ¿Estás seguro de finalizar?`)) {
+                    return;
+                }
+            }
+            finishExam(false);
+        }
+
+        function finishExam(timeout = false) {
+            if (appState.timerId) clearInterval(appState.timerId);
+
+            if (timeout) alert("¡El tiempo se ha agotado! Se enviarán tus respuestas actuales.");
+
+            DOM.quizContainer.style.display = 'none';
+            DOM.nav.style.display = 'none';
+            DOM.resultsContainer.style.display = 'block';
+
+            calculateAndRenderResults();
+        }
+
+        function calculateAndRenderResults() {
+            let correctCount = 0;
+            const total = appState.questions.length;
+            const reportList = document.getElementById('report-list');
+            reportList.innerHTML = '';
+
+            appState.questions.forEach((q, index) => {
+                const selectedIdx = appState.answers[q.id];
+                const isAnswered = selectedIdx !== undefined;
+                const selectedOpt = isAnswered ? q.options[selectedIdx] : null;
+                const isCorrect = isAnswered && selectedOpt.isCorrect;
+
+                if (isCorrect) correctCount++;
+
+                const correctOpt = q.options.find(o => o.isCorrect);
+
+                // Build report card
+                const item = document.createElement('div');
+                item.className = `report-item ${isCorrect ? 'correct' : 'incorrect'}`;
+
+                let answerHTML = `<p><strong>Tu respuesta:</strong> ${isAnswered ? selectedOpt.text : '<span style="color:#ef4444">Sin responder</span>'}</p>`;
+                if (!isCorrect) {
+                    answerHTML += `<p style="color:var(--success)"><strong>Respuesta correcta:</strong> ${correctOpt.text}</p>`;
+                }
+
+                item.innerHTML = `
+                    <div class="report-question">${index + 1}. ${q.question}</div>
+                    <div class="report-answers">${answerHTML}</div>
+                    <div class="report-justification"><strong>Fundamento Técnico:</strong> ${q.justification}</div>
+                `;
+                reportList.appendChild(item);
+            });
+
+            // Draw Chart
+            const percentage = Math.round((correctCount / total) * 100);
+            const passed = percentage >= 70;
+
+            const circle = document.getElementById('result-circle');
+            const percentText = document.getElementById('result-percentage');
+            const statusBadge = document.getElementById('status-badge');
+
+            // SVG Circle calculation (r=15.9155 => circumference = 100)
+            setTimeout(() => {
+                circle.setAttribute('stroke-dasharray', `${percentage}, 100`);
+                circle.className.baseVal = `circle ${passed ? 'passed' : 'failed'}`;
+            }, 100);
+
+            percentText.textContent = `${percentage}%`;
+            percentText.style.fill = passed ? 'var(--success)' : 'var(--danger)';
+
+            statusBadge.className = `status-badge ${passed ? 'status-passed' : 'status-failed'}`;
+            statusBadge.textContent = passed ? 'APROBADO' : 'REPROBADO';
+
+            document.getElementById('score-text').innerHTML = `Has respondido correctamente <strong>${correctCount}</strong> de <strong>${total}</strong> preguntas. Se requiere un 70% mínimo para aprobar.`;
+
+            window.scrollTo(0, 0);
+        }
+
+    </script>
+<script src="protect.js"></script>
+</body>
+
+</html>

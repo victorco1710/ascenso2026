@@ -1,0 +1,1483 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Examen de Ascenso - Innovación Educativa</title>
+    <style>
+        :root {
+            /* Paleta de Colores de Alta Gama */
+            --primary-dark: #0f172a;
+            /* Azul marino profundo */
+            --primary-gradient: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
+            --secondary-blue: #2563eb;
+            --secondary-hover: #1d4ed8;
+            --accent-color: #38bdf8;
+            --bg-light: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-main: #334155;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --shadow-soft: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+            --shadow-hover: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --border-radius: 12px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Encabezado */
+        header {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 100;
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-inicio {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            color: white;
+            text-decoration: none;
+            padding: 0.6rem 1.5rem;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            transition: var(--transition);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-inicio:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(135deg, #60a5fa 0%, #2563eb 100%);
+        }
+
+        /* Navbar Sticky */
+        .sticky-navbar {
+            position: sticky;
+            top: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            display: none;
+            /* Oculto en el inicio */
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            z-index: 99;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .progress-container {
+            flex: 1;
+            margin: 0 2rem;
+        }
+
+        .progress-bar-bg {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--secondary-blue);
+            width: 0%;
+            transition: width 0.5s ease-out;
+        }
+
+        .nav-stats {
+            display: flex;
+            gap: 20px;
+            font-weight: 600;
+            color: var(--primary-dark);
+            font-size: 1.1rem;
+        }
+
+        .timer {
+            color: var(--danger);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Contenedor Principal */
+        main {
+            flex: 1;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Vistas (Screens) */
+        .screen {
+            width: 100%;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Pantalla de Inicio (Selección de Modos) */
+        .home-container {
+            text-align: center;
+            max-width: 800px;
+            margin: 2rem auto;
+        }
+
+        .home-container h2 {
+            font-size: 2.2rem;
+            color: var(--primary-dark);
+            margin-bottom: 1rem;
+        }
+
+        .home-container p {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            margin-bottom: 3rem;
+        }
+
+        .modes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .mode-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 2.5rem 2rem;
+            box-shadow: var(--shadow-soft);
+            cursor: pointer;
+            transition: var(--transition);
+            border: 2px solid transparent;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .mode-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--secondary-blue);
+        }
+
+        .mode-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .mode-card h3 {
+            font-size: 1.5rem;
+            color: var(--primary-dark);
+            margin-bottom: 1rem;
+        }
+
+        .mode-card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-start {
+            background: var(--secondary-blue);
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+        }
+
+        .btn-start:hover {
+            background: var(--secondary-hover);
+        }
+
+        /* Layout del Quiz (Preguntas + Sidebar) */
+        .quiz-layout {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 2rem;
+            width: 100%;
+        }
+
+        @media (max-width: 900px) {
+            .quiz-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                order: -1;
+                /* Poner el sidebar arriba en móviles */
+            }
+        }
+
+        /* Tarjeta de Pregunta */
+        .question-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 2.5rem;
+            box-shadow: var(--shadow-soft);
+            position: relative;
+        }
+
+        .question-meta {
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            color: var(--primary-dark);
+            margin-bottom: 2rem;
+            font-weight: 500;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            background: #f8fafc;
+            font-size: 1.05rem;
+        }
+
+        .option-label:hover:not(.disabled) {
+            border-color: var(--accent-color);
+            background: #f0f9ff;
+        }
+
+        .option-label input[type="radio"] {
+            margin-right: 15px;
+            transform: scale(1.2);
+            accent-color: var(--secondary-blue);
+        }
+
+        .option-label.selected {
+            border-color: var(--secondary-blue);
+            background: #eff6ff;
+            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.1);
+        }
+
+        .option-label.correct {
+            border-color: var(--success);
+            background: #ecfdf5;
+            color: #065f46;
+        }
+
+        .option-label.incorrect {
+            border-color: var(--danger);
+            background: #fef2f2;
+            color: #991b1b;
+        }
+
+        .option-label.disabled {
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+
+        /* Botones de Acción de Pregunta */
+        .action-buttons {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 2.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .btn-outline,
+        .btn-primary {
+            padding: 0.7rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--secondary-blue);
+            color: var(--secondary-blue);
+        }
+
+        .btn-outline:hover {
+            background: #eff6ff;
+        }
+
+        .btn-primary {
+            background: var(--secondary-blue);
+            border: 2px solid var(--secondary-blue);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--secondary-hover);
+            border-color: var(--secondary-hover);
+        }
+
+        .btn-primary:disabled {
+            background: #94a3b8;
+            border-color: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .btn-warning {
+            background: white;
+            border: 2px solid var(--warning);
+            color: var(--warning);
+        }
+
+        .btn-warning.marked {
+            background: var(--warning);
+            color: white;
+        }
+
+        /* Caja de Retroalimentación */
+        .feedback-box {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            border-radius: 8px;
+            display: none;
+            animation: fadeIn 0.4s ease;
+            background: #f8fafc;
+            border-left: 5px solid var(--secondary-blue);
+        }
+
+        .feedback-box h4 {
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .feedback-box.success-feedback h4 {
+            color: var(--success);
+        }
+
+        .feedback-box.error-feedback h4 {
+            color: var(--danger);
+        }
+
+        /* Panel Lateral (Sidebar) */
+        .sidebar {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-soft);
+            height: fit-content;
+        }
+
+        .sidebar h3 {
+            font-size: 1.1rem;
+            color: var(--primary-dark);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .grid-questions {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .q-btn {
+            aspect-ratio: 1;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            background: white;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .q-btn:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+        }
+
+        .q-btn.answered {
+            background: #dbeafe;
+            border-color: #93c5fd;
+            color: #1e3a8a;
+        }
+
+        .q-btn.marked {
+            background: #fef3c7;
+            border-color: #fcd34d;
+            color: #92400e;
+        }
+
+        .q-btn.active {
+            box-shadow: 0 0 0 2px var(--primary-dark);
+            transform: scale(1.05);
+        }
+
+        .legend {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 5px;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+        }
+
+        .bg-unanswered {
+            background: white;
+            border: 1px solid #cbd5e1;
+        }
+
+        .bg-answered {
+            background: #dbeafe;
+            border: 1px solid #93c5fd;
+        }
+
+        .bg-marked {
+            background: #fef3c7;
+            border: 1px solid #fcd34d;
+        }
+
+        /* Pantalla de Resultados */
+        .results-container {
+            width: 100%;
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 3rem 2rem;
+            box-shadow: var(--shadow-soft);
+            text-align: center;
+        }
+
+        .results-header {
+            margin-bottom: 2rem;
+        }
+
+        .results-header h2 {
+            font-size: 2.2rem;
+            color: var(--primary-dark);
+        }
+
+        /* SVG Circular Chart */
+        .chart-container {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 2rem auto;
+        }
+
+        .circular-chart {
+            display: block;
+            margin: 0 auto;
+            max-width: 100%;
+            max-height: 250px;
+        }
+
+        .circle-bg {
+            fill: none;
+            stroke: #e2e8f0;
+            stroke-width: 3.8;
+        }
+
+        .circle {
+            fill: none;
+            stroke-width: 3.8;
+            stroke-linecap: round;
+            stroke: var(--secondary-blue);
+            transition: stroke-dasharray 1.5s ease-out;
+        }
+
+        .percentage {
+            fill: var(--primary-dark);
+            font-family: sans-serif;
+            font-size: 0.5em;
+            text-anchor: middle;
+            font-weight: bold;
+        }
+
+        .score-status {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 2rem;
+            padding: 0.5rem 2rem;
+            border-radius: 30px;
+            display: inline-block;
+        }
+
+        .status-aprobado {
+            background: #ecfdf5;
+            color: var(--success);
+        }
+
+        .status-reprobado {
+            background: #fef2f2;
+            color: var(--danger);
+        }
+
+        /* Reporte Detallado */
+        .detailed-report {
+            text-align: left;
+            margin-top: 3rem;
+            border-top: 2px solid #e2e8f0;
+            padding-top: 2rem;
+        }
+
+        .report-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .report-item.correct-item {
+            border-left: 5px solid var(--success);
+        }
+
+        .report-item.incorrect-item {
+            border-left: 5px solid var(--danger);
+        }
+
+        .report-q-text {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            color: var(--primary-dark);
+        }
+
+        .report-answers p {
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .report-explanation {
+            margin-top: 1rem;
+            background: white;
+            padding: 1rem;
+            border-radius: 6px;
+            border: 1px dashed #cbd5e1;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        /* Pie de página */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            background: var(--primary-dark);
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+            margin-top: auto;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Encabezado Principal -->
+    <header>
+        <h1>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                <path d="M6 12v5c3 3 9 3 12 0v-5" />
+            </svg>
+            Texto: Innovación Educativa-UNESCO
+        </h1>
+        <a href="index.html" class="btn-inicio">INICIO</a>
+    </header>
+
+    <!-- Navbar Sticky (Control de progreso) -->
+    <div class="sticky-navbar" id="stickyNavbar">
+        <div class="nav-stats" id="questionCounterTop">Pregunta 1 de 20</div>
+        <div class="progress-container">
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progressBar"></div>
+            </div>
+        </div>
+        <div class="timer" id="timerContainer" style="display: none;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+            </svg>
+            <span id="timerText">40:00</span>
+        </div>
+    </div>
+
+    <!-- Contenido Principal -->
+    <main>
+
+        <!-- PANTALLA 1: Selección de Modo -->
+        <div class="screen active" id="homeScreen">
+            <div class="home-container">
+                <h2>Simulador de Innovación Educativa</h2>
+                <p>Evalúa tus conocimientos basados en el texto: "Herramientas de apoyo para el trabajo docente -
+                    Innovación". Selecciona tu modalidad de estudio.</p>
+
+                <div class="modes-grid">
+                    <div class="mode-card" onclick="iniciarSimulador('practice')">
+                        <div class="mode-icon">📚</div>
+                        <h3>Modo Práctica</h3>
+                        <p>Ideal para el estudio. Recibe retroalimentación inmediata, explicaciones técnicas por cada
+                            pregunta y sin límite de tiempo.</p>
+                        <button class="btn-start">Iniciar Práctica</button>
+                    </div>
+
+                    <div class="mode-card" onclick="iniciarSimulador('exam')">
+                        <div class="mode-icon">⏱️</div>
+                        <h3>Modo Simulacro</h3>
+                        <p>Entorno de examen real. 40 minutos cronometrados, respuestas ocultas hasta el final y reporte
+                            detallado de estadísticas.</p>
+                        <button class="btn-start" style="background: var(--primary-dark);">Iniciar Simulacro</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANTALLA 2: Interfaz del Quiz -->
+        <div class="screen" id="quizScreen">
+            <div class="quiz-layout">
+                <!-- Área de la Pregunta -->
+                <div class="question-card">
+                    <div class="question-meta">
+                        <span id="unitBadge">Unidad 1</span>
+                        <span id="difficultyBadge">Nivel: Avanzado</span>
+                    </div>
+
+                    <h2 class="question-text" id="questionText">Cargando pregunta...</h2>
+
+                    <div class="options-container" id="optionsContainer">
+                        <!-- Las opciones se generan vía JS -->
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn-warning btn-outline" id="btnMarkReview" onclick="toggleMark()">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+                                <line x1="4" y1="22" x2="4" y2="15" />
+                            </svg>
+                            Marcar Revisión
+                        </button>
+
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn-outline" id="btnCheckAnswer" onclick="checkAnswerPractice()"
+                                style="display: none;">
+                                Comprobar
+                            </button>
+                            <button class="btn-outline" id="btnPrev" onclick="prevQuestion()" disabled>Anterior</button>
+                            <button class="btn-primary" id="btnNext" onclick="nextQuestion()">Siguiente</button>
+                            <button class="btn-primary" id="btnSubmit" onclick="finishExam()"
+                                style="display: none; background: var(--success); border-color: var(--success);">Finalizar
+                                Prueba</button>
+                        </div>
+                    </div>
+
+                    <!-- Caja de Feedback (Solo Práctica o al final) -->
+                    <div class="feedback-box" id="feedbackBox">
+                        <h4 id="feedbackTitle">Respuesta Correcta</h4>
+                        <p id="feedbackText">Explicación técnica detallada...</p>
+                    </div>
+                </div>
+
+                <!-- Panel Lateral de Control -->
+                <div class="sidebar">
+                    <h3>Panel de Navegación</h3>
+                    <div class="grid-questions" id="gridQuestions">
+                        <!-- Botones numéricos generados vía JS -->
+                    </div>
+
+                    <div class="legend">
+                        <div class="legend-item">
+                            <div class="legend-color bg-unanswered"></div> Sin responder
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color bg-answered"></div> Respondida
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color bg-marked"></div> En revisión
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANTALLA 3: Resultados -->
+        <div class="screen" id="resultsScreen">
+            <div class="results-container">
+                <div class="results-header">
+                    <h2>Reporte de Evaluación</h2>
+                    <p>Análisis detallado de tu desempeño en el simulador.</p>
+                </div>
+
+                <!-- Gráfico SVG -->
+                <div class="chart-container">
+                    <svg viewBox="0 0 36 36" class="circular-chart">
+                        <path class="circle-bg" d="M18 2.0845
+                            a 15.9155 15.9155 0 0 1 0 31.831
+                            a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        <path class="circle" id="resultCircle" stroke-dasharray="0, 100" d="M18 2.0845
+                            a 15.9155 15.9155 0 0 1 0 31.831
+                            a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        <text x="18" y="20.35" class="percentage" id="resultPercentage">0%</text>
+                    </svg>
+                </div>
+
+                <div id="scoreStatus" class="score-status">Evaluando...</div>
+                <p style="font-size: 1.1rem; color: var(--text-muted);" id="resultStats">Respondiste correctamente X de
+                    20 preguntas.</p>
+
+                <div style="margin-top: 2rem;">
+                    <button class="btn-primary" onclick="location.reload()" style="margin: 0 auto;">Volver al
+                        Inicio</button>
+                </div>
+
+                <div class="detailed-report" id="detailedReport">
+                    <h3 style="margin-bottom: 1.5rem; color: var(--primary-dark);">Revisión Pregunta por Pregunta</h3>
+                    <!-- Items del reporte generados por JS -->
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Pie de Página -->
+    <footer>
+        Créditos: camino hacia la excelencia-67366949
+    </footer>
+
+    <!-- LÓGICA JAVASCRIPT -->
+    <script>
+        // ---------------------------------------------------------
+        // BASE DE DATOS DE PREGUNTAS (Extraídas del PDF estrictamente)
+        // ---------------------------------------------------------
+        const questionsDB = [
+            // Unidad 1
+            {
+                unit: "Unidad 1: Calidad e Innovación",
+                text: "Según la UNESCO (2014), ¿cuál es la diferencia fundamental entre el paradigma tradicional y la concepción de innovación educativa frente al rol del estudiante en el aprendizaje?",
+                options: [
+                    { text: "Pasa del aprendizaje pasivo a una concepción donde el aprendizaje es interacción y se construye entre todos.", isCorrect: true },
+                    { text: "Sustituye la figura del docente por recursos tecnológicos avanzados, logrando independencia académica.", isCorrect: false },
+                    { text: "Transfiere modelos administrativos empresariales directamente a la gestión del aula para optimizar el tiempo.", isCorrect: false },
+                    { text: "Aumenta la carga horaria y los contenidos academicistas para asegurar la competitividad internacional.", isCorrect: false }
+                ],
+                explanation: "El texto cita textualmente a la UNESCO (2014): 'Implica trascender el conocimiento academicista y pasar del aprendizaje pasivo del estudiante a una concepción donde el aprendizaje es interacción y se construye entre todos'."
+            },
+            {
+                unit: "Unidad 1: Calidad e Innovación",
+                text: "Bajo el enfoque de derechos humanos (OREALC/UNESCO, 2007), la 'calidad de la educación' va más allá de la eficacia y eficiencia, vinculándose estrictamente con:",
+                options: [
+                    { text: "Educación para la igualdad, equidad, relevante, pertinente, contextualizada y afincada en matrices culturales.", isCorrect: true },
+                    { text: "Evaluaciones estandarizadas internacionales que garanticen el posicionamiento global de la institución educativa.", isCorrect: false },
+                    { text: "La dotación exclusiva de infraestructura moderna y laboratorios tecnológicos en todos los niveles.", isCorrect: false },
+                    { text: "La privatización parcial de la gestión para asegurar la auto-sostenibilidad financiera de las escuelas.", isCorrect: false }
+                ],
+                explanation: "El documento señala que el enfoque de derechos humanos relaciona la calidad con la educación para la igualdad/equidad, relevante, pertinente, contextualizada en el territorio y afincada en matrices culturales (interculturalidad)."
+            },
+            {
+                unit: "Unidad 1: Calidad e Innovación",
+                text: "Según el texto, ¿por qué la introducción de computadoras o la ampliación de horas de aprendizaje NO se consideran por sí solas 'innovaciones'?",
+                options: [
+                    { text: "Porque la innovación exige una transformación y ruptura estructural en el enfoque educativo, el rol docente y las estrategias, no solo una mejora aislada.", isCorrect: true },
+                    { text: "Porque las tecnologías se vuelven obsoletas rápidamente y la innovación debe ser permanente y atemporal.", isCorrect: false },
+                    { text: "Porque estas acciones son dictadas por políticas internacionales y la innovación debe surgir exclusivamente de los estudiantes.", isCorrect: false },
+                    { text: "Porque solo se consideran innovaciones los cambios que modifican la normativa legal del sistema educativo nacional.", isCorrect: false }
+                ],
+                explanation: "Se aclara que la innovación 'no es una simple mejora sino una transformación; una ruptura con los esquemas y la cultura vigentes'. Introducir computadoras son mejoras importantes, pero no innovaciones si no transforman el enfoque mismo, el rol docente o las estrategias."
+            },
+            {
+                unit: "Unidad 1: Calidad e Innovación",
+                text: "Al fundamentar la innovación sobre el aprendizaje, el documento afirma que esta produce una 'autopoiesis' en el sistema. ¿Qué implica esto para la institución educativa?",
+                options: [
+                    { text: "Que produce una reorganización del sistema, haciendo visible su carácter abierto y demostrando que no se da por generación espontánea.", isCorrect: true },
+                    { text: "Que el sistema se aísla de las influencias externas para proteger su cultura tradicional sin alteraciones.", isCorrect: false },
+                    { text: "Que la innovación se convierte en un proceso mecánico, repetitivo e individualizado liderado por el director.", isCorrect: false },
+                    { text: "Que las escuelas rechazan su pasado y sus saberes previos para adoptar acríticamente modelos extranjeros.", isCorrect: false }
+                ],
+                explanation: "El texto indica que el proceso grupal mediado por debate 'produce una reorganización del sistema en el cual se produce autopoiesis, haciendo visible el carácter abierto de cualquier sistema' y que estas características no se dan por generación espontánea."
+            },
+            {
+                unit: "Unidad 1: Calidad e Innovación",
+                text: "¿Cuál de las siguientes acciones representa una 'señal positiva de cambio' (evidencia de germen innovador) en la gestión de una institución educativa?",
+                options: [
+                    { text: "El despertar de la autonomía institucional y el germen de participación activa de actores como niños, niñas, familias y comunidad.", isCorrect: true },
+                    { text: "El cumplimiento estricto y vertical de los reglamentos sin cuestionamientos por parte del colectivo docente.", isCorrect: false },
+                    { text: "La delegación total de la planificación curricular a expertos externos para evitar errores pedagógicos.", isCorrect: false },
+                    { text: "La centralización de la toma de decisiones exclusivamente en el equipo directivo para mayor eficacia.", isCorrect: false }
+                ],
+                explanation: "En la tabla de 'Señales de cambios' (Unidad 1), se destacan como aspectos positivos: sentido de compromiso, germen de participación de otros actores (niños, padres, comunidad), indicios de creatividad y un despertar de autonomía."
+            },
+
+            // Unidad 2
+            {
+                unit: "Unidad 2: Factores de la Innovación",
+                text: "¿Cómo operan los 'modelos mentales' como obstáculos ocultos frente a los procesos de cambio en las personas y escuelas?",
+                options: [
+                    { text: "Como estructuras de pensamiento internalizadas tempranamente que condicionan la forma de pensar y actuar sin que la persona se dé cuenta.", isCorrect: true },
+                    { text: "Como reglamentos oficiales emitidos por las Autoridades Educativas que prohíben legalmente cualquier modificación curricular.", isCorrect: false },
+                    { text: "Como déficits cognitivos en el aprendizaje de los estudiantes que impiden aplicar nuevas metodologías.", isCorrect: false },
+                    { text: "Como falta de presupuesto e infraestructura que paralizan las iniciativas docentes.", isCorrect: false }
+                ],
+                explanation: "El documento define los modelos mentales como 'estructuras de pensamiento que condicionan... determinadas formas de pensar y actuar... El problema mayor es que operan sobre la persona condicionándola sin que se dé cuenta de ello'."
+            },
+            {
+                unit: "Unidad 2: Factores de la Innovación",
+                text: "Durante el momento inicial de una innovación se produce un 'desequilibrio y confusión' al confrontar lo nuevo y lo viejo. ¿Qué condición institucional es vital en esta etapa?",
+                options: [
+                    { text: "Un clima de confianza y apoyo que permita asumir riesgos y no censure los errores, viéndolos como fuente de aprendizaje.", isCorrect: true },
+                    { text: "Una supervisión estricta que penalice cualquier desviación del plan original para garantizar el éxito inmediato.", isCorrect: false },
+                    { text: "La paralización de la innovación hasta que todos los docentes dominen teóricamente el nuevo modelo sin margen de error.", isCorrect: false },
+                    { text: "El despido o traslado de los docentes que muestren confusión para mantener un equipo puramente innovador.", isCorrect: false }
+                ],
+                explanation: "Se señala que 'es importante que exista un clima de confianza y apoyo que permita atreverse a asumir riesgos y que no censure los errores, ya que éstos forman parte del proceso y también constituyen una fuente de aprendizaje'."
+            },
+            {
+                unit: "Unidad 2: Factores de la Innovación",
+                text: "Según el análisis de la 'micropolítica' escolar de J. Blase (2002), ¿por qué es tan difícil instaurar un cambio profundo en organizaciones tradicionales?",
+                options: [
+                    { text: "Porque la fuerza del 'status quo' y sus relaciones de poder descartan casi automáticamente las posibilidades de cambio para preservar sus beneficios.", isCorrect: true },
+                    { text: "Porque los docentes carecen de formación académica universitaria para comprender las reformas macroestructurales.", isCorrect: false },
+                    { text: "Porque los estudiantes de hoy presentan mayor resistencia psicológica al aprendizaje que en décadas anteriores.", isCorrect: false },
+                    { text: "Porque la micropolítica exige que todos los cambios sean aprobados por unanimidad absoluta en asambleas públicas.", isCorrect: false }
+                ],
+                explanation: "El texto indica que 'La fuerza del status quo –sus principios, su visión, su patrón de relaciones de poder... casi descarta automáticamente las posibilidades de cambio en este status quo' para preservar estructuras que benefician a algunos."
+            },
+            {
+                unit: "Unidad 2: Factores de la Innovación",
+                text: "Para superar las resistencias institucionales, diversos estudios (ej. Blase y Blase, 1994) evidenciaron que el sentido de 'eficacia política' de los docentes se incrementa gracias a:",
+                options: [
+                    { text: "Un liderazgo facilitador del director, cimentado en el gobierno compartido, autonomía y toma de decisiones democráticas.", isCorrect: true },
+                    { text: "La imposición jerárquica de manuales de funciones estrictos que delimiten las tareas de cada actor escolar.", isCorrect: false },
+                    { text: "El aislamiento de la escuela respecto a la comunidad para evitar interferencias políticas de los padres de familia.", isCorrect: false },
+                    { text: "El incremento exclusivo de incentivos económicos condicionados al rendimiento en pruebas estandarizadas.", isCorrect: false }
+                ],
+                explanation: "Se afirma que 'el empleo de un enfoque basado en el liderazgo facilitador, mediante los principios del gobierno compartido... contribuyó al sentido de eficacia política por parte de los docentes'."
+            },
+            {
+                unit: "Unidad 2: Factores de la Innovación",
+                text: "En épocas de estabilidad, las estructuras micropolíticas preservan el status quo. Sin embargo, durante los periodos de cambio, la interacción micropolítica:",
+                options: [
+                    { text: "Tiende a intensificarse y volverse más visible debido a la ambigüedad, falta de certeza y complejidad de metas.", isCorrect: true },
+                    { text: "Desaparece por completo al establecerse nuevas normas oficiales inquebrantables.", isCorrect: false },
+                    { text: "Se vuelve exclusivamente cooperativa, eliminando cualquier rastro de conflicto o resistencia.", isCorrect: false },
+                    { text: "Se transfiere de la escuela a las Autoridades Educativas nacionales, perdiendo relevancia local.", isCorrect: false }
+                ],
+                explanation: "El texto subraya: 'Durante los periodos de cambio, sin embargo, la interacción micropolítica tiende a intensificarse y se vuelve más visible... Las dinámicas de cambio –ambigüedad, falta de certeza... exacerban tales interacciones'."
+            },
+
+            // Unidad 3
+            {
+                unit: "Unidad 3: Características de las Escuelas",
+                text: "Etimológicamente, 'innovar' (del latín innovare) difiere de 'inventar'. ¿Cómo se concibe la innovación desde esta perspectiva en la escuela?",
+                options: [
+                    { text: "Como el resultado de un proceso acumulativo de sucesivos cambios, donde lo nuevo se transforma en relación con lo anterior.", isCorrect: true },
+                    { text: "Como el hallazgo de algo totalmente desconocido y aislado que rompe con cualquier conexión con la pedagogía previa.", isCorrect: false },
+                    { text: "Como la copia exacta de modelos educativos exitosos de países desarrollados aplicados sin contextualización.", isCorrect: false },
+                    { text: "Como el rechazo radical y absoluto de toda la tradición institucional existente desde la fundación de la escuela.", isCorrect: false }
+                ],
+                explanation: "El documento precisa que etimológicamente innovar significa 'mudar o alterar las cosas, introduciendo novedades', mientras que inventar es hallar algo desconocido. Por ello, la innovación suele ser 'un proceso acumulativo de sucesivos cambios'."
+            },
+            {
+                unit: "Unidad 3: Características de las Escuelas",
+                text: "La innovación tiene un 'carácter sistémico'. En la práctica de gestión institucional, esto implica que:",
+                options: [
+                    { text: "Introducir cambios en algún componente tiene repercusiones en los otros, exigiendo repensar todo el orden.", isCorrect: true },
+                    { text: "Solo se puede innovar si se cambia a todos los miembros del personal simultáneamente.", isCorrect: false },
+                    { text: "La innovación debe enfocarse exclusivamente en el uso de sistemas informáticos de alta tecnología.", isCorrect: false },
+                    { text: "Los cambios en el aula no afectan las relaciones con las familias ni la organización jerárquica de la escuela.", isCorrect: false }
+                ],
+                explanation: "Se explica que 'La innovación tiene un carácter sistémico... de tal modo que introducir cambios en algún componente tiene repercusiones más o menos inmediatas con los otros componentes... cualquier cambio implica repensar todo el orden'."
+            },
+            {
+                unit: "Unidad 3: Características de las Escuelas",
+                text: "En el marco del compromiso docente para la innovación, el texto utiliza una metáfora artística. Afirma que innovar requiere pasar de ser 'actores' a ser 'autores'. ¿Qué significa esto?",
+                options: [
+                    { text: "Dejar de ejecutar un libreto previamente definido y convertirse en personas que crean, definen su papel y generan la transformación.", isCorrect: true },
+                    { text: "Escribir y publicar artículos académicos en revistas internacionales para legitimar su labor docente.", isCorrect: false },
+                    { text: "Seguir estrictamente el diseño curricular nacional actuando como transmisores perfectos del conocimiento oficial.", isCorrect: false },
+                    { text: "Enfocar la enseñanza exclusivamente en la dramatización, las artes escénicas y la literatura.", isCorrect: false }
+                ],
+                explanation: "La metáfora señala que la innovación es como 'tocar una pieza de jazz' creando límites en el acto. Pasar de actores a autores significa pasar del 'que ejecuta un papel previamente definido' a la 'persona que crea, que define su papel y que es causa de un cambio'."
+            },
+            {
+                unit: "Unidad 3: Características de las Escuelas",
+                text: "Las instituciones con una identidad verdaderamente innovadora abordan las normativas y prescripciones externas (currículo, horarios) de la siguiente manera:",
+                options: [
+                    { text: "No las ven como una camisa de fuerza, sino que demuestran autonomía adaptando y recreando la normativa a sus características concretas.", isCorrect: true },
+                    { text: "Las ignoran por completo, operando en la clandestinidad pedagógica al margen del sistema educativo oficial.", isCorrect: false },
+                    { text: "Las aplican de forma literal y punitiva, sancionando cualquier desvío como una falta al deber profesional.", isCorrect: false },
+                    { text: "Exigen mediante protestas que el Ministerio de Educación derogue todas las normativas antes de intentar cualquier cambio.", isCorrect: false }
+                ],
+                explanation: "El texto sostiene que 'las instituciones innovadoras no ven dichas prescripciones como una camisa de fuerza que les limita la creatividad... El grado en el que se adapta, e incluso se recrea la normativa externa... es un índice del grado de creatividad, autonomía y madurez'."
+            },
+            {
+                unit: "Unidad 3: Características de las Escuelas",
+                text: "Para que una escuela fomente un clima favorable de surgimiento de nuevas ideas, resulta imperativo superar el trabajo aislado mediante:",
+                options: [
+                    { text: "La apertura al pensamiento divergente, el trabajo en red, explicitando la práctica y sometiéndola al debate colaborativo.", isCorrect: true },
+                    { text: "La creación de aulas herméticas donde cada docente es evaluado individualmente sin injerencia de sus pares.", isCorrect: false },
+                    { text: "La estandarización de las opiniones, eliminando las discrepancias para lograr una obediencia institucional absoluta.", isCorrect: false },
+                    { text: "La competitividad agresiva entre docentes, premiando a quien logre mejores notas con sus estudiantes.", isCorrect: false }
+                ],
+                explanation: "El texto enfatiza que las escuelas deben dejar de ser aisladas y trabajar en redes. Se valora el 'pensamiento divergente' y que el docente sea 'capaz de explicitar su trabajo, hacerlo público, ponerlo a discusión y enriquecerlo con las aportaciones de otros'."
+            },
+
+            // Unidad 4
+            {
+                unit: "Unidad 4: Proceso de la Innovación",
+                text: "Respecto al 'Ciclo en el Proceso de Desarrollo de la Innovación', ¿cómo se conceptualiza estructuralmente este proceso?",
+                options: [
+                    { text: "Como un proceso en espiral, inconcluso, en el que cada fase está íntimamente relacionada con la anterior y la siguiente.", isCorrect: true },
+                    { text: "Como un algoritmo lineal y rígido donde no se puede retroceder bajo ninguna circunstancia.", isCorrect: false },
+                    { text: "Como un producto terminado de rápida ejecución que inicia y termina en el mismo ciclo lectivo escolar.", isCorrect: false },
+                    { text: "Como una serie de eventos espontáneos sin planificación que surgen ante emergencias disciplinarias.", isCorrect: false }
+                ],
+                explanation: "La lectura indica que 'se entiende la innovación como un proceso en espiral, en el que cada fase está íntimamente relacionada con la anterior y la siguiente' y que es 'por definición inconcluso'."
+            },
+            {
+                unit: "Unidad 4: Proceso de la Innovación",
+                text: "En la primera fase del ciclo, denominada 'Intencionalidad', la acción principal que debe llevar a cabo la comunidad educativa es:",
+                options: [
+                    { text: "Interrogarse acerca de qué quiere transformar y por qué, definiendo el horizonte hacia el cual llegar.", isCorrect: true },
+                    { text: "Redactar el presupuesto económico detallado y solicitar financiamiento externo inmediato.", isCorrect: false },
+                    { text: "Evaluar mediante pruebas objetivas estandarizadas el rendimiento final de los estudiantes.", isCorrect: false },
+                    { text: "Difundir los logros de la innovación en redes sociales y medios de comunicación locales.", isCorrect: false }
+                ],
+                explanation: "El cuadro del proceso señala para la Fase 1 (Intencionalidad): 'Es la comunidad educativa la que se interroga acerca de lo que quiere transformar y por qué. Define el horizonte hacia el cual llegar'."
+            },
+            {
+                unit: "Unidad 4: Proceso de la Innovación",
+                text: "Durante la Fase 4: 'Implementación y desarrollo', ¿qué característica o actitud es fundamental para gestionar adecuadamente los imprevistos?",
+                options: [
+                    { text: "La flexibilidad, acompañada de una reflexión permanente con pausas para encaminar y redirigir las acciones.", isCorrect: true },
+                    { text: "La obediencia ciega al plan original, evitando cualquier desviación para no alterar los indicadores métricos.", isCorrect: false },
+                    { text: "La improvisación constante sin registrar ninguna de las acciones emprendidas para no generar burocracia.", isCorrect: false },
+                    { text: "La suspensión temporal de todas las clases hasta que el imprevisto sea resuelto por un especialista externo.", isCorrect: false }
+                ],
+                explanation: "Para la Fase 4, el texto caracteriza que 'La flexibilidad es un factor fundamental en esta fase para tomar en consideración los imprevistos', además de ser 'una reflexión permanente con las pausas necesarias para encaminar y redirigir las acciones'."
+            },
+            {
+                unit: "Unidad 4: Proceso de la Innovación",
+                text: "La fase 6 del proceso, 'Sistematización', no se limita a un mero archivo de documentos, sino que consiste profundamente en:",
+                options: [
+                    { text: "Un proceso de construcción colectiva del conocimiento, que permite redefinir la experiencia y compartirla con otras escuelas.", isCorrect: true },
+                    { text: "El registro estadístico obligatorio exigido por el Ministerio de Educación para justificar la planilla docente.", isCorrect: false },
+                    { text: "La calificación cuantitativa del comportamiento de los estudiantes involucrados en el proyecto.", isCorrect: false },
+                    { text: "La compra de software de bases de datos para automatizar la emisión de libretas escolares.", isCorrect: false }
+                ],
+                explanation: "En el cuadro, la Sistematización se describe como: 'Mediante un proceso de construcción colectiva del conocimiento, se registra el proceso, se lo comparte con otras escuelas, con la comunidad...'."
+            },
+            {
+                unit: "Unidad 4: Proceso de la Innovación",
+                text: "En el estudio de caso 'El agua asunto vital para todos', las maestras descubrieron un 'saber mágico religioso' en los niños. Según el texto, esto generó en la práctica pedagógica:",
+                options: [
+                    { text: "Una tensión consustancial al interrogarse sobre si mantener el saber local o transitar hacia un conocimiento científico sistemático.", isCorrect: true },
+                    { text: "La expulsión inmediata de los estudiantes que mantenían creencias míticas contrarias a la ciencia occidental.", isCorrect: false },
+                    { text: "El abandono del currículo oficial para convertir a la escuela en un centro puramente religioso comunitario.", isCorrect: false },
+                    { text: "La resolución automática del problema hídrico, ya que el agua fue purificada mediante rituales campesinos.", isCorrect: false }
+                ],
+                explanation: "El caso detalla que emergió un 'saber mágico religioso... Esto a la vez, ha permitido que aflore permanentemente una tensión... un interrogante en torno al saber... si debe mantener el saber local de tipo mágico... o si debe posibilitar el conocimiento científico, sistemático'."
+            }
+        ];
+
+        // ---------------------------------------------------------
+        // ESTADO DE LA APLICACIÓN
+        // ---------------------------------------------------------
+        let appState = {
+            mode: '', // 'practice' | 'exam'
+            questions: [],
+            currentIndex: 0,
+            answers: {}, // index -> selectedOptionIndex
+            marked: new Set(),
+            timeRemaining: 2400, // 40 minutos en segundos
+            timerInterval: null,
+            isFinished: false
+        };
+
+        // ---------------------------------------------------------
+        // FUNCIONES DE UTILIDAD
+        // ---------------------------------------------------------
+
+        // Algoritmo de Fisher-Yates para barajar arreglos
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // Formatear tiempo MM:SS
+        function formatTime(seconds) {
+            const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+            const s = (seconds % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        // ---------------------------------------------------------
+        // NAVEGACIÓN ENTRE PANTALLAS
+        // ---------------------------------------------------------
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+
+            // Navbar display
+            const navbar = document.getElementById('stickyNavbar');
+            if (screenId === 'homeScreen') {
+                navbar.style.display = 'none';
+            } else {
+                navbar.style.display = 'flex';
+            }
+        }
+
+        // ---------------------------------------------------------
+        // INICIALIZACIÓN
+        // ---------------------------------------------------------
+        function iniciarSimulador(mode) {
+            appState.mode = mode;
+            appState.currentIndex = 0;
+            appState.answers = {};
+            appState.marked = new Set();
+            appState.isFinished = false;
+
+            // Barajar preguntas y sus opciones profundamente
+            const shuffledDB = shuffleArray(questionsDB);
+            appState.questions = shuffledDB.map(q => ({
+                ...q,
+                options: shuffleArray(q.options)
+            }));
+
+            // Configurar UI según modo
+            const btnCheck = document.getElementById('btnCheckAnswer');
+            const timerContainer = document.getElementById('timerContainer');
+
+            if (mode === 'practice') {
+                btnCheck.style.display = 'flex';
+                timerContainer.style.display = 'none';
+            } else {
+                btnCheck.style.display = 'none';
+                timerContainer.style.display = 'flex';
+                iniciarTemporizador();
+            }
+
+            // Mostrar el botón finalizar en lugar de check
+            document.getElementById('btnSubmit').style.display = 'flex';
+
+            renderSidebar();
+            cargarPregunta(0);
+            showScreen('quizScreen');
+        }
+
+        // ---------------------------------------------------------
+        // LÓGICA DE PREGUNTAS (QUIZ UI)
+        // ---------------------------------------------------------
+        function cargarPregunta(index) {
+            appState.currentIndex = index;
+            const q = appState.questions[index];
+
+            // Actualizar Meta Infos
+            document.getElementById('unitBadge').innerText = q.unit;
+            document.getElementById('questionText').innerText = `${index + 1}. ${q.text}`;
+            document.getElementById('questionCounterTop').innerText = `Pregunta ${index + 1} de ${appState.questions.length}`;
+
+            // Limpiar Opciones y Feedback
+            const optsContainer = document.getElementById('optionsContainer');
+            optsContainer.innerHTML = '';
+            document.getElementById('feedbackBox').style.display = 'none';
+
+            // Saber si ya está respondida/revisada (modo práctica)
+            const hasAnswer = appState.answers[index] !== undefined;
+            const isPracticeChecked = appState.mode === 'practice' && appState.answers[index] !== undefined && appState.questions[index].practiceChecked;
+
+            q.options.forEach((opt, i) => {
+                const label = document.createElement('label');
+                label.className = 'option-label';
+
+                const input = document.createElement('input');
+                input.type = 'radio';
+                input.name = `question-${index}`;
+                input.value = i;
+
+                // Si ya estaba seleccionada
+                if (hasAnswer && appState.answers[index] === i) {
+                    input.checked = true;
+                    label.classList.add('selected');
+                }
+
+                // Estilos post-verificación (Práctica)
+                if (isPracticeChecked) {
+                    input.disabled = true;
+                    label.classList.add('disabled');
+                    if (opt.isCorrect) label.classList.add('correct');
+                    if (appState.answers[index] === i && !opt.isCorrect) label.classList.add('incorrect');
+                }
+
+                input.addEventListener('change', () => seleccionarOpcion(index, i));
+
+                const spanText = document.createElement('span');
+                spanText.innerText = opt.text;
+
+                label.appendChild(input);
+                label.appendChild(spanText);
+                optsContainer.appendChild(label);
+            });
+
+            // Actualizar botones
+            document.getElementById('btnPrev').disabled = index === 0;
+
+            if (index === appState.questions.length - 1) {
+                document.getElementById('btnNext').style.display = 'none';
+            } else {
+                document.getElementById('btnNext').style.display = 'flex';
+            }
+
+            // Estado del botón "Marcar Revisión"
+            const btnMark = document.getElementById('btnMarkReview');
+            if (appState.marked.has(index)) {
+                btnMark.classList.add('marked');
+                btnMark.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg> Quitar Marca';
+            } else {
+                btnMark.classList.remove('marked');
+                btnMark.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Marcar Revisión';
+            }
+
+            // Mostrar feedback guardado si es modo práctica
+            if (isPracticeChecked) {
+                mostrarFeedback(index);
+                document.getElementById('btnCheckAnswer').disabled = true;
+            } else if (appState.mode === 'practice') {
+                document.getElementById('btnCheckAnswer').disabled = !hasAnswer;
+            }
+
+            actualizarSidebarActivo();
+            actualizarProgreso();
+        }
+
+        function seleccionarOpcion(qIndex, optIndex) {
+            if (appState.mode === 'practice' && appState.questions[qIndex].practiceChecked) return;
+
+            appState.answers[qIndex] = optIndex;
+
+            // UI update labels
+            document.querySelectorAll('.option-label').forEach((lbl, i) => {
+                if (i === optIndex) {
+                    lbl.classList.add('selected');
+                } else {
+                    lbl.classList.remove('selected');
+                }
+            });
+
+            if (appState.mode === 'practice') {
+                document.getElementById('btnCheckAnswer').disabled = false;
+            }
+
+            actualizarClaseSidebar(qIndex);
+            actualizarProgreso();
+        }
+
+        function toggleMark() {
+            const idx = appState.currentIndex;
+            if (appState.marked.has(idx)) {
+                appState.marked.delete(idx);
+            } else {
+                appState.marked.add(idx);
+            }
+            cargarPregunta(idx); // re-render para el botón
+            actualizarClaseSidebar(idx);
+        }
+
+        function nextQuestion() {
+            if (appState.currentIndex < appState.questions.length - 1) {
+                cargarPregunta(appState.currentIndex + 1);
+            }
+        }
+
+        function prevQuestion() {
+            if (appState.currentIndex > 0) {
+                cargarPregunta(appState.currentIndex - 1);
+            }
+        }
+
+        // ---------------------------------------------------------
+        // FUNCIONALIDADES ESPECÍFICAS DE MODOS
+        // ---------------------------------------------------------
+        function checkAnswerPractice() {
+            const idx = appState.currentIndex;
+            if (appState.answers[idx] === undefined) return;
+
+            appState.questions[idx].practiceChecked = true;
+            cargarPregunta(idx); // recarga para aplicar estilos de Correcto/Incorrecto y deshabilitar
+        }
+
+        function mostrarFeedback(idx) {
+            const q = appState.questions[idx];
+            const selectedOpt = q.options[appState.answers[idx]];
+            const feedbackBox = document.getElementById('feedbackBox');
+            const feedbackTitle = document.getElementById('feedbackTitle');
+            const feedbackText = document.getElementById('feedbackText');
+
+            feedbackBox.style.display = 'block';
+            feedbackBox.className = 'feedback-box ' + (selectedOpt.isCorrect ? 'success-feedback' : 'error-feedback');
+
+            feedbackTitle.innerHTML = selectedOpt.isCorrect ?
+                '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Respuesta Correcta' :
+                '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> Respuesta Incorrecta';
+
+            feedbackText.innerHTML = `<strong>Fundamento Teórico:</strong> ${q.explanation}`;
+        }
+
+        // ---------------------------------------------------------
+        // TEMPORIZADOR (Simulacro)
+        // ---------------------------------------------------------
+        function iniciarTemporizador() {
+            appState.timeRemaining = 2400; // 40 mins
+            actualizarUI_Timer();
+
+            appState.timerInterval = setInterval(() => {
+                appState.timeRemaining--;
+                actualizarUI_Timer();
+
+                if (appState.timeRemaining <= 0) {
+                    clearInterval(appState.timerInterval);
+                    alert("¡Tiempo agotado! El simulacro finalizará automáticamente.");
+                    finishExam();
+                }
+            }, 1000);
+        }
+
+        function actualizarUI_Timer() {
+            document.getElementById('timerText').innerText = formatTime(appState.timeRemaining);
+            if (appState.timeRemaining < 300) { // menos de 5 minutos
+                document.getElementById('timerContainer').style.color = 'var(--danger)';
+                document.getElementById('timerContainer').style.fontWeight = 'bold';
+                document.getElementById('timerContainer').style.animation = 'fadeIn 1s infinite alternate';
+            }
+        }
+
+        // ---------------------------------------------------------
+        // SIDEBAR Y NAVEGACIÓN LATERAL
+        // ---------------------------------------------------------
+        function renderSidebar() {
+            const grid = document.getElementById('gridQuestions');
+            grid.innerHTML = '';
+
+            appState.questions.forEach((_, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'q-btn';
+                btn.id = `sidebar-btn-${i}`;
+                btn.innerText = i + 1;
+                btn.onclick = () => cargarPregunta(i);
+                grid.appendChild(btn);
+            });
+        }
+
+        function actualizarClaseSidebar(index) {
+            const btn = document.getElementById(`sidebar-btn-${index}`);
+            if (!btn) return;
+
+            btn.className = 'q-btn'; // reset
+            if (appState.marked.has(index)) {
+                btn.classList.add('marked');
+            } else if (appState.answers[index] !== undefined) {
+                btn.classList.add('answered');
+            }
+            if (appState.currentIndex === index) {
+                btn.classList.add('active');
+            }
+        }
+
+        function actualizarSidebarActivo() {
+            appState.questions.forEach((_, i) => actualizarClaseSidebar(i));
+        }
+
+        function actualizarProgreso() {
+            const respondidas = Object.keys(appState.answers).length;
+            const total = appState.questions.length;
+            const percent = (respondidas / total) * 100;
+            document.getElementById('progressBar').style.width = `${percent}%`;
+        }
+
+        // ---------------------------------------------------------
+        // FINALIZAR Y RESULTADOS
+        // ---------------------------------------------------------
+        function finishExam() {
+            if (!appState.isFinished && Object.keys(appState.answers).length < appState.questions.length) {
+                if (!confirm("Aún tienes preguntas sin responder. ¿Estás seguro que deseas finalizar y calificar la prueba?")) {
+                    return;
+                }
+            }
+
+            if (appState.timerInterval) clearInterval(appState.timerInterval);
+            appState.isFinished = true;
+
+            calcularResultados();
+            showScreen('resultsScreen');
+            document.getElementById('stickyNavbar').style.display = 'none';
+        }
+
+        function calcularResultados() {
+            let correctas = 0;
+            const reportContainer = document.getElementById('detailedReport');
+            reportContainer.innerHTML = '<h3 style="margin-bottom: 1.5rem; color: var(--primary-dark);">Revisión Detallada</h3>';
+
+            appState.questions.forEach((q, idx) => {
+                const ansIdx = appState.answers[idx];
+                const isAns = ansIdx !== undefined;
+                const isCorrect = isAns && q.options[ansIdx].isCorrect;
+
+                if (isCorrect) correctas++;
+
+                // Generar bloque de reporte
+                const reportItem = document.createElement('div');
+                reportItem.className = `report-item ${isCorrect ? 'correct-item' : 'incorrect-item'}`;
+
+                const correctaOpt = q.options.find(o => o.isCorrect).text;
+                const seleccionadaOpt = isAns ? q.options[ansIdx].text : "<em>No respondida</em>";
+
+                reportItem.innerHTML = `
+                    <div class="report-q-text">Pregunta ${idx + 1}: ${q.text}</div>
+                    <div class="report-answers">
+                        <p><strong>Tu respuesta:</strong> <span style="color: ${isCorrect ? 'var(--success)' : 'var(--danger)'}">${seleccionadaOpt}</span></p>
+                        ${!isCorrect ? `<p><strong>Respuesta correcta:</strong> <span style="color: var(--success)">${correctaOpt}</span></p>` : ''}
+                    </div>
+                    <div class="report-explanation">
+                        <strong>Justificación Pedagógica:</strong><br>
+                        ${q.explanation}
+                    </div>
+                `;
+                reportContainer.appendChild(reportItem);
+            });
+
+            // Animación del SVG Circular Chart
+            const percentScore = Math.round((correctas / appState.questions.length) * 100);
+            const circle = document.getElementById('resultCircle');
+            const percentText = document.getElementById('resultPercentage');
+            const statusDiv = document.getElementById('scoreStatus');
+
+            // stroke-dasharray = "dash, gap". Circunferencia ~ 100
+            setTimeout(() => {
+                circle.setAttribute('stroke-dasharray', `${percentScore}, 100`);
+                circle.style.stroke = percentScore >= 70 ? 'var(--success)' : 'var(--danger)';
+            }, 300); // Pequeño delay para asegurar que el DOM cargó y hace la animación
+
+            // Animación conteo numérico
+            let count = 0;
+            const interval = setInterval(() => {
+                if (count >= percentScore) {
+                    clearInterval(interval);
+                    percentText.textContent = `${percentScore}%`;
+                } else {
+                    count++;
+                    percentText.textContent = `${count}%`;
+                }
+            }, 15); // velocidad animación
+
+            // Stats de texto
+            document.getElementById('resultStats').innerText = `Respondiste correctamente ${correctas} de ${appState.questions.length} preguntas.`;
+
+            // Status de Aprobación
+            if (percentScore >= 70) {
+                statusDiv.innerText = "¡APROBADO!";
+                statusDiv.className = "score-status status-aprobado";
+            } else {
+                statusDiv.innerText = "NO APROBADO";
+                statusDiv.className = "score-status status-reprobado";
+            }
+        }
+
+    </script>
+<script src="protect.js"></script>
+</body>
+
+</html>

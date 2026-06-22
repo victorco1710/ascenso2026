@@ -1,0 +1,1555 @@
+﻿<!DOCTYPE html>
+<html lang="es" class="h-full">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Ascenso - Protocolo de Prevención de Violencia</title>
+    <!-- Tailwind CSS para el diseño premium -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            50: '#f2f5f9',
+                            100: '#e1e9f1',
+                            500: '#1a4473',
+                            800: '#1e3a5f',
+                            900: '#0f2444',
+                            950: '#081427',
+                        },
+                        gold: {
+                            500: '#ffc80b',
+                            600: '#d9a200',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        poppins: ['Poppins', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            /* Fondo gris claro según imagen */
+        }
+
+        .premium-card {
+            background-color: #ffffff;
+            border-radius: 1rem;
+            box-shadow: 0 10px 25px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+            border: 1px solid rgba(243, 244, 246, 0.8);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .premium-card:hover {
+            box-shadow: 0 20px 30px -10px rgba(0, 0, 0, 0.07);
+        }
+
+        .option-button {
+            transition: all 0.2s ease-in-out;
+            border: 1px solid #e5e7eb;
+        }
+
+        .option-button:hover:not(.selected):not(.correct):not(.incorrect) {
+            background-color: #f9fafb;
+            border-color: #cbd5e1;
+            transform: translateY(-1px);
+        }
+
+        /* Custom progress bar transition */
+        .progress-bar-fill {
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Confetti Canvas position */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        /* SVG Circle progress animation */
+        .svg-circle {
+            transition: stroke-dashoffset 1s ease-in-out;
+        }
+    </style>
+</head>
+
+<body class="flex flex-col min-h-screen text-slate-800 antialiased selection:bg-navy-100 selection:text-navy-900">
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Header / Navbar Principal -->
+    <header class="sticky top-0 z-50 w-full bg-white border-b border-slate-200/80 shadow-sm backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logotipo / Título -->
+                <div class="flex items-center space-x-3">
+                    <div class="p-2 bg-gradient-to-tr from-navy-500 to-navy-800 rounded-lg text-white">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                            xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253">
+                            </path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-sm sm:text-base font-bold text-navy-950 font-poppins leading-tight">Simulador
+                            Ascenso</h1>
+                        <p class="text-xs text-slate-500 hidden sm:block">Protocolo de Prevención de Violencia Escolar
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Barra de Progreso y Cronómetro (Modo Simulacro) -->
+                <div class="flex items-center space-x-4 sm:space-x-6">
+                    <!-- Progress Stats -->
+                    <div class="hidden md:flex flex-col items-end">
+                        <span class="text-xs font-semibold text-slate-500" id="progress-text-header">Pregunta:
+                            1/27</span>
+                        <div class="w-48 bg-slate-200 h-2 rounded-full mt-1 overflow-hidden">
+                            <div class="bg-navy-500 h-full progress-bar-fill" id="progress-bar-header"
+                                style="width: 3.7%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Mode Selector Badge -->
+                    <div id="mode-badge"
+                        class="px-3 py-1 text-xs font-bold rounded-full bg-purple-100 text-purple-700 transition-colors uppercase tracking-wider">
+                        Modo Práctica
+                    </div>
+
+                    <!-- Timer Widget -->
+                    <div id="timer-container"
+                        class="flex items-center space-x-2 px-3 py-1.5 bg-slate-100 rounded-lg text-slate-700 font-mono text-sm hidden">
+                        <svg class="w-4 h-4 animate-spin text-slate-500" style="animation-duration: 4s;" fill="none"
+                            stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 8v4l3 3m6-3a9 9 0 11-12 0 9 9 0 0112 0z"></path>
+                        </svg>
+                        <span id="timer-display">45:00</span>
+                    </div>
+
+                    <!-- Botón Inicio -->
+                    <a href="index.html"
+                        class="flex items-center bg-gradient-to-r from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all shadow-md hover:shadow-lg focus:outline-none">
+                        <span>inicio</span>
+                    </a>
+
+                    <!-- Terminar Button (Sticky Header) -->
+                    <button onclick="openFinishModal()"
+                        class="flex items-center space-x-1.5 bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all shadow-md shadow-rose-200 hover:shadow-lg focus:outline-none">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                            xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1">
+                            </path>
+                        </svg>
+                        <span class="hidden sm:inline">Finalizar</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Banner Superior Decorativo Académico -->
+    <div
+        class="w-full bg-gradient-to-r from-navy-900 via-navy-800 to-navy-950 text-white py-8 px-4 sm:px-6 lg:px-8 shadow-inner relative overflow-hidden">
+        <div
+            class="absolute inset-0 opacity-10 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px]">
+        </div>
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
+            <div>
+                <span
+                    class="text-xs font-bold uppercase tracking-widest text-gold-500 bg-navy-800/80 px-2.5 py-1 rounded-md border border-navy-700/60 inline-block mb-2">Simulador
+                    de Ascenso de Categoría</span>
+                <h2 class="text-xl sm:text-2xl md:text-3xl font-extrabold font-poppins">Protocolo de Prevención,
+                    Actuación y Denuncia en Casos de Violencia Física, Psicológica y Sexual</h2>
+                <p class="text-sm text-slate-300 mt-1 max-w-2xl">Mide tus conocimientos.</p>
+            </div>
+
+            <!-- Selector de Modos en el Banner -->
+            <div class="flex bg-navy-950/80 p-1 rounded-xl border border-navy-700/80 self-start md:self-center">
+                <button id="btn-mode-practice" onclick="setMode('practice')"
+                    class="px-4 py-2 text-xs font-bold rounded-lg transition-all bg-navy-800 text-white shadow-sm">
+                    Modo Práctica
+                </button>
+                <button id="btn-mode-exam" onclick="setMode('exam')"
+                    class="px-4 py-2 text-xs font-bold rounded-lg transition-all text-slate-400 hover:text-white">
+                    Modo Simulacro
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenedor Principal (Dashboard y Preguntas) -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col lg:flex-row gap-6"
+        id="simulator-container">
+
+        <!-- Columna de Preguntas (Izquierda) -->
+        <section class="w-full lg:w-[70%] flex flex-col space-y-6">
+
+            <!-- Tarjeta Premium de Pregunta -->
+            <div class="premium-card p-6 sm:p-8 flex flex-col justify-between min-h-[450px]">
+
+                <!-- Encabezado de la Pregunta -->
+                <div>
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+                        <span
+                            class="px-3 py-1 bg-navy-50 text-navy-500 text-xs font-semibold rounded-md border border-navy-100 font-poppins"
+                            id="question-category">
+                            Normativa Docente y Administrativa
+                        </span>
+
+                        <!-- Marcar para revisión (Simulacro) -->
+                        <button onclick="toggleMarkQuestion()"
+                            class="flex items-center space-x-1.5 text-slate-400 hover:text-amber-500 transition-colors text-xs font-medium focus:outline-none"
+                            id="mark-review-btn">
+                            <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                xmlns="http://www.w3.org/2000/svg" id="flag-icon">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9">
+                                </path>
+                            </svg>
+                            <span id="mark-text">Marcar para revisión</span>
+                        </button>
+                    </div>
+
+                    <!-- Texto de la pregunta -->
+                    <h3 class="text-base sm:text-lg md:text-xl font-bold text-slate-900 leading-snug mb-6"
+                        id="question-text">
+                        Cargando pregunta...
+                    </h3>
+
+                    <!-- Opciones de respuesta -->
+                    <div class="space-y-3.5 mb-6" id="options-container">
+                        <!-- Generadas dinámicamente -->
+                    </div>
+                </div>
+
+                <!-- Footer de la Tarjeta (Acciones de navegación) -->
+                <div
+                    class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-t border-slate-100 pt-6 mt-4 gap-4">
+
+                    <!-- Botón Comprobar (Solo Práctica) -->
+                    <div class="flex items-center">
+                        <button id="btn-check-answer" onclick="checkAnswerPractice()"
+                            class="w-full sm:w-auto bg-green-600 hover:bg-green-700 text-white px-5 py-2.5 rounded-lg text-sm font-bold transition-all shadow-md shadow-green-100 hover:shadow-lg focus:outline-none flex items-center justify-center space-x-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 12l2 2 4-4m6 2a9 9 0 11-12 0 9 9 0 0112 0z"></path>
+                            </svg>
+                            <span>Comprobar Respuesta</span>
+                        </button>
+                    </div>
+
+                    <!-- Navegación Anterior / Siguiente -->
+                    <div class="flex items-center space-x-3 w-full sm:w-auto">
+                        <button id="btn-prev" onclick="navigateQuestion(-1)"
+                            class="flex-1 sm:flex-none flex items-center justify-center space-x-1 bg-slate-100 hover:bg-slate-200 text-slate-700 px-5 py-2.5 rounded-lg text-sm font-bold transition-all hover:translate-y-[-1px]">
+                            <span>&larr; Anterior</span>
+                        </button>
+                        <button id="btn-next" onclick="navigateQuestion(1)"
+                            class="flex-1 sm:flex-none flex items-center justify-center space-x-1 bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg text-sm font-bold transition-all shadow-md shadow-blue-100 hover:shadow-lg hover:translate-y-[-1px]">
+                            <span>Siguiente &rarr;</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel de Explicación y Retroalimentación Técnica (Se expande tras comprobar en modo Práctica) -->
+            <div id="explanation-panel"
+                class="premium-card p-6 sm:p-8 bg-gradient-to-tr from-slate-50 to-white border-l-4 border-navy-500 hidden transition-all duration-300">
+                <div class="flex items-start space-x-3.5">
+                    <div class="p-2 bg-navy-50 rounded-lg text-navy-500 mt-1">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                            xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                            </path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h4 class="text-navy-950 font-bold font-poppins text-base">Fundamentación Jurídica y Análisis
+                            Técnico</h4>
+                        <div id="explanation-content" class="text-sm text-slate-600 mt-2 space-y-2 leading-relaxed">
+                            <!-- Inyectado dinámicamente -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Columna Lateral (Derecha) -->
+        <aside class="w-full lg:w-[30%] flex flex-col space-y-6">
+
+            <!-- Tarjeta Panel de Control -->
+            <div class="premium-card p-6">
+                <h3 class="text-lg font-bold text-slate-900 font-poppins border-b border-slate-100 pb-3 mb-5">Panel de
+                    Control</h3>
+
+                <!-- Estadísticas Rápidas -->
+                <div class="grid grid-cols-2 gap-4 mb-5">
+                    <div class="bg-slate-50 rounded-xl p-3.5 text-center border border-slate-100/50">
+                        <span
+                            class="text-xxs font-extrabold text-slate-400 uppercase tracking-widest block mb-1">Respondidas</span>
+                        <span class="text-xl font-black text-navy-500 font-poppins" id="control-answered">0/27</span>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl p-3.5 text-center border border-slate-100/50">
+                        <span
+                            class="text-xxs font-extrabold text-slate-400 uppercase tracking-widest block mb-1">Marcadas</span>
+                        <span class="text-xl font-black text-amber-500 font-poppins" id="control-marked">0</span>
+                    </div>
+                </div>
+
+                <!-- Navegación Directa Grid -->
+                <div class="mb-6">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-widest block mb-3">Navegación
+                        Directa</span>
+                    <div class="grid grid-cols-5 sm:grid-cols-6 lg:grid-cols-5 gap-2" id="navigation-grid">
+                        <!-- Botones de pregunta autogenerados -->
+                    </div>
+                </div>
+
+                <!-- Finalizar Simulacro Botón Directo -->
+                <button onclick="openFinishModal()"
+                    class="w-full bg-gradient-to-r from-navy-500 to-navy-800 hover:from-navy-600 hover:to-navy-900 text-white font-bold py-3.5 px-4 rounded-xl text-sm transition-all shadow-md shadow-navy-100 hover:shadow-lg focus:outline-none flex items-center justify-center space-x-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01">
+                        </path>
+                    </svg>
+                    <span>Finalizar y Calificar</span>
+                </button>
+            </div>
+
+            <!-- Widget Dinámico "¿Sabías qué?" -->
+            <div class="premium-card p-6 bg-navy-950 text-white relative overflow-hidden">
+                <div class="absolute -right-10 -bottom-10 w-36 h-36 bg-navy-800 rounded-full opacity-30 blur-2xl"></div>
+                <div class="relative z-10 flex items-start space-x-3.5">
+                    <div class="text-gold-500 mt-1 shrink-0">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                            <path fill-rule="evenodd"
+                                d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+                                clip-rule="evenodd"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-sm font-poppins tracking-wide text-gold-500">¿Sabías qué?</h4>
+                        <p class="text-xs text-slate-300 mt-2 leading-relaxed" id="did-you-know-text">
+                            El Protocolo define lineamientos de actuación basados en la Ley N° 548 (Código Niña, Niño y
+                            Adolescente) para la prevención, detección y denuncia eficaz.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- PANTALLA DE RESULTADOS (Oculta al inicio) -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 hidden" id="results-container">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+
+            <!-- Tarjeta Circular de Progreso -->
+            <div
+                class="premium-card p-6 text-center flex flex-col items-center justify-center relative overflow-hidden">
+                <h3 class="text-lg font-bold text-slate-900 font-poppins mb-6">Resultado Obtenido</h3>
+
+                <!-- SVG Circular Progress -->
+                <div class="relative w-44 h-44 mb-4 flex items-center justify-center">
+                    <svg class="w-full h-full transform -rotate-90" viewBox="0 0 120 120">
+                        <circle cx="60" cy="60" r="50" fill="transparent" stroke="#e2e8f0" stroke-width="8" />
+                        <circle cx="60" cy="60" r="50" fill="transparent" stroke="#1a4473" stroke-width="8"
+                            class="svg-circle text-navy-500" id="result-svg-circle" stroke-linecap="round"
+                            stroke-dasharray="314.16" stroke-dashoffset="314.16" />
+                    </svg>
+                    <!-- Texto Interno -->
+                    <div class="absolute flex flex-col items-center justify-center">
+                        <span class="text-3xl font-black text-slate-900 font-poppins" id="result-percentage">0%</span>
+                        <span class="text-xxs font-extrabold text-slate-400 uppercase tracking-wider mt-1"
+                            id="result-fraction">0 de 27</span>
+                    </div>
+                </div>
+
+                <!-- Status Badge -->
+                <div class="mt-2">
+                    <span id="result-status-badge"
+                        class="px-4 py-1.5 text-xs font-black rounded-full uppercase tracking-wider transition-colors inline-block">
+                        Reprobado
+                    </span>
+                </div>
+                <p class="text-xs text-slate-500 mt-3 max-w-xs mx-auto leading-relaxed">
+                    Se requiere un mínimo de 70% de respuestas correctas para aprobar (Examen de Ascenso, Bolivia).
+                </p>
+            </div>
+
+            <!-- Tarjeta Estadísticas Detalladas -->
+            <div class="premium-card p-6 lg:col-span-2">
+                <h3 class="text-lg font-bold text-slate-900 font-poppins border-b border-slate-100 pb-3 mb-5">Detalle
+                    del Desempeño</h3>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-green-50 rounded-xl p-4 text-center border border-green-100/50">
+                        <span
+                            class="text-xxs font-extrabold text-green-600 uppercase tracking-widest block mb-1">Correctas</span>
+                        <span class="text-3xl font-black text-green-700 font-poppins" id="stats-correct">0</span>
+                    </div>
+                    <div class="bg-rose-50 rounded-xl p-4 text-center border border-rose-100/50">
+                        <span
+                            class="text-xxs font-extrabold text-rose-600 uppercase tracking-widest block mb-1">Incorrectas</span>
+                        <span class="text-3xl font-black text-rose-700 font-poppins" id="stats-incorrect">0</span>
+                    </div>
+                    <div class="bg-slate-100/60 rounded-xl p-4 text-center border border-slate-200/50">
+                        <span class="text-xxs font-extrabold text-slate-600 uppercase tracking-widest block mb-1">Sin
+                            Responder</span>
+                        <span class="text-3xl font-black text-slate-700 font-poppins" id="stats-unanswered">0</span>
+                    </div>
+                    <div class="bg-blue-50 rounded-xl p-4 text-center border border-blue-100/50">
+                        <span
+                            class="text-xxs font-extrabold text-blue-600 uppercase tracking-widest block mb-1">Tiempo</span>
+                        <span class="text-2xl font-black text-blue-700 font-mono" id="stats-time">00:00</span>
+                    </div>
+                </div>
+
+                <!-- Botones de Acción -->
+                <div class="flex flex-col sm:flex-row gap-4 pt-4 border-t border-slate-100">
+                    <button onclick="restartSimulator()"
+                        class="w-full sm:w-auto bg-navy-500 hover:bg-navy-600 text-white font-bold py-3.5 px-6 rounded-xl text-sm transition-all shadow-md shadow-navy-100 hover:shadow-lg focus:outline-none flex items-center justify-center space-x-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                            xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 15H16V5h5.582m-15.356 2l3.418-3.418">
+                            </path>
+                        </svg>
+                        <span>Reiniciar Simulador</span>
+                    </button>
+                    <a href="https://www.minedu.gob.bo/" target="_blank"
+                        class="w-full sm:w-auto bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3.5 px-6 rounded-xl text-sm transition-all focus:outline-none flex items-center justify-center space-x-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                            xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253">
+                            </path>
+                        </svg>
+                        <span>Página Oficial MinEdu</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- REPORTE DE EXPLICACIONES Y RESPUESTAS DETALLADAS -->
+        <section class="premium-card p-6 sm:p-8" id="detailed-report-section">
+            <div
+                class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-4 mb-6 gap-4">
+                <div>
+                    <h3 class="text-xl font-bold text-slate-900 font-poppins">Revisión Rigurosa de Preguntas</h3>
+                    <p class="text-xs text-slate-500 mt-1">Análisis técnico de las respuestas y fundamentos jurídicos
+                        basados en el Protocolo Boliviano de Violencia Escolar.</p>
+                </div>
+                <!-- Filtros para el reporte -->
+                <div
+                    class="flex bg-slate-100 p-1 rounded-xl border border-slate-200 self-start sm:self-center overflow-x-auto max-w-full">
+                    <button onclick="filterReport('all')" id="filter-all"
+                        class="px-3.5 py-1.5 text-xs font-bold rounded-lg transition-all bg-white text-navy-500 shadow-sm whitespace-nowrap">Todas</button>
+                    <button onclick="filterReport('correct')" id="filter-correct"
+                        class="px-3.5 py-1.5 text-xs font-bold rounded-lg transition-all text-slate-500 hover:text-slate-800 whitespace-nowrap">Correctas</button>
+                    <button onclick="filterReport('incorrect')" id="filter-incorrect"
+                        class="px-3.5 py-1.5 text-xs font-bold rounded-lg transition-all text-slate-500 hover:text-slate-800 whitespace-nowrap">Incorrectas</button>
+                    <button onclick="filterReport('marked')" id="filter-marked"
+                        class="px-3.5 py-1.5 text-xs font-bold rounded-lg transition-all text-slate-500 hover:text-slate-800 whitespace-nowrap">Marcadas</button>
+                </div>
+            </div>
+
+            <!-- Listado del Reporte de Preguntas -->
+            <div class="space-y-6" id="report-questions-list">
+                <!-- Se inyectan las 27 preguntas con su resultado dinámicamente -->
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER CENTRADO -->
+    <footer class="w-full bg-slate-900 text-slate-400 py-6 px-4 border-t border-slate-800 mt-auto text-center text-sm">
+        <p class="font-poppins font-semibold">Créditos: Camino hacia la excelencia-67366949</p>
+        <p class="text-xs text-slate-500 mt-1">Simulador Educativo - Examen de Ascenso © 2026</p>
+    </footer>
+
+    <!-- MODAL DE FINALIZACIÓN / CONFIRMACIÓN -->
+    <div id="finish-modal" class="fixed inset-0 z-50 overflow-y-auto hidden">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <!-- Background Overlay -->
+            <div class="fixed inset-0 transition-opacity" aria-hidden="true" onclick="closeFinishModal()">
+                <div class="absolute inset-0 bg-slate-900 opacity-60"></div>
+            </div>
+
+            <!-- Modal Content -->
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+            <div
+                class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+                <div class="bg-white px-6 pt-6 pb-4 sm:p-6 sm:pb-4">
+                    <div class="sm:flex sm:items-start">
+                        <div
+                            class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-navy-50 text-navy-500 sm:mx-0 sm:h-10 sm:w-10">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z">
+                                </path>
+                            </svg>
+                        </div>
+                        <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
+                            <h3 class="text-lg leading-6 font-bold text-slate-900 font-poppins" id="modal-title">¿Estás
+                                seguro de finalizar?</h3>
+                            <div class="mt-2">
+                                <p class="text-sm text-slate-500" id="modal-desc">
+                                    Si finalizas el simulador ahora, se evaluará tu progreso acumulado y se generará tu
+                                    informe de rendimiento detallado. Esta acción no se puede deshacer.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-slate-50 px-6 py-4 sm:px-6 sm:flex sm:flex-row-reverse gap-3">
+                    <button type="button" onclick="submitExam()"
+                        class="w-full inline-flex justify-center rounded-xl border border-transparent shadow-sm px-4 py-2.5 bg-navy-500 text-base font-bold text-white hover:bg-navy-600 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm">
+                        Sí, Finalizar y Calificar
+                    </button>
+                    <button type="button" onclick="closeFinishModal()"
+                        class="mt-3 w-full inline-flex justify-center rounded-xl border border-slate-300 shadow-sm px-4 py-2.5 bg-white text-base font-bold text-slate-700 hover:bg-slate-50 focus:outline-none sm:mt-0 sm:w-auto sm:text-sm">
+                        Cancelar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript del Simulador -->
+    <script>
+        // BANCO DE PREGUNTAS COMPLETO (27 Preguntas extraídas de la normativa oficial)
+        const questionDatabase = [
+            {
+                id: 0,
+                category: "Prevención y Actuación (Glosario y Marco General)",
+                question: "¿Cuál es el propósito principal del protocolo de Prevención, Actuación y Denuncia en Casos de Violencia Física, Psicológica y Sexual en Unidades Educativas y Centros de Educación Especial?",
+                options: [
+                    "Sensibilizar y proteger a las víctimas de violencia",
+                    "Promover la paz y unidad",
+                    "Fomentar la revictimización",
+                    "Da importancia en menor los casos de violencia"
+                ],
+                correct: 0,
+                explanation: "El Protocolo tiene el objetivo central de sensibilizar, proteger y proveer herramientas efectivas de respuesta, contención y resguardo a las víctimas de violencia. Esto se enmarca de forma coherente en el principio del <strong>interés superior de la niña, niño o adolescente</strong> según lo dictado por la Constitución Política de Bolivia y el Código Niña, Niño y Adolescente (Ley 548).",
+                fact: "El principio del interés superior de la niña, niño o adolescente (Ley N° 548) es de cumplimiento obligatorio en toda decisión que tomen las autoridades de las unidades educativas."
+            },
+            {
+                id: 1,
+                category: "Atención Emocional y Contención",
+                question: "¿Qué se debe evitar al escuchar a una persona que relata un caso de violencia de acuerdo al protocolo de Prevención, Actuación y Denuncia en Casos de Violencia Física, Psicológica y Sexual en Unidades Educativas y Centros de Educación Especial?",
+                options: [
+                    "Inculpar, discriminar y revictimizar con preguntas y juicios de valor sobre la veracidad de los hechos relatados.",
+                    "Escuchar sin interrumpir los hechos relatados.",
+                    "Garantizar seguridad y protección en todo momento",
+                    "Brindar estabilidad emocional y apoyo sicológico."
+                ],
+                correct: 0,
+                explanation: "El Protocolo establece enfáticamente que todo docente o administrativo debe evitar cuestionar la veracidad del relato de la víctima. <strong>Inculpar, discriminar y revictimizar</strong> vulnera de manera grave los derechos del menor y causa daño psicológico secundario. La no revictimización es un derecho constitucional y penal.",
+                fact: "Interrumpir o cuestionar un relato de abuso puede ocasionar un trauma secundario (revictimización), lo cual está prohibido bajo los estándares de derechos humanos."
+            },
+            {
+                id: 2,
+                category: "Prevención y Actuación (Glosario y Marco General)",
+                question: "¿Cuál es el objeto principal del PROTOCOLO DE PREVENCIÓN, ACTUACIÓN Y DENUNCIA EN CASOS DE VIOLENCIA FÍSICA, PSICOLÓGICA Y SEXUAL EN UNIDADES EDUCATIVAS Y CENTROS DE EDUCACION ESPECIAL?",
+                options: [
+                    "Definir los lineamientos, directrices y procedimientos para la prevención, actuación, denuncia y protección a las víctimas en casos de violencia física, psicológica y sexual en unidades educativas y centros de educación especial",
+                    "Establecer sanciones para estudiantes agresores.",
+                    "Capacitar a los docentes en nuevas pedagogías.",
+                    "Promover actividades extracurriculares para los estudiantes."
+                ],
+                correct: 0,
+                explanation: "El objeto del Protocolo es de carácter instrumental: provee una ruta clara de <strong>lineamientos, directrices y procedimientos</strong> específicos de prevención, actuación inmediata, mecanismos de denuncia formal y protección integral. Esto homogeniza el proceder de todas las unidades educativas del país.",
+                fact: "Los protocolos de violencia escolar en Bolivia son de aplicación obligatoria en unidades educativas fiscales, privadas y de convenio sin distinción."
+            },
+            {
+                id: 3,
+                category: "Detección y Signos de Alerta",
+                question: "¿Qué tipo de indicadores se mencionan como señales de violencia en el protocolo de Prevención, Actuación y Denuncia en Casos de Violencia Física, Psicológica y Sexual en Unidades Educativas y Centros de Educación Especial?",
+                options: [
+                    "Indicadores físicos y psicológicos",
+                    "Indicadores sociales",
+                    "Indicadores económicos",
+                    "Indicadores físicos y psicológicos"
+                ],
+                correct: 0,
+                explanation: "Para la detección oportuna de casos de violencia, el Protocolo describe <strong>indicadores físicos</strong> (como moretones, lesiones sin explicación lógica o desaseo extremo) e <strong>indicadores psicológicos o conductuales</strong> (como cambios drásticos en el rendimiento, aislamiento, miedo, agresividad o conductas regresivas).",
+                fact: "Un cambio drástico y repentino en el rendimiento académico de un estudiante suele ser un indicador primario de afectación emocional o violencia intrafamiliar."
+            },
+            {
+                id: 4,
+                category: "Glosario y Tipologías de Violencia",
+                question: "Según el protocolo, ¿en qué consiste la violencia psicológica?",
+                options: [
+                    "Agresiones verbales, expresiones descalificadoras, humillantes, amenazas, manipulación, chantajes, aislamiento u hostigamiento que buscan desvalorizar y menoscabar la autoestima, ocasionando daño psicológico o emocional.",
+                    "Únicamente en agresiones físicas leves.",
+                    "Exclusivamente en la difusión de rumores falsos.",
+                    "Solo en el daño a la propiedad de la víctima."
+                ],
+                correct: 0,
+                explanation: "La violencia psicológica, según la Ley N° 348 y este protocolo, comprende cualquier conducta, activa u omisiva, dirigida a desvalorizar, humillar o amedrentar a una persona a través de <strong>agresiones verbales, amenazas, manipulación o aislamiento</strong>, afectando de manera severa su integridad emocional y su autoestima.",
+                fact: "La violencia psicológica es la forma de maltrato más común en las escuelas y a menudo la más difícil de identificar a simple vista."
+            },
+            {
+                id: 5,
+                category: "Prevención y Actuación (Glosario y Marco General)",
+                question: "¿Qué es un protocolo?",
+                options: [
+                    "Es un instrumento de actuación que define los pasos a seguir en una determinada situación, con base en normas establecidas que permite a las personas saber qué deben hacer al estar involucradas en la misma.",
+                    "es un instrumento de seguimiento a las denuncias de acoso y violencia, con base en normas establecidas que permite a las personas saber qué deben hacer al estar involucradas en la misma.",
+                    "Son pasos de actuación para garantizar una decisión justa en pro de prevalecer el derecho de los estudiantes, con base en normas establecidas que permite a las personas saber qué deben hacer al estar involucradas en la misma.",
+                    "Ninguno"
+                ],
+                correct: 0,
+                explanation: "Un protocolo es una guía de <strong>cumplimiento obligatorio y estandarizado</strong> que organiza acciones lógicas secuenciales. Permite al personal escolar actuar de inmediato de manera segura y legal, evitando la improvisación ante situaciones delicadas de violencia.",
+                fact: "Seguir el protocolo protege legalmente al docente y administrativo, demostrando que actuó dentro del marco de su deber de cuidado institucional."
+            },
+            {
+                id: 6,
+                category: "Prevención y Actuación (Glosario y Marco General)",
+                question: "¿Cuál es el objeto del protocolo de Prevención, Actuación y Denuncia en Casos de Violencia Física, Psicológica y Sexual en Unidades Educativas y Centros de Educación Especial?",
+                options: [
+                    "Definir los lineamientos, directrices y procedimientos para la prevención, actuación, denuncia y protección a las víctimas en casos de violencia física, psicológica y sexual en unidades educativas y centros de educación especial",
+                    "Organizar y ejecutar acciones para el acompañamiento y denuncia y protección a las víctimas en casos de violencia física, psicológica y sexual en unidades educativas y centros de educación especial",
+                    "Es denunciar casos extremos de violencia física, psicológica y sexual en unidades educativas y centros de educación especial por parte de los maestros de la comunidad educativa (directoras, directores, maestras, maestros, personal administrativo, madres, padres y/o tutores) hacia las y los estudiantes",
+                    "Todos los incisos son correctos"
+                ],
+                correct: 0,
+                explanation: "El objeto normativo específico es la definición y estandarización de <strong>lineamientos, directrices y procedimientos específicos</strong> para que todos los actores educativos actúen coordinadamente y con idéntico rigor ante cualquier sospecha o evidencia de violencia física, psicológica o sexual.",
+                fact: "El protocolo tiene rango ministerial, por lo que su desconocimiento no exime al personal docente o directivo de responsabilidades legales o administrativas."
+            },
+            {
+                id: 7,
+                category: "Glosario y Tipologías de Violencia",
+                question: "“la acción u omisión, por cualquier medio, que ocasione privaciones, lesiones, daños, sufrimientos, perjuicios en la salud física, mental, afectiva, sexual, desarrollo deficiente e incluso la muerte de la niña, el niño o adolescente”. Hace referencia a:",
+                options: [
+                    "Definición de violencia",
+                    "Definición de protocolo",
+                    "Definición de denuncia",
+                    "Definición de maltrato"
+                ],
+                correct: 0,
+                explanation: "Este concepto es la definición legal de <strong>Violencia</strong> plasmada en el Código Niña, Niño y Adolescente (Ley 548) de Bolivia, la cual abarca tanto acciones directas como omisiones negligentes por cualquier medio.",
+                fact: "La Ley N° 548 establece que el Estado, la familia y la sociedad tienen la obligación de asegurar a los niños la protección contra todo tipo de violencia."
+            },
+            {
+                id: 8,
+                category: "Glosario y Tipologías de Violencia",
+                question: "Es un fenómeno que se origina cuando una o más personas agreden a otra de manera verbal, con expresiones descalificadoras y frases humillantes que buscan desvalorizar y menoscabar la autoestima de la o las personas receptoras de las mismas, o con actos de amenazas, manipulación, chantajes, aislamiento, hostigamiento, ocasionándoles algún tipo de daño y atenta contra la salud mental y el desarrollo integral de la o las víctimas. Se refiere a:",
+                options: [
+                    "la violencia psicológica",
+                    "la violencia física",
+                    "violencia por omisión o negligencia",
+                    "violencia sexual"
+                ],
+                correct: 0,
+                explanation: "Corresponde con precisión a la definición de <strong>violencia psicológica</strong> en el ámbito escolar, orientada a herir la salud emocional, el libre desarrollo de la personalidad y la integridad mental de la víctima mediante hostigamiento verbal o relacional.",
+                fact: "El acoso escolar (bullying) sostenido es tipificado legalmente dentro de la violencia psicológica y acarrea sanciones disciplinarias."
+            },
+            {
+                id: 9,
+                category: "Glosario y Tipologías de Violencia",
+                question: "Es toda acción intencional que ocasiona lesiones, daño o sufrimientos físicos, internos, externos o ambos, temporales o permanentes en las personas agredidas, que se manifiesta de forma inmediata o a largo plazo, empleando fuerza física, armas o cualquier otro medio, se refiere a:",
+                options: [
+                    "la violencia física",
+                    "la violencia psicológica",
+                    "violencia por omisión o negligencia",
+                    "violencia sexual"
+                ],
+                correct: 0,
+                explanation: "La <strong>violencia física</strong> se distingue por el uso intencional de la fuerza corporal, armas o elementos que vulneren el cuerpo de la persona agredida, dejando secuelas inmediatas o a largo plazo que comprometan su salud somática.",
+                fact: "En Bolivia, los castigos corporales o de violencia física en el ámbito escolar están terminantemente prohibidos por la CPE y la Ley 548."
+            },
+            {
+                id: 10,
+                category: "Glosario y Tipologías de Violencia",
+                question: "Es una forma pasiva de violencia, correspondiente a la omisión y/o descuido por parte de las personas adultas en el cumplimiento de sus obligaciones o responsabilidades en la atención y cuidado de niñas, niños o adolescentes de los que son responsables. En el ámbito educativo, son responsables maestras, maestros, autoridades, personal administrativo o de servicio, madre, padre y/o tutor. Este enunciado se refiere a:",
+                options: [
+                    "La violencia física",
+                    "la violencia psicológica",
+                    "Violencia por omisión o negligencia",
+                    "violencia sexual"
+                ],
+                correct: 2,
+                explanation: "La <strong>violencia por omisión o negligencia</strong> se define como el descuido o abandono pasivo de los deberes de cuidado y supervisión de los adultos hacia los menores de edad bajo su responsabilidad, lo que puede provocar accidentes o abusos debido a la falta de resguardo.",
+                fact: "No supervisar adecuadamente el recreo o los ingresos/salidas de la unidad educativa se considera una omisión de responsabilidad administrativa."
+            },
+            {
+                id: 11,
+                category: "Detección y Signos de Alerta",
+                question: "¿Cómo detectar la violencia en el ámbito educativo?",
+                options: [
+                    "Detectar un posible caso implica el conocimiento o la sospecha de que una o un estudiante está siendo dañado por otra persona de la comunidad educativa, de su familia o de su comunidad. Por tanto, se debe actuar oportunamente y brindar especial atención, denunciando los hechos a las autoridades correspondientes y realizando el respectivo seguimiento.",
+                    "Detectar un posible caso implica la observación conductual de que una o un estudiante fue victima de otra persona de la comunidad educativa, de su familia o de su comunidad. Por tanto, se debe actuar oportunamente y brindar especial atención, sin la necesidad de denunciar los hechos a las autoridades correspondientes y realizando el respectivo seguimiento.",
+                    "Detectar un posible caso implica el acompañamiento a casos posibles de violencia de un estudiante de la comunidad educativa. Por tanto, se debe actuar oportunamente y brindar especial atención, denunciando los hechos a las autoridades correspondientes y realizando el respectivo seguimiento.",
+                    "Todos los incisos son los correctos"
+                ],
+                correct: 0,
+                explanation: "La detección oportuna no requiere de una investigación o certeza absoluta por parte del maestro. La simple <strong>sospecha razonable o conocimiento inicial</strong> obliga a aplicar el protocolo de protección, derivando el hecho de forma inmediata a la DNA o fiscalía para su resguardo legal.",
+                fact: "En Bolivia, los educadores tienen la obligación legal (deber de denunciar) ante cualquier sospecha razonable de violencia infantil. Omitirlo es delito."
+            },
+            {
+                id: 12,
+                category: "Roles y Atribuciones de Autoridades",
+                question: "Supervisar el funcionamiento de las unidades educativas, centros de educación especial y centros educativos fiscales, privados y de convenio, en el ámbito de su jurisdicción a fin de reducir potenciales riesgos de violencia sexual, psicológica o física. En el marco del Protocolo de Prevención, Actuación y Denuncia en Casos de Violencia Física, Psicológica y Sexual en Unidades Educativas y Centros de Educación Especial, Corresponde a una de las funciones de:",
+                options: [
+                    "La directora o el Director Distrital Educativo",
+                    "La Directora o el Director Departamental de Educación",
+                    "El Ministerio de Educación",
+                    "La Directora o el Director de unidad Educativa"
+                ],
+                correct: 0,
+                explanation: "Las <strong>Direcciones Distritales de Educación</strong> ejercen la tuición de supervisión territorial preventiva sobre todas las unidades educativas de su jurisdicción (fiscales, privadas y convenio) con el fin de asegurar el cumplimiento de las normativas de protección infantil.",
+                fact: "La supervisión de la Dirección Distrital incluye verificar que las unidades educativas cuenten con planes preventivos contra la violencia escolar."
+            },
+            {
+                id: 13,
+                category: "Roles y Atribuciones de Autoridades",
+                question: "Vigilar y supervisar los diferentes ambientes de la unidad educativa y/o centros de educación especial a fin de evitar la presencia de personas extrañas o ajenas a la misma. Son normas de comportamiento de:",
+                options: [
+                    "Personal administrativo y auxiliar",
+                    "La Directora o el Director de unidad Educativa",
+                    "La Directora o el Director Departamental de Educación",
+                    "La directora o el Director Distrital Educativo"
+                ],
+                correct: 0,
+                explanation: "Corresponde con precisión al rol de seguridad escolar ejercido por el <strong>personal administrativo y auxiliar</strong> (porteros, regentes, auxiliares de servicio), encargados de vigilar ingresos, salidas y pasillos comunes de la institución.",
+                fact: "El personal administrativo es la primera línea de defensa física de la unidad educativa ante el ingreso de personas ajenas a la comunidad."
+            },
+            {
+                id: 14,
+                category: "Roles y Atribuciones de Autoridades",
+                question: "Fortalecer la seguridad y autoestima de la niña, del niño o adolescente, fomentando el buen trato y el respeto en clase entre las y los estudiantes. Evitar ser un observador pasivo de conflictos que pudieren tener niñas, niños o adolescentes. Por el contrario, debe intervenir inmediatamente ante conflictos y situaciones de violencia leves, con el fin de detener el ciclo de la violencia y proponer modos de resolución de conflictos por la vía pacífica. Son normas de comportamiento de:",
+                options: [
+                    "Maestras y maestros",
+                    "Personal administrativo y auxiliar",
+                    "La Directora o el Director de unidad Educativa",
+                    "La directora o el Director Distrital Educativo"
+                ],
+                correct: 0,
+                explanation: "Los <strong>maestros y maestras</strong> son corresponsables éticos del clima de aula. Deben intervenir de inmediato en el aula y pasillos para detener ciclos tempranos de violencia (bullying) y modelar técnicas de resolución pacífica de controversias.",
+                fact: "El maestro tiene prohibido ignorar conflictos en el aula alegando que es juego de niños; la intervención temprana es obligatoria."
+            },
+            {
+                id: 15,
+                category: "Detección y Signos de Alerta",
+                question: "Algunos indicios que pueden alertar sobre la posible presencia de una situación de violencia son:",
+                options: [
+                    "Todas las anteriores",
+                    "Marcas indelebles u otros. -Moretones, contusiones.-Dificultades de concentración, somatizaciones (dolores de cabeza, mareos, desmayos, taquicardia, sensación de ahogo o vómito, entre otras manifestaciones).",
+                    "Conductas agresivas. Intento de suicidio o autolesiones. Retrocesos conductuales: orinarse en la cama o chuparse el dedo.",
+                    "Sentimiento de culpa o vergüenza extrema. Lenguaje que no corresponde a su edad."
+                ],
+                correct: 0,
+                explanation: "Los indicios son multivariados: desde físicos (moretones, marcas) hasta psicosomáticos (somatización, vómitos) y conductuales (retrocesos infantiles, autoagresión, vergüenza extrema). <strong>Todos los incisos</strong> componen la lista oficial de alertas sugerida por el protocolo.",
+                fact: "La somatización sistemática (dolores de cabeza o estómago recurrentes sin causa médica) es una manifestación común de estrés postraumático en niños."
+            },
+            {
+                id: 16,
+                category: "Fases del Proceso de Actuación",
+                question: "¿Cuál es el proceso de Actuación en casos de violencia física, psicológica y sexual en unidades educativas y centros de educación especial?",
+                options: [
+                    "Detección, Intervención, Contención y Denuncia",
+                    "Detección, Intervención, Contención Proceso administrativo.",
+                    "Proceso administrativo y Atención y protección de las víctimas",
+                    "Detección, Intervención y Atención y protección de las víctimas"
+                ],
+                correct: 0,
+                explanation: "La ruta de actuación obligatoria establecida por el Protocolo comprende cuatro fases lineales: <strong>1. Detección</strong> del caso; <strong>2. Intervención</strong> inicial resguardando la integridad; <strong>3. Contención</strong> psicológica o emocional inmediata; y <strong>4. Denuncia</strong> ante las autoridades competentes.",
+                fact: "La denuncia ante la Defensoría de la Niñez y Adolescencia (DNA) debe realizarse en un plazo máximo de 24 horas tras la detección."
+            },
+            {
+                id: 17,
+                category: "Fases del Proceso de Actuación",
+                question: "Es un procedimiento que la maestra o el maestro puede realizar cuando recibe testimonios de violencia; sin embargo, cuando la violencia es de tipo sexual requiere mayor capacidad de contención y cuidado por lo que el caso se debe comunicar inmediatamente con la Defensoría de la Niñez y Adolescencia para que personal capacitado para realizar el proceso de contención, este enunciado corresponde a:",
+                options: [
+                    "Intervención",
+                    "Contención",
+                    "Denuncia",
+                    "Atención"
+                ],
+                correct: 1,
+                explanation: "El enunciado define la fase de <strong>Contención</strong>. Cuando es de índole sexual, el docente debe abstenerse de realizar cuestionamientos profundos para no incurrir en mala praxis o revictimización, y delegar con extrema urgencia la contención especializada al personal especializado de la Defensoría (DNA).",
+                fact: "En casos de sospecha de violencia sexual, el docente no debe interrogar minuciosamente al estudiante; su rol es dar apoyo inicial y remitir el caso."
+            },
+            {
+                id: 18,
+                category: "Atención Emocional y Contención",
+                question: "Es una acción que se pueden realizar en la contención emocional:",
+                options: [
+                    "Escuchar sin interrumpir a la persona que decide relatar lo sucedido, ya sea en calidad de víctima o de testigo, evitando en todo momento inculpar, discriminar y revictimizar con preguntas y juicios de valor sobre la veracidad de los hechos relatados, garantizando la seguridad, protección y estabilidad emocional y física de la víctima.",
+                    "La directora o el director de la unidad educativa o del centro de educación especial debe realizar la denuncia inmediata a la Defensoría de la Niñez y Adolescencia para garantizar el respeto de los derechos de las niñas, niños o adolescentes víctimas.",
+                    "Cualquier miembro de la unidad educativa y/o centro de educación especial que escuche el relato de una víctima de violencia debe agradecer la confianza al contar lo sucedido, nunca debe poner en duda el relato y se debe informar que se tomarán todas las medidas para proteger a la niña, al niño o adolescente",
+                    "Ninguno de los incisos es correcto"
+                ],
+                correct: 0,
+                explanation: "La <strong>contención emocional</strong> inicial implica empatía y validación: escuchar atentamente, no interrumpir, evitar juicios sobre si lo relatado es real o exagerado, y resguardar la tranquilidad de la víctima en un ambiente seguro.",
+                fact: "La frase 'Yo te creo, no es tu culpa y vamos a protegerte' es la regla de oro sugerida por psicólogos expertos al contener a un menor."
+            },
+            {
+                id: 19,
+                category: "Glosario y Tipologías de Violencia",
+                question: "¿Qué se entiende por violencia por omisión o negligencia en el ámbito educativo?",
+                options: [
+                    "La aplicación de castigos físicos severos.",
+                    "El acoso verbal constante por parte de un docente.",
+                    "El descuido por parte de las personas adultas en el cumplimiento de sus obligaciones en la atención y cuidado de niñas, niños o adolescentes, como la ausencia de supervisión adecuada ante situaciones de riesgo.",
+                    "La organización de peleas entre estudiantes."
+                ],
+                correct: 2,
+                explanation: "Consiste en la **falta de cuidado y protección** obligatoria por parte de directores, docentes o administrativos, quienes dejan a los menores desprotegidos frente a peligros o accidentes previsibles.",
+                fact: "El abandono de un aula o el ingreso no controlado de extraños a la escuela configuran negligencia en el deber de custodia administrativa."
+            },
+            {
+                id: 20,
+                category: "Marco Conceptual Internacional",
+                question: "Según UNICEF (2006), ¿qué caracteriza al abuso sexual infantil?",
+                options: [
+                    "Siempre implica el uso de fuerza física extrema.",
+                    "Ocurre únicamente entre personas de la misma edad.",
+                    "Involucra a una niña o niño en una actividad de naturaleza sexual o erotizada que por su edad y desarrollo no puede comprender totalmente, no está preparado para realizar o no puede consentir libremente, existiendo asimetría de poder y coerción.",
+                    "Solo se considera abuso si hay penetración."
+                ],
+                correct: 2,
+                explanation: "UNICEF define el abuso sexual infantil por la **asimetría extrema de poder** (adulto-niño) y la incapacidad de consentimiento real por motivos del desarrollo cognitivo del menor, con independencia del uso de fuerza o contacto físico.",
+                fact: "El abuso sexual infantil no requiere contacto físico; conductas como el exhibicionismo o la exposición a material pornográfico también se tipifican como tal."
+            },
+            {
+                id: 21,
+                category: "Normativa Legal y Sanciones Penales",
+                question: "¿Cuál es la sanción para el delito de \"Violación de infante, niña, niño o adolescente\" (menor de 14 años) según el Código Penal boliviano citado en el protocolo?",
+                options: [
+                    "De cinco (5) a diez (10) años de privación de libertad.",
+                    "De veinte (20) a veinticinco (25) años de privación de libertad, así no haya uso de la fuerza o intimidación y se alegue consentimiento.",
+                    "Trabajo comunitario y una multa económica.",
+                    "Suspensión del cargo por un año."
+                ],
+                correct: 1,
+                explanation: "El Código Penal boliviano, alineado al protocolo de protección de la niñez, sanciona la violación de menores de 14 años con penas de **20 a 25 años de presidio**, inhabilitando cualquier argumento de consentimiento de la víctima debido a su minoría de edad.",
+                fact: "La pena se eleva a 30 años sin derecho a indulto si el agresor es el progenitor, tutor, docente o persona a cargo de su custodia."
+            },
+            {
+                id: 22,
+                category: "Fases del Proceso de Actuación",
+                question: "¿Cuál es una acción fundamental al detectar que una niña, niño o adolescente manifiesta haber sufrido violencia sexual?",
+                options: [
+                    "Creer en su relato y no poner en duda su narración ni culpabilizarle.",
+                    "Investigar por cuenta propia antes de informar a las autoridades.",
+                    "Pedirle que no cuente a nadie más para no generar problemas.",
+                    "Confrontar inmediatamente al presunto agresor."
+                ],
+                correct: 0,
+                explanation: "La **presunción de veracidad** y credibilidad del relato es el pilar del protocolo. No se debe investigar de forma privada ni confrontar al agresor, ya que entorpece las investigaciones del Ministerio Público.",
+                fact: "Confrontar de forma directa al presunto agresor dentro de la escuela puede alertarlo para huir o destruir pruebas cruciales."
+            },
+            {
+                id: 23,
+                category: "Roles y Atribuciones de Autoridades",
+                question: "¿Cuál es una responsabilidad del Ministerio de Educación en la prevención de la violencia?",
+                options: [
+                    "Realizar patrullajes en los alrededores de las unidades educativas.",
+                    "Consolidar anualmente la información de casos de violencia para formular políticas, planes y programas de prevención.",
+                    "Atender directamente cada caso de violencia denunciado en las escuelas.",
+                    "Construir la infraestructura de todas las unidades educativas del país."
+                ],
+                correct: 1,
+                explanation: "El Ministerio de Educación tiene el deber de **centralizar y consolidar datos** estadísticos para diseñar planes preventivos estructurales y ajustar los reglamentos disciplinarios a nivel nacional.",
+                fact: "El sistema de información del MinEdu ayuda a detectar distritos y departamentos con mayor incidencia de casos de maltrato."
+            },
+            {
+                id: 24,
+                category: "Medidas de Seguridad y Sanciones Penales",
+                question: "¿Qué deben hacer los abogados defensores del Ministerio de Educación una vez obtenida la imputación formal contra personal del SEP por delitos de violencia?",
+                options: [
+                    "Solicitar la baja definitiva del acusado del sistema educativo.",
+                    "Remitir copia legalizada de la misma a la Dirección Departamental de Educación y a la Unidad de Gestión de Personal del SEP del Ministerio de Educación, para la implementación de la medida de seguridad (suspensión de funciones sin goce de haberes).",
+                    "Ofrecer una disculpa pública en nombre del Ministerio.",
+                    "Archivar el caso si el acusado niega los cargos."
+                ],
+                correct: 1,
+                explanation: "Una vez obtenida la imputación formal, se debe resguardar a las víctimas. Los abogados deben remitir la documentación a la DDE para aplicar de inmediato la **suspensión del cargo sin goce de haberes** como medida de seguridad cautelar.",
+                fact: "La suspensión de funciones busca evitar que el imputado tenga contacto con la víctima o ejerza presiones dentro de la escuela."
+            },
+            {
+                id: 25,
+                category: "Roles y Atribuciones de Autoridades",
+                question: "¿Qué debe hacer la Directora o el Director Distrital Educativo al conocer una falta grave relativa a violencia por parte de algún miembro del plantel docente?",
+                options: [
+                    "Intentar una mediación entre la víctima y el agresor.",
+                    "Sancionar directamente al docente con la expulsión.",
+                    "Iniciar el respectivo proceso disciplinario hasta su culminación e informar a la Directora o al Director Departamental de Educación correspondiente sobre el hecho denunciado.",
+                    "Recomendar a la víctima cambiar de unidad educativa."
+                ],
+                correct: 2,
+                explanation: "El Director Distrital no tiene atribución de expulsar de manera unilateral; debe **iniciar el proceso administrativo disciplinario** sumario formal y elevar el informe respectivo ante la Dirección Departamental.",
+                fact: "Los procesos disciplinarios docentes se rigen bajo el Reglamento de Faltas y Sanciones del Magisterio de Bolivia."
+            },
+            {
+                id: 26,
+                category: "Roles y Atribuciones de Autoridades",
+                question: "¿Qué se espera que hagan las Directoras o directores de unidades educativas para prevenir la violencia?",
+                options: [
+                    "Organizar actividades culturales y celebraciones para mejorar el ánimo de los estudiantes.",
+                    "Identificar los lugares inseguros y realizar gestiones para mejorar la seguridad en la unidad educativa en coordinación con todos los actores de la comunidad educativa.",
+                    "Permitir el ingreso libre de cualquier persona a la unidad educativa para fomentar la integración comunitaria.",
+                    "Delegar toda la responsabilidad de la prevención de violencia a los maestros."
+                ],
+                correct: 1,
+                explanation: "Los directores de las unidades educativas deben realizar un **mapeo de áreas vulnerables** (baños, sótanos, zonas sin luz) y coordinar con padres y porteros para mejorar la seguridad del recinto.",
+                fact: "Mapear la infraestructura ayuda a erradicar 'puntos ciegos' donde suelen ocurrir incidentes de acoso o abuso."
+            }
+        ];
+
+        // Estado del Simulador
+        let currentQuestionIndex = 0;
+        let selectedAnswers = Array(questionDatabase.length).fill(null); // Guarda la respuesta seleccionada por el usuario
+        let checkedAnswers = Array(questionDatabase.length).fill(false); // Guarda si ya fue comprobada (en Modo Práctica)
+        let markedQuestions = Array(questionDatabase.length).fill(false); // Guarda si fue marcada para revisión
+        let currentMode = 'practice'; // 'practice' o 'exam'
+        let examTimer = null;
+        let timeRemaining = 45 * 60; // 45 minutos en segundos
+        let examFinished = false;
+        let startTime = 0;
+        let filterStatus = 'all'; // Filtro de informe final: 'all', 'correct', 'incorrect', 'marked'
+
+        // Web Audio API para sintetizar sonidos premium offline de forma nativa
+        const playSynthSound = (type) => {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                if (type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, ctx.currentTime); // C5
+                    osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.15); // A5
+                    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.35);
+                } else if (type === 'incorrect') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(180, ctx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(110, ctx.currentTime + 0.3);
+                    gain.gain.setValueAtTime(0.12, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.35);
+                } else if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(450, ctx.currentTime);
+                    gain.gain.setValueAtTime(0.04, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.08);
+                }
+            } catch (e) {
+                // Audio Context bloqueado o no soportado
+            }
+        };
+
+        // Renderiza la pregunta actual y sus opciones
+        function renderQuestion() {
+            const q = questionDatabase[currentQuestionIndex];
+
+            // Actualizar textos
+            document.getElementById('question-category').innerText = q.category;
+            document.getElementById('question-text').innerText = `${currentQuestionIndex + 1}. ${q.question}`;
+
+            // Actualizar did-you-know widget
+            document.getElementById('did-you-know-text').innerHTML = q.fact;
+
+            // Renderizar Opciones de Respuesta
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            const letters = ['A', 'B', 'C', 'D'];
+            q.options.forEach((opt, idx) => {
+                const button = document.createElement('button');
+                button.className = `option-button w-full text-left p-4 rounded-xl text-sm font-medium flex items-start space-x-3 focus:outline-none focus:ring-2 focus:ring-navy-500/20`;
+
+                // Determinar clases de color según estado
+                let bgClass = "bg-white text-slate-800";
+                let badgeClass = "bg-slate-100 text-slate-500 border-slate-200";
+
+                if (selectedAnswers[currentQuestionIndex] === idx) {
+                    if (currentMode === 'practice' && checkedAnswers[currentQuestionIndex]) {
+                        if (idx === q.correct) {
+                            bgClass = "bg-green-50 border-green-500 text-green-800 font-semibold";
+                            badgeClass = "bg-green-500 text-white border-green-600";
+                        } else {
+                            bgClass = "bg-rose-50 border-rose-500 text-rose-800 font-semibold";
+                            badgeClass = "bg-rose-500 text-white border-rose-600";
+                        }
+                    } else {
+                        // Solo seleccionado (sin comprobar en Práctica, o en Simulacro)
+                        bgClass = "border-navy-500 bg-navy-50 text-navy-900 font-semibold ring-2 ring-navy-500/10";
+                        badgeClass = "bg-navy-500 text-white border-navy-600";
+                    }
+                } else {
+                    // Revelar la respuesta correcta si se comprobó y no se eligió
+                    if (currentMode === 'practice' && checkedAnswers[currentQuestionIndex] && idx === q.correct) {
+                        bgClass = "bg-green-50 border-green-300 text-green-800 font-semibold";
+                        badgeClass = "bg-green-500 text-white border-green-600";
+                    }
+                }
+
+                button.className += ` ${bgClass}`;
+                button.onclick = () => selectOption(idx);
+
+                // Si ya fue calificado en Práctica, deshabilitar clics
+                if (currentMode === 'practice' && checkedAnswers[currentQuestionIndex]) {
+                    button.disabled = true;
+                }
+
+                button.innerHTML = `
+                    <span class="flex-shrink-0 w-6 h-6 rounded-full border text-xs font-bold flex items-center justify-center transition-all ${badgeClass}">
+                        ${letters[idx]}
+                    </span>
+                    <span class="leading-relaxed">${opt}</span>
+                `;
+                optionsContainer.appendChild(button);
+            });
+
+            // Actualizar paneles y botones
+            updateNavigationButtons();
+            updateControlPanel();
+            updateHeaderProgress();
+
+            // Panel de explicación
+            const expPanel = document.getElementById('explanation-panel');
+            if (currentMode === 'practice' && checkedAnswers[currentQuestionIndex]) {
+                expPanel.classList.remove('hidden');
+                document.getElementById('explanation-content').innerHTML = q.explanation;
+            } else {
+                expPanel.classList.add('hidden');
+            }
+
+            // Actualizar botón Marcar para Revisión
+            const markBtn = document.getElementById('mark-review-btn');
+            const flagIcon = document.getElementById('flag-icon');
+            const markText = document.getElementById('mark-text');
+            if (markedQuestions[currentQuestionIndex]) {
+                flagIcon.setAttribute('fill', 'currentColor');
+                flagIcon.classList.add('text-amber-500');
+                markText.innerText = "Marcada para revisión";
+                markText.classList.add('text-amber-500');
+            } else {
+                flagIcon.setAttribute('fill', 'none');
+                flagIcon.classList.remove('text-amber-500');
+                markText.innerText = "Marcar para revisión";
+                markText.classList.remove('text-amber-500');
+            }
+        }
+
+        // Selección de una opción
+        function selectOption(idx) {
+            if (currentMode === 'practice' && checkedAnswers[currentQuestionIndex]) return;
+            playSynthSound('click');
+            selectedAnswers[currentQuestionIndex] = idx;
+            renderQuestion();
+        }
+
+        // Control de navegación de preguntas
+        function navigateQuestion(direction) {
+            playSynthSound('click');
+            currentQuestionIndex += direction;
+            if (currentQuestionIndex < 0) currentQuestionIndex = 0;
+            if (currentQuestionIndex >= questionDatabase.length) currentQuestionIndex = questionDatabase.length - 1;
+            renderQuestion();
+        }
+
+        // Ir a una pregunta específica
+        function jumpToQuestion(index) {
+            playSynthSound('click');
+            currentQuestionIndex = index;
+            renderQuestion();
+        }
+
+        // Marcar/Desmarcar pregunta para revisión
+        function toggleMarkQuestion() {
+            playSynthSound('click');
+            markedQuestions[currentQuestionIndex] = !markedQuestions[currentQuestionIndex];
+            renderQuestion();
+        }
+
+        // Comprobación de respuesta en modo práctica
+        function checkAnswerPractice() {
+            if (selectedAnswers[currentQuestionIndex] === null) {
+                // Mostrar alerta suave integrada en vez de un alert rústico
+                showToast("Por favor, selecciona una opción antes de comprobar.");
+                return;
+            }
+            if (checkedAnswers[currentQuestionIndex]) return;
+
+            checkedAnswers[currentQuestionIndex] = true;
+
+            const isCorrect = (selectedAnswers[currentQuestionIndex] === questionDatabase[currentQuestionIndex].correct);
+            if (isCorrect) {
+                playSynthSound('correct');
+            } else {
+                playSynthSound('incorrect');
+            }
+
+            renderQuestion();
+        }
+
+        // Actualiza el estado de los botones de navegación inferior
+        function updateNavigationButtons() {
+            const prevBtn = document.getElementById('btn-prev');
+            const nextBtn = document.getElementById('btn-next');
+            const checkBtn = document.getElementById('btn-check-answer');
+
+            prevBtn.disabled = (currentQuestionIndex === 0);
+            nextBtn.disabled = (currentQuestionIndex === questionDatabase.length - 1);
+
+            if (currentMode === 'practice') {
+                checkBtn.classList.remove('hidden');
+                if (checkedAnswers[currentQuestionIndex]) {
+                    checkBtn.disabled = true;
+                    checkBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                } else {
+                    checkBtn.disabled = false;
+                    checkBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
+            } else {
+                checkBtn.classList.add('hidden');
+            }
+        }
+
+        // Actualiza el Panel de Control lateral
+        function updateControlPanel() {
+            let answeredCount = 0;
+            let markedCount = 0;
+
+            selectedAnswers.forEach(ans => { if (ans !== null) answeredCount++; });
+            markedQuestions.forEach(m => { if (m) markedCount++; });
+
+            document.getElementById('control-answered').innerText = `${answeredCount}/${questionDatabase.length}`;
+            document.getElementById('control-marked').innerText = markedCount;
+
+            // Renderizar rejilla de navegación rápida
+            const grid = document.getElementById('navigation-grid');
+            grid.innerHTML = '';
+
+            for (let i = 0; i < questionDatabase.length; i++) {
+                const btn = document.createElement('button');
+                btn.className = `w-10 h-10 rounded-xl text-xs font-bold transition-all border flex items-center justify-center focus:outline-none relative`;
+                btn.innerText = i + 1;
+
+                // Definir diseño de los estados de botones
+                let btnClass = "border-slate-200 bg-white text-slate-700 hover:bg-slate-50";
+
+                if (selectedAnswers[i] !== null) {
+                    btnClass = "bg-navy-50 border-navy-300 text-navy-500 font-bold";
+                }
+
+                if (markedQuestions[i]) {
+                    btnClass = "bg-amber-500 border-amber-500 text-white font-bold";
+                }
+
+                if (currentQuestionIndex === i) {
+                    btnClass += " ring-2 ring-navy-500/40 border-navy-500 font-black";
+                }
+
+                btn.className += ` ${btnClass}`;
+                btn.onclick = () => jumpToQuestion(i);
+
+                // Pequeño indicador si fue calificada en Práctica
+                if (currentMode === 'practice' && checkedAnswers[i]) {
+                    const dot = document.createElement('span');
+                    const isCorrect = (selectedAnswers[i] === questionDatabase[i].correct);
+                    dot.className = `absolute top-1 right-1 w-2.5 h-2.5 rounded-full ${isCorrect ? 'bg-green-500' : 'bg-rose-500'}`;
+                    btn.appendChild(dot);
+                }
+
+                grid.appendChild(btn);
+            }
+        }
+
+        // Actualiza la barra de progreso en el header sticky
+        function updateHeaderProgress() {
+            document.getElementById('progress-text-header').innerText = `Pregunta: ${currentQuestionIndex + 1}/${questionDatabase.length}`;
+            const percentage = ((currentQuestionIndex + 1) / questionDatabase.length) * 100;
+            document.getElementById('progress-bar-header').style.width = `${percentage}%`;
+        }
+
+        // Modos de Juego
+        function setMode(mode) {
+            if (currentMode === mode) return;
+            playSynthSound('click');
+            currentMode = mode;
+
+            // Reiniciar estados de respuestas para evitar transferencia de trampa
+            selectedAnswers = Array(questionDatabase.length).fill(null);
+            checkedAnswers = Array(questionDatabase.length).fill(false);
+            markedQuestions = Array(questionDatabase.length).fill(false);
+            currentQuestionIndex = 0;
+            examFinished = false;
+
+            // Actualizar botones de banner
+            const pBtn = document.getElementById('btn-mode-practice');
+            const sBtn = document.getElementById('btn-mode-exam');
+            const badge = document.getElementById('mode-badge');
+            const timerContainer = document.getElementById('timer-container');
+
+            if (mode === 'practice') {
+                pBtn.className = "px-4 py-2 text-xs font-bold rounded-lg transition-all bg-navy-800 text-white shadow-sm";
+                sBtn.className = "px-4 py-2 text-xs font-bold rounded-lg transition-all text-slate-400 hover:text-white";
+                badge.innerText = "Modo Práctica";
+                badge.className = "px-3 py-1 text-xs font-bold rounded-full bg-purple-100 text-purple-700 transition-colors uppercase tracking-wider";
+                timerContainer.classList.add('hidden');
+                clearInterval(examTimer);
+            } else {
+                sBtn.className = "px-4 py-2 text-xs font-bold rounded-lg transition-all bg-navy-800 text-white shadow-sm";
+                pBtn.className = "px-4 py-2 text-xs font-bold rounded-lg transition-all text-slate-400 hover:text-white";
+                badge.innerText = "Modo Simulacro";
+                badge.className = "px-3 py-1 text-xs font-bold rounded-full bg-amber-100 text-amber-700 transition-colors uppercase tracking-wider";
+                timerContainer.classList.remove('hidden');
+
+                // Iniciar Temporizador
+                timeRemaining = 45 * 60; // 45 minutos
+                startTime = Date.now();
+                updateTimerDisplay();
+                clearInterval(examTimer);
+                examTimer = setInterval(tickTimer, 1000);
+            }
+
+            // Ocultar resultados si estaban abiertos
+            document.getElementById('results-container').classList.add('hidden');
+            document.getElementById('simulator-container').classList.remove('hidden');
+
+            renderQuestion();
+        }
+
+        // Manejador del temporizador
+        function tickTimer() {
+            if (timeRemaining > 0) {
+                timeRemaining--;
+                updateTimerDisplay();
+            } else {
+                clearInterval(examTimer);
+                showToast("¡Tiempo agotado! Tu examen será calificado automáticamente.");
+                submitExam();
+            }
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            document.getElementById('timer-display').innerText = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Modales
+        function openFinishModal() {
+            playSynthSound('click');
+            // Validar si hay preguntas sin responder
+            let unanswered = 0;
+            selectedAnswers.forEach(ans => { if (ans === null) unanswered++; });
+
+            const modalTitle = document.getElementById('modal-title');
+            const modalDesc = document.getElementById('modal-desc');
+
+            if (unanswered > 0) {
+                modalTitle.innerText = "Preguntas Sin Responder";
+                modalDesc.innerText = `Tienes ${unanswered} preguntas pendientes de respuesta. ¿Deseas finalizar el examen de todas formas para ser calificado?`;
+            } else {
+                modalTitle.innerText = "¿Deseas Finalizar el Examen?";
+                modalDesc.innerText = "Has completado todas las preguntas del examen. Presiona calificar para obtener tu informe de desempeño inmediato.";
+            }
+
+            document.getElementById('finish-modal').classList.remove('hidden');
+        }
+
+        function closeFinishModal() {
+            playSynthSound('click');
+            document.getElementById('finish-modal').classList.add('hidden');
+        }
+
+        // Envía el examen de forma definitiva
+        function submitExam() {
+            clearInterval(examTimer);
+            examFinished = true;
+            document.getElementById('finish-modal').classList.add('hidden');
+
+            // Calcular resultados
+            let correct = 0;
+            let incorrect = 0;
+            let unanswered = 0;
+
+            selectedAnswers.forEach((ans, idx) => {
+                if (ans === null) {
+                    unanswered++;
+                } else if (ans === questionDatabase[idx].correct) {
+                    correct++;
+                } else {
+                    incorrect++;
+                }
+            });
+
+            const scorePercentage = Math.round((correct / questionDatabase.length) * 100);
+            const approved = scorePercentage >= 70;
+
+            // Cambiar vista de contenedores
+            document.getElementById('simulator-container').classList.add('hidden');
+            document.getElementById('results-container').classList.remove('hidden');
+
+            // Actualizar datos del círculo SVG y porcentaje
+            document.getElementById('result-percentage').innerText = `${scorePercentage}%`;
+            document.getElementById('result-fraction').innerText = `${correct} de ${questionDatabase.length}`;
+
+            const dashOffset = 314.16 - (314.16 * (scorePercentage / 100));
+            document.getElementById('result-svg-circle').setAttribute('stroke-dashoffset', dashOffset);
+
+            // Badge de Estado Aprobado / Reprobado
+            const badge = document.getElementById('result-status-badge');
+            if (approved) {
+                badge.innerText = "¡Aprobado!";
+                badge.className = "px-6 py-2 text-xs font-black rounded-full uppercase tracking-wider bg-green-100 text-green-700 border border-green-300 inline-block";
+                playSynthSound('correct');
+                setTimeout(launchConfetti, 300);
+            } else {
+                badge.innerText = "Reprobado";
+                badge.className = "px-6 py-2 text-xs font-black rounded-full uppercase tracking-wider bg-rose-100 text-rose-700 border border-rose-300 inline-block";
+                playSynthSound('incorrect');
+            }
+
+            // Estadísticas numéricas
+            document.getElementById('stats-correct').innerText = correct;
+            document.getElementById('stats-incorrect').innerText = incorrect;
+            document.getElementById('stats-unanswered').innerText = unanswered;
+
+            // Calcular tiempo empleado
+            let timeText = "00:00";
+            if (currentMode === 'exam') {
+                const elapsedSeconds = (45 * 60) - timeRemaining;
+                const min = Math.floor(elapsedSeconds / 60);
+                const sec = elapsedSeconds % 60;
+                timeText = `${min.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+            } else {
+                timeText = "Modo Práctica";
+            }
+            document.getElementById('stats-time').innerText = timeText;
+
+            // Generar informe final
+            buildReportList();
+        }
+
+        // Genera el informe interactivo final
+        function buildReportList() {
+            const container = document.getElementById('report-questions-list');
+            container.innerHTML = '';
+
+            questionDatabase.forEach((q, idx) => {
+                const userAns = selectedAnswers[idx];
+                const isCorrect = userAns === q.correct;
+                const isMarked = markedQuestions[idx];
+
+                // Filtrar según botón seleccionado
+                if (filterStatus === 'correct' && !isCorrect) return;
+                if (filterStatus === 'incorrect' && (isCorrect || userAns === null)) return;
+                if (filterStatus === 'marked' && !isMarked) return;
+
+                const item = document.createElement('div');
+                item.className = `p-5 rounded-xl border transition-all ${userAns === null ? 'bg-slate-50/50 border-slate-200' :
+                    isCorrect ? 'bg-green-50/40 border-green-200' : 'bg-rose-50/40 border-rose-200'
+                    }`;
+
+                let answerStatusText = "";
+                if (userAns === null) {
+                    answerStatusText = `<span class="text-xs font-bold text-slate-500 uppercase bg-slate-100 px-2 py-0.5 rounded-md">Sin Responder</span>`;
+                } else if (isCorrect) {
+                    answerStatusText = `<span class="text-xs font-bold text-green-700 uppercase bg-green-100 px-2 py-0.5 rounded-md">Correcta</span>`;
+                } else {
+                    answerStatusText = `<span class="text-xs font-bold text-rose-700 uppercase bg-rose-100 px-2 py-0.5 rounded-md">Incorrecta</span>`;
+                }
+
+                item.innerHTML = `
+                    <div class="flex items-start justify-between gap-4 mb-3">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-6 h-6 rounded-full bg-navy-500 text-white text-xs font-bold flex items-center justify-center">${idx + 1}</span>
+                            <span class="text-xs text-slate-500 font-semibold">${q.category}</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            ${isMarked ? '<span class="text-xs font-bold text-amber-600 bg-amber-100 px-2 py-0.5 rounded-md">Marcada</span>' : ''}
+                            ${answerStatusText}
+                        </div>
+                    </div>
+                    <h4 class="text-sm sm:text-base font-bold text-slate-900 mb-3">${q.question}</h4>
+                    <div class="space-y-2 mb-4 text-xs sm:text-sm">
+                        <p class="text-slate-600"><span class="font-semibold text-slate-800">Tu respuesta:</span> ${userAns !== null ? q.options[userAns] : 'Ninguna'}</p>
+                        <p class="text-slate-600"><span class="font-semibold text-green-700">Respuesta correcta:</span> ${q.options[q.correct]}</p>
+                    </div>
+                    <div class="bg-white/80 p-3.5 rounded-lg border border-slate-200/50 text-xs text-slate-600 leading-relaxed">
+                        <p class="font-bold text-navy-950 flex items-center space-x-1.5 mb-1.5">
+                            <svg class="w-4 h-4 text-navy-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                            <span>Fundamento Técnico Jurídico:</span>
+                        </p>
+                        ${q.explanation}
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+
+            if (container.innerHTML === '') {
+                container.innerHTML = `
+                    <div class="text-center py-12 text-slate-400">
+                        <svg class="w-12 h-12 mx-auto mb-2 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <p class="text-sm font-semibold">No se encontraron preguntas en esta categoría de filtro.</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Filtrado en pantalla de reportes
+        function filterReport(status) {
+            playSynthSound('click');
+            filterStatus = status;
+
+            // Actualizar diseño de botones
+            const filters = ['all', 'correct', 'incorrect', 'marked'];
+            filters.forEach(f => {
+                const el = document.getElementById(`filter-${f}`);
+                if (f === status) {
+                    el.className = "px-3.5 py-1.5 text-xs font-bold rounded-lg transition-all bg-white text-navy-500 shadow-sm whitespace-nowrap";
+                } else {
+                    el.className = "px-3.5 py-1.5 text-xs font-bold rounded-lg transition-all text-slate-500 hover:text-slate-800 whitespace-nowrap";
+                }
+            });
+
+            buildReportList();
+        }
+
+        // Reinicia todo el simulador
+        function restartSimulator() {
+            playSynthSound('click');
+            selectedAnswers = Array(questionDatabase.length).fill(null);
+            checkedAnswers = Array(questionDatabase.length).fill(false);
+            markedQuestions = Array(questionDatabase.length).fill(false);
+            currentQuestionIndex = 0;
+            examFinished = false;
+
+            // Ocultar resultados y volver al simulador
+            document.getElementById('results-container').classList.add('hidden');
+            document.getElementById('simulator-container').classList.remove('hidden');
+
+            if (currentMode === 'exam') {
+                timeRemaining = 45 * 60;
+                updateTimerDisplay();
+                clearInterval(examTimer);
+                examTimer = setInterval(tickTimer, 1000);
+            }
+
+            renderQuestion();
+        }
+
+        // Muestra notificaciones personalizadas e integradas que simulan alertas
+        function showToast(message) {
+            // Eliminar anteriores
+            const oldToast = document.getElementById('custom-toast');
+            if (oldToast) oldToast.remove();
+
+            const toast = document.createElement('div');
+            toast.id = 'custom-toast';
+            toast.className = 'fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl flex items-center space-x-2 border border-slate-700 animate-bounce';
+            toast.innerHTML = `
+                <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                </svg>
+                <span>${message}</span>
+            `;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                if (toast) toast.remove();
+            }, 3500);
+        }
+
+        // Animación de Confeti Dinámico Offline mediante Canvas
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            let particles = [];
+            for (let i = 0; i < 150; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    r: Math.random() * 6 + 4,
+                    d: Math.random() * canvas.height,
+                    color: `hsl(${Math.random() * 360}, 100%, 55%)`,
+                    tilt: Math.random() * 10 - 5,
+                    tiltAngleIncremental: Math.random() * 0.07 + 0.02,
+                    tiltAngle: 0
+                });
+            }
+
+            let animationFrame;
+            const draw = () => {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach((p, idx) => {
+                    p.tiltAngle += p.tiltAngleIncremental;
+                    p.y += (Math.cos(p.d) + 3 + p.r / 2) / 2;
+                    p.x += Math.sin(p.tiltAngle);
+                    p.tilt = Math.sin(p.tiltAngle - idx / 3) * 15;
+
+                    ctx.beginPath();
+                    ctx.lineWidth = p.r;
+                    ctx.strokeStyle = p.color;
+                    ctx.moveTo(p.x + p.tilt + p.r / 2, p.y);
+                    ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 2);
+                    ctx.stroke();
+                });
+
+                particles = particles.filter(p => p.y < canvas.height);
+                if (particles.length > 0 && examFinished) {
+                    animationFrame = requestAnimationFrame(draw);
+                }
+            };
+            draw();
+        }
+
+        // Inicializar Simulador
+        window.onload = () => {
+            renderQuestion();
+        };
+
+        // Escuchar redimensionamiento para el canvas del confeti
+        window.addEventListener('resize', () => {
+            const canvas = document.getElementById('confetti-canvas');
+            if (canvas) {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+        });
+    </script>
+<script src="protect.js"></script>
+</body>
+
+</html>

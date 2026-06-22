@@ -1,0 +1,1294 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Capítulo 3: Bases Formativas de la Docencia </title>
+    <style>
+        :root {
+            --primary: #0f2b4d;
+            --primary-gradient: linear-gradient(135deg, #0b203a 0%, #1a4a82 100%);
+            --secondary: #1a4a82;
+            --bg-color: #f4f7f9;
+            --card-bg: #ffffff;
+            --text-main: #333333;
+            --text-muted: #666666;
+            --correct: #28a745;
+            --correct-bg: #e8f5e9;
+            --incorrect: #dc3545;
+            --incorrect-bg: #ffebee;
+            --marked: #ffc107;
+            --accent: #4fc3f7;
+            --shadow-sm: 0 4px 6px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --radius: 12px;
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Header Sticky */
+        header {
+            position: sticky;
+            top: 0;
+            background: var(--primary-gradient);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-inicio {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 20px;
+            font-weight: 500;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: var(--transition);
+        }
+
+        .btn-inicio:hover {
+            background: white;
+            color: var(--primary);
+        }
+
+        /* Layout */
+        main {
+            flex: 1;
+            width: 100%;
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .premium-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-md);
+            padding: 2.5rem;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Home View (Mode Selector) */
+        #home-view {
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        #home-view h1 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            font-size: 2.2rem;
+        }
+
+        #home-view p {
+            color: var(--text-muted);
+            margin-bottom: 2.5rem;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .modes-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .mode-card {
+            border: 2px solid transparent;
+            padding: 2rem;
+            border-radius: var(--radius);
+            background: #f8fafd;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: left;
+        }
+
+        .mode-card:hover {
+            border-color: var(--secondary);
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .mode-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .mode-title {
+            font-size: 1.4rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .mode-desc {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        /* Quiz View */
+        #quiz-view {
+            display: none;
+            gap: 2rem;
+            grid-template-columns: 1fr 300px;
+        }
+
+        @media (max-width: 900px) {
+            #quiz-view {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                order: -1;
+                /* Sidebar goes top on mobile */
+            }
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .question-number {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--secondary);
+        }
+
+        .timer {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary);
+            background: #eef2f6;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            display: none;
+            /* Only show in Simulacro */
+        }
+
+        .question-text {
+            font-size: 1.25rem;
+            color: var(--text-main);
+            margin-bottom: 2rem;
+            line-height: 1.6;
+            font-weight: 500;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .option {
+            padding: 1.2rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            background: white;
+            font-size: 1.05rem;
+        }
+
+        .option:hover:not(.disabled) {
+            background: #f8fafd;
+            border-color: #cbd5e1;
+        }
+
+        .option.selected {
+            border-color: var(--secondary);
+            background: #eff6ff;
+        }
+
+        .option.correct-visual {
+            border-color: var(--correct) !important;
+            background: var(--correct-bg) !important;
+        }
+
+        .option.incorrect-visual {
+            border-color: var(--incorrect) !important;
+            background: var(--incorrect-bg) !important;
+        }
+
+        .option.disabled {
+            cursor: default;
+            opacity: 0.8;
+        }
+
+        .option-letter {
+            font-weight: bold;
+            color: var(--secondary);
+            background: #eef2f6;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .option.selected .option-letter {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            outline: none;
+        }
+
+        .btn-primary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary);
+        }
+
+        .btn-primary:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--secondary);
+            border: 1px solid var(--secondary);
+        }
+
+        .btn-outline:hover {
+            background: #eef2f6;
+        }
+
+        .btn-warning {
+            background: transparent;
+            color: #d97706;
+            border: 1px solid #d97706;
+        }
+
+        .btn-warning.active {
+            background: #fffbeb;
+        }
+
+        .explanation-panel {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: #f0fdf4;
+            border-left: 4px solid var(--correct);
+            border-radius: 0 8px 8px 0;
+            display: none;
+            animation: fadeIn 0.4s;
+        }
+
+        .explanation-panel h4 {
+            color: var(--correct);
+            margin-bottom: 0.5rem;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            padding: 1.5rem;
+            height: fit-content;
+        }
+
+        .sidebar h3 {
+            font-size: 1.1rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .grid-questions {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+
+        .q-nav-btn {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #e2e8f0;
+            background: white;
+            border-radius: 6px;
+            font-weight: bold;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .q-nav-btn:hover {
+            border-color: var(--secondary);
+        }
+
+        .q-nav-btn.answered {
+            background: var(--secondary);
+            color: white;
+            border-color: var(--secondary);
+        }
+
+        .q-nav-btn.marked {
+            background: var(--marked);
+            color: #000;
+            border-color: var(--marked);
+        }
+
+        .q-nav-btn.current {
+            box-shadow: 0 0 0 3px rgba(26, 74, 130, 0.3);
+            border-color: var(--secondary);
+        }
+
+        .sidebar-legend {
+            margin-top: 1.5rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 5px;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+        }
+
+        /* Results View */
+        #results-view {
+            display: none;
+        }
+
+        .results-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .results-header h2 {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+        }
+
+        .chart-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 0 auto;
+        }
+
+        .circular-chart {
+            display: block;
+            margin: 0 auto;
+            max-width: 100%;
+            max-height: 250px;
+        }
+
+        .circle-bg {
+            fill: none;
+            stroke: #eee;
+            stroke-width: 3.8;
+        }
+
+        .circle {
+            fill: none;
+            stroke-width: 3.8;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1.5s ease-out;
+        }
+
+        .percentage {
+            fill: var(--primary);
+            font-family: sans-serif;
+            font-size: 0.5em;
+            text-anchor: middle;
+            font-weight: bold;
+        }
+
+        .result-status {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-top: 1rem;
+        }
+
+        .status-aprobado {
+            color: var(--correct);
+        }
+
+        .status-reprobado {
+            color: var(--incorrect);
+        }
+
+        .report-section {
+            margin-top: 2rem;
+        }
+
+        .report-item {
+            padding: 1.5rem;
+            border: 1px solid #e2e8f0;
+            border-radius: var(--radius);
+            margin-bottom: 1.5rem;
+            background: white;
+        }
+
+        .report-item.correct-item {
+            border-left: 5px solid var(--correct);
+        }
+
+        .report-item.incorrect-item {
+            border-left: 5px solid var(--incorrect);
+        }
+
+        .report-q-text {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .report-details {
+            font-size: 0.95rem;
+            background: #f8fafd;
+            padding: 1rem;
+            border-radius: 6px;
+        }
+
+        .report-details span {
+            font-weight: bold;
+        }
+
+        .report-explanation {
+            margin-top: 1rem;
+            color: #475569;
+            border-top: 1px dashed #cbd5e1;
+            padding-top: 1rem;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-top: auto;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="header-title">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+            Capítulo 3: Bases Formativas de la Docenciaa
+        </div>
+        <a href="index.html" class="btn-inicio" onclick="resetApp(event)">INICIO</a>
+    </header>
+
+    <main>
+        <!-- Vista de Inicio -->
+        <div id="home-view" class="premium-card">
+            <h1>Capítulo 3: Bases Formativas de la Docencia</h1>
+            <p>Naturaleza del Conocimiento Docente.<br>
+                Selecciona la modalidad para comenzar el simulador.</p>
+
+            <div class="modes-container">
+                <div class="mode-card" onclick="startQuiz('practica')">
+                    <div class="mode-icon">📖</div>
+                    <h3 class="mode-title">Modo Práctica</h3>
+                    <p class="mode-desc">Ideal para estudiar. Recibirás retroalimentación inmediata, explicaciones
+                        técnicas por cada pregunta y sin límite de tiempo.</p>
+                </div>
+
+                <div class="mode-card" onclick="startQuiz('simulacro')">
+                    <div class="mode-icon">⏱️</div>
+                    <h3 class="mode-title">Modo Simulacro</h3>
+                    <p class="mode-desc">Autoevaluación formal. Cuentas con 40 minutos para 20 preguntas. Sin
+                        retroalimentación hasta el final. Permite marcar dudas.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Vista del Quiz -->
+        <div id="quiz-view">
+            <div class="main-content premium-card">
+                <div class="quiz-header">
+                    <div class="question-number" id="q-counter">Pregunta 1 de 20</div>
+                    <div class="timer" id="timer-display">40:00</div>
+                </div>
+
+                <div class="question-text" id="q-text">
+                    Cargando pregunta...
+                </div>
+
+                <div class="options-container" id="options-container">
+                    <!-- Opciones generadas por JS -->
+                </div>
+
+                <div class="explanation-panel" id="explanation-panel">
+                    <h4>Fundamento Teórico:</h4>
+                    <p id="explanation-text"></p>
+                </div>
+
+                <div class="controls">
+                    <button class="btn btn-outline" id="btn-prev" onclick="prevQuestion()">Anterior</button>
+
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn btn-warning" id="btn-mark" onclick="toggleMark()" style="display: none;">
+                            📍 Marcar para revisión
+                        </button>
+                        <button class="btn btn-primary" id="btn-check" onclick="checkAnswer()" style="display: none;">
+                            Comprobar Respuesta
+                        </button>
+                    </div>
+
+                    <button class="btn btn-primary" id="btn-next" onclick="nextQuestion()">Siguiente</button>
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <h3>Navegación</h3>
+                <div class="grid-questions" id="grid-questions">
+                    <!-- Botones de grid generados por JS -->
+                </div>
+
+                <div class="sidebar-legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: var(--secondary);"></div> Respondida
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: white; border: 1px solid #e2e8f0;"></div> Pendiente
+                    </div>
+                    <div class="legend-item" id="legend-marked" style="display: none;">
+                        <div class="legend-color" style="background: var(--marked);"></div> Revisión
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" style="width: 100%; margin-top: 1.5rem;"
+                    onclick="finishQuizConfirmation()">Finalizar Prueba</button>
+            </div>
+        </div>
+
+        <!-- Vista de Resultados -->
+        <div id="results-view" class="premium-card">
+            <div class="results-header">
+                <h2>Análisis de Resultados</h2>
+
+                <div class="chart-container">
+                    <svg viewBox="0 0 36 36" class="circular-chart">
+                        <path class="circle-bg" d="M18 2.0845
+                            a 15.9155 15.9155 0 0 1 0 31.831
+                            a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        <path class="circle" id="svg-circle" stroke-dasharray="100, 100" stroke-dashoffset="100"
+                            stroke="#1a4a82" d="M18 2.0845
+                            a 15.9155 15.9155 0 0 1 0 31.831
+                            a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        <text x="18" y="20.35" class="percentage" id="score-text">0%</text>
+                    </svg>
+                </div>
+                <div class="result-status" id="result-status">Evaluando...</div>
+                <p style="color: var(--text-muted); margin-top: 10px;" id="score-details"></p>
+            </div>
+
+            <div class="report-section" id="report-section">
+                <!-- Reportes generados por JS -->
+            </div>
+
+            <div style="text-align: center; margin-top: 2rem;">
+                <button class="btn btn-primary" onclick="resetApp()">Volver al Inicio</button>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        Créditos: camino hacia la excelencia-67366949
+    </footer>
+
+    <script>
+        // --- BASE DE DATOS DE PREGUNTAS (Estrictamente del PDF) ---
+        const rawQuestions = [
+            {
+                question: "Según los principios de la enseñanza presentados en el texto, ¿qué principio sugiere que 'el todo es más significativo para el niño que las partes del todo' y justifica que el 'aprendizaje completo-global es generalmente superior'?",
+                options: [
+                    "Proceder de lo empírico a lo racional",
+                    "Proceder del todo a las partes",
+                    "Proceder del análisis a la síntesis",
+                    "Proceder de lo simple a lo complejo"
+                ],
+                correctIndex: 1,
+                explanation: "El texto señala en el punto 4: 'Proceder del todo a las partes: El todo es más significativo para el niño que las partes... El aprendizaje completo-global es generalmente superior a la parte del aprendizaje'."
+            },
+            {
+                question: "Dentro de los principios de la enseñanza, ¿cómo se concibe adecuadamente la transición metodológica entre el análisis y la síntesis?",
+                options: [
+                    "El procedimiento debe ser puramente sintético para consolidar marcos amplios.",
+                    "El maestro debe usar solo análisis para que el marco sea claro y definitivo.",
+                    "El procedimiento no debe ser ni puramente analítico ni puramente sintético, sino una mezcla juiciosa de ambos.",
+                    "La síntesis debe preceder al análisis para asegurar la comprensión de los elementos constitutivos."
+                ],
+                correctIndex: 2,
+                explanation: "El punto 2 indica: 'El procedimiento de enseñanza no debe ser ni puramente analítico ni puramente sintético sino una mezcla juiciosa de ambos'."
+            },
+            {
+                question: "En la aplicación de los principios de la enseñanza, el principio de 'proceder de lo empírico a lo racional' estipula que el conocimiento racional implica abstracción. ¿Cuál es la pauta de acción docente correcta según este principio?",
+                options: [
+                    "Iniciar con abstracciones teóricas para luego aplicarlas a experimentos de la vida diaria.",
+                    "Comenzar con discusiones teóricas estructuradas antes de abordar la observación empírica.",
+                    "Comenzar con lo que vemos, sentimos y experimentamos, y posteriormente con lo que discutimos, generalizamos y explicamos.",
+                    "Plantear primeramente una estructura lógica del tema ignorando las reacciones psicológicas iniciales."
+                ],
+                correctIndex: 2,
+                explanation: "El punto 7 aclara: 'Debemos comenzar con lo que vemos, sentimos y experimentamos, y posteriormente con lo que discutimos, generalizamos y explicamos'."
+            },
+            {
+                question: "Según los principios psicológicos de la enseñanza, ¿qué establece la directriz respecto a las expectativas del profesor?",
+                options: [
+                    "Las expectativas deben basarse estrictamente en la medición estandarizada del estudiante.",
+                    "Las altas expectativas son contraproducentes porque generan ansiedad en los estudiantes de bajo rendimiento.",
+                    "Las expectativas positivas del profesor son altamente motivadoras, y su ausencia es desmotivante, aunque no puede enseñarse como un 'método'.",
+                    "Las expectativas del docente no impactan significativamente si el currículo es lo suficientemente estructurado."
+                ],
+                correctIndex: 2,
+                explanation: "El principio psicológico 7 detalla: 'Las expectativas positivas del profesor son muy motivadoras. Las bajas expectativas y falta de respeto son desmotivantes. Este es un principio muy importante, pero no puede ser aprendido como un método'."
+            },
+            {
+                question: "En el marco de la retroalimentación como principio psicológico de la enseñanza, se afirma explícitamente que los estudiantes necesitan:",
+                options: [
+                    "Castigos ocasionales acompañados de retroalimentación tardía para mayor reflexión.",
+                    "Una retroalimentación enfocada exclusivamente en el producto final y no en el proceso.",
+                    "Una segunda oportunidad para practicar después de la retroalimentación con el fin de beneficiarse plenamente de ella.",
+                    "Mayor ansiedad localizada para incrementar la retención a largo plazo."
+                ],
+                correctIndex: 2,
+                explanation: "El principio 6 establece: 'Los estudiantes necesitan una segunda oportunidad para practicar después de la retroalimentación con el fin de beneficiarse plenamente de ella'."
+            },
+            {
+                question: "De los siete principios basados en la investigación sobre la buena enseñanza y aprendizaje universitario, ¿qué se postula acerca de la comunicación de expectativas altas?",
+                options: [
+                    "Solo es importante para los estudiantes brillantes y motivados que pueden manejarlas.",
+                    "Es una profecía autocumplida: si esperamos que se desempeñen bien y tenemos grandes expectativas, conseguiremos más.",
+                    "Interfiere con la motivación intrínseca creando excesiva dependencia a recompensas.",
+                    "Obliga a los estudiantes a competir entre sí, perjudicando el ambiente cooperativo."
+                ],
+                correctIndex: 1,
+                explanation: "El fundamento 6 expone: 'Esperar que los estudiantes se desempeñen bien se convierte en una profecía autocumplida cuando los maestros y las instituciones tienen grandes expectativas'."
+            },
+            {
+                question: "En cuanto al impacto de las recompensas en la motivación, ¿qué reveló la investigación psicológica social (ej. el estudio del dibujo, la cinta y la estrella de oro) respecto a la motivación?",
+                options: [
+                    "Que la recompensa extrínseca inesperada siempre incrementa de manera permanente la motivación intrínseca.",
+                    "Que las recompensas extrínsecas pueden llevar a una justificación excesiva y a una reducción posterior de la motivación intrínseca.",
+                    "Que los niños recompensados consistentemente dedican más tiempo libre a la actividad en observaciones posteriores.",
+                    "Que la motivación extrínseca carece de impacto en el desarrollo de tareas artísticas o creativas."
+                ],
+                correctIndex: 1,
+                explanation: "El texto indica que 'las recompensas extrínsecas pueden llevar a una justificación excesiva y a una reducción posterior de la motivación intrínseca', demostrándolo con el estudio donde los niños recompensados pasaban luego menos tiempo dibujando."
+            },
+            {
+                question: "La teoría humanista de la motivación de Abraham Maslow propone una jerarquía. ¿Qué ocurre según esta teoría con el aprendizaje y la motivación del estudiante?",
+                options: [
+                    "El estudiante buscará el aprendizaje autodirigido independientemente de si sus necesidades fisiológicas están cubiertas.",
+                    "Las necesidades de deficiencia (fisiológicas, seguridad, pertenencia, estima) deben satisfacerse antes de que operen las necesidades de crecimiento.",
+                    "La tensión placentera del crecimiento solo surge cuando las necesidades de deficiencia están mínimamente insatisfechas.",
+                    "El aprendizaje ocurre primordialmente para saciar necesidades de seguridad evitando el desequilibrio cognitivo."
+                ],
+                correctIndex: 1,
+                explanation: "Bajo la visión humanista se afirma: 'Las necesidades de deficiencia (...) se deben satisfacer antes de que las necesidades de crecimiento (autorrealización, conocimiento...) hayan sido satisfechas'."
+            },
+            {
+                question: "Desde la perspectiva de las teorías de la motivación relacionadas con el aprendizaje, ¿cómo concibe la Visión Cognitiva a la motivación?",
+                options: [
+                    "Los individuos están motivados cuando su comportamiento es reforzado externa y consistentemente.",
+                    "La motivación depende exclusivamente de las necesidades de supervivencia del individuo.",
+                    "Los individuos se motivan cuando experimentan un desequilibrio cognitivo, o el deseo de encontrar una solución a un problema.",
+                    "El aprendizaje ocurre a través de la internalización de recompensas monetarias en el entorno escolar."
+                ],
+                correctIndex: 2,
+                explanation: "El texto en 'Visión Cognitiva' subraya que 'los individuos están motivados cuando experimentan desequilibrio cognitivo, o un deseo de encontrar una solución a un problema'."
+            },
+            {
+                question: "Según la Teoría de la motivación del logro, y los estudios de atribución abordados en el documento, ¿cómo tienden a procesar el fracaso los estudiantes de bajo rendimiento?",
+                options: [
+                    "Lo atribuyen a su falta de capacidad, y por lo tanto asumen que no hay nada que hacer para tener éxito.",
+                    "Lo atribuyen a una falta de esfuerzo temporal que pueden modificar en el futuro.",
+                    "Experimentan un marcado 'temor al éxito' para no dañar sus relaciones sociales.",
+                    "Lo atribuyen casi siempre a la mala suerte y al nivel de dificultad impuesto por el maestro."
+                ],
+                correctIndex: 0,
+                explanation: "En la 'Teoría de la motivación del logro' se revela que 'los estudiantes de bajo rendimiento tienden a atribuir el fracaso en la escuela a su falta de capacidad y por lo tanto asumen que no hay nada que hacer para tener éxito'."
+            },
+            {
+                question: "Según el argumento de Jere Brophy en relación con el ambiente de aula, la motivación del estudiante para las tareas cognitivas se encuentra en un nivel óptimo cuando:",
+                options: [
+                    "La dificultad de la tarea es extremadamente alta, garantizando el máximo esfuerzo cognitivo.",
+                    "La dificultad de la tarea es moderada (con un 50 por ciento de posibilidades de éxito) y el alumno valora las habilidades.",
+                    "Las recompensas extrínsecas superan el 50% de la calificación total del curso.",
+                    "Las actividades son puramente mecánicas y nunca evaluadas públicamente."
+                ],
+                correctIndex: 1,
+                explanation: "Jere Brophy argumenta que 'la motivación del estudiante está en un nivel óptimo cuando la dificultad de la tarea es moderada (con un 50 por ciento de posibilidades de éxito), cuando los estudiantes saben que tienen habilidades... y cuando valoran esas habilidades'."
+            },
+            {
+                question: "¿Qué establecen los 'Fundamentos de la enseñanza efectiva' respecto al principio de 'Enfatizar el tiempo en la tarea'?",
+                options: [
+                    "Es irrelevante si el estudiante posee alta motivación intrínseca.",
+                    "Aprender a usar el tiempo es esencial; la asignación de cantidades realistas de tiempo fundamenta el alto rendimiento.",
+                    "Se debe maximizar el tiempo presencial disminuyendo el trabajo autónomo fuera del aula.",
+                    "Su manejo recae únicamente en la administración del colegio y no afecta el aprendizaje."
+                ],
+                correctIndex: 1,
+                explanation: "El fundamento 5 establece: 'Aprender a usar el tiempo de uno es esencial... La asignación de cantidades realistas de tiempo significa un aprendizaje efectivo... establecer la base de alto rendimiento'."
+            },
+            {
+                question: "Según los principios psicológicos de la enseñanza presentados en el texto, la relación estructural entre enseñar y evaluar sugiere:",
+                options: [
+                    "El profesor debe fusionar invariablemente la evaluación y la enseñanza para consolidar su rol de autoridad.",
+                    "Si es posible, separar la enseñanza de la evaluación, permitiendo al maestro convertirse en un entrenador y aliado.",
+                    "La enseñanza se basa fundamentalmente en la evaluación constante y punitiva para generar disonancia cognitiva.",
+                    "La evaluación se debe postergar hasta el final del desarrollo curricular mediante tribunales externos."
+                ],
+                correctIndex: 1,
+                explanation: "El principio psicológico 15 indica: 'Si es posible, separe la enseñanza de la evaluación. Si una persona diferente hace la evaluación, el maestro puede convertirse en un entrenador y aliado'."
+            },
+            {
+                question: "De acuerdo a las modalidades del proceso de enseñanza-aprendizaje descritas, ¿cuál es la característica primordial de la 'modalidad semipresencial' (Blended Learning)?",
+                options: [
+                    "Reclama exclusivamente la intervención a través de herramientas asíncronas prescindiendo del contacto humano directo.",
+                    "Se basa en la realización de actividades libremente de forma individual sin pautas ni contacto físico.",
+                    "Combina las ventajas de la modalidad presencial (asistencia a clases) con las ventajas y recursos de la modalidad a distancia.",
+                    "Suprime completamente las clases prácticas centrando el aprendizaje solo en el correo electrónico."
+                ],
+                correctIndex: 2,
+                explanation: "El documento expone: 'La modalidad semipresencial (Blended Learning) combina ventajas de la modalidad presencia y la modalidad a distancia, por lo que se puede asistir a unas determinadas clases de manera presencial y se cuenta con las ventajas... de la modalidad a distancia'."
+            },
+            {
+                question: "Para asegurar una adecuada comprensión de los 'Principios de la Enseñanza', ¿cómo debe concebirse el proceder 'de lo psicológico a lo lógico'?",
+                options: [
+                    "Ignorar el nivel cognitivo inicial del niño en favor de una estricta rigurosidad lógica de la asignatura.",
+                    "Iniciar organizando la asignatura de forma jerárquica para luego imponerla mediante métodos empíricos.",
+                    "Comenzar con el enfoque analítico puro y culminar con la experimentación representativa.",
+                    "Considerar primero los intereses, necesidades y reacciones del alumno, para luego organizar el asunto en una secuencia lógica adecuada."
+                ],
+                correctIndex: 3,
+                explanation: "El punto 8 lo detalla: 'Debemos proceder... teniendo en cuenta el alumno, sus intereses, necesidades y reacciones. [...] entonces el enfoque lógico permite organizar el asunto en la secuencia adecuada'."
+            },
+            {
+                question: "En el contexto de la motivación del estudiante analizada en 'El Ambiente de Aula', ¿qué afirma el texto sobre las situaciones donde los estudiantes se ven obligados a competir entre sí?",
+                options: [
+                    "Aumentan significativamente la autoestima de la totalidad del grupo debido a la justificación del esfuerzo.",
+                    "Fomentan la retroalimentación inmediata, creando desequilibrio cognitivo positivo.",
+                    "Tienden a promover la motivación extrínseca en todos los individuos gracias al liderazgo.",
+                    "Tienden a desalentar a todos, menos a los mejores estudiantes, afectando negativamente el ambiente."
+                ],
+                correctIndex: 3,
+                explanation: "El texto afirma explícitamente: 'Las situaciones en las aulas donde los estudiantes se ven obligados a competir entre sí tienden a desalentar a todos, menos a los mejores estudiantes'."
+            },
+            {
+                question: "Considerando los 16 'Elementos en la enseñanza' destacados en el documento, ¿cuál de los siguientes ES uno de ellos explícitamente mencionado?",
+                options: [
+                    "Imponer estrictamente un solo método pedagógico de probada eficacia conductista.",
+                    "Aumentar la distancia jerárquica y autoritaria entre el maestro y el estudiante.",
+                    "Reconocer las diferencias individuales de los alumnos y centrarse en la necesidad.",
+                    "Evaluar únicamente en función de saberes teóricos ignorando el contexto social."
+                ],
+                correctIndex: 2,
+                explanation: "En los 'Elementos en la enseñanza' (puntos 1 y 2) figuran expresamente: '1. Reconocer las diferencias individuales de los alumnos. 2. Centrarse en la necesidad'. Además, explícitamente se rechaza 'atarnos a ningún método' (punto 13)."
+            },
+            {
+                question: "¿Qué papel juegan 'los estudiantes que enseñan a otros estudiantes' dentro de los principios psicológicos de la enseñanza descritos en el texto?",
+                options: [
+                    "Deben evitarse porque distorsionan la transmisión directa del conocimiento racional experto.",
+                    "Ayudan a otros a aprender y, al mismo tiempo, los que enseñan también aprenden y desarrollan sentido de logro y confianza.",
+                    "Representan una pérdida de 'tiempo en la tarea' que disminuye la eficacia académica global.",
+                    "Se recomiendan exclusivamente en la modalidad de enseñanza a distancia mediante foros asíncronos."
+                ],
+                correctIndex: 1,
+                explanation: "El principio 13 afirma: 'Los estudiantes que enseñan ayudan a otros a aprender. Además, los estudiantes que enseñan también aprenden y desarrollan un sentido de logro y confianza en su capacidad'."
+            },
+            {
+                question: "Con base en la discusión sobre motivación en el ámbito educativo, cuando los métodos tradicionales utilizan la ansiedad (por ejemplo, el uso de malas calificaciones) como factor motivacional:",
+                options: [
+                    "Se produce una alta motivación intrínseca sostenida debido al desequilibrio cognitivo provocado.",
+                    "Se garantiza una atención óptima, lo cual es esencial según la visión conductista clásica del texto.",
+                    "Resulta sumamente eficaz ya que promueve la persistencia para lograr metas a largo plazo en contextos complejos.",
+                    "Dicha ansiedad interfiere con el desempeño de tareas complejas, siendo los enfoques progresivos de motivación positiva más eficaces."
+                ],
+                correctIndex: 3,
+                explanation: "El texto argumenta que, a diferencia de usar la ansiedad como motivación negativa, se ha 'encontrado que los enfoques progresivos con enfoque en la motivación positiva sobre el castigo han producido una mayor eficacia... ya que la ansiedad interfiere con el desempeño de tareas complejas'."
+            },
+            {
+                question: "¿Cuál de los siguientes preceptos NO se alinea con la recomendación de 'Individualizar el estilo de enseñanza' dispuesta en los principios psicológicos del documento?",
+                options: [
+                    "Forzar a toda la clase a utilizar un único estilo visual dado que éste asegura la mayor retención general.",
+                    "Utilizar una variedad de estilos de enseñanza y ejercicios de aprendizaje integrados.",
+                    "Permitir que cada estudiante pueda usar su estilo favorito para resolver problemas.",
+                    "Propiciar que cada estudiante se vuelva más eficiente en todos los estilos a través de la práctica."
+                ],
+                correctIndex: 0,
+                explanation: "El principio 9 indica: 'Use una variedad de estilos de enseñanza... para que cada estudiante pueda usar su estilo favorito y para que cada estudiante se vuelva más eficiente en todos los estilos'. Imponer un estilo único es contrario a este principio."
+            }
+        ];
+
+        // --- ESTADO DE LA APLICACIÓN ---
+        let questions = [];
+        let currentMode = null; // 'practica' o 'simulacro'
+        let currentIndex = 0;
+        let userAnswers = [];
+        let markedQuestions = new Set();
+        let checkedQuestions = new Set(); // Para modo práctica
+        let timerInterval = null;
+        let timeRemaining = 40 * 60; // 40 minutos en segundos
+
+        // DOM Elements
+        const views = {
+            home: document.getElementById('home-view'),
+            quiz: document.getElementById('quiz-view'),
+            results: document.getElementById('results-view')
+        };
+        const elements = {
+            counter: document.getElementById('q-counter'),
+            timer: document.getElementById('timer-display'),
+            text: document.getElementById('q-text'),
+            options: document.getElementById('options-container'),
+            explanation: document.getElementById('explanation-panel'),
+            expText: document.getElementById('explanation-text'),
+            btnPrev: document.getElementById('btn-prev'),
+            btnNext: document.getElementById('btn-next'),
+            btnCheck: document.getElementById('btn-check'),
+            btnMark: document.getElementById('btn-mark'),
+            grid: document.getElementById('grid-questions'),
+            legendMarked: document.getElementById('legend-marked')
+        };
+
+        // --- LÓGICA PRINCIPAL ---
+
+        // Función para barajar las preguntas y reiniciar estados
+        function shuffleQuestions() {
+            let cloned = JSON.parse(JSON.stringify(rawQuestions));
+            for (let i = cloned.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [cloned[i], cloned[j]] = [cloned[j], cloned[i]];
+            }
+            questions = cloned;
+            userAnswers = new Array(questions.length).fill(null);
+            markedQuestions.clear();
+            checkedQuestions.clear();
+            currentIndex = 0;
+            timeRemaining = 40 * 60;
+        }
+
+        function startQuiz(mode) {
+            currentMode = mode;
+            shuffleQuestions();
+
+            // UI Adjustments
+            views.home.style.display = 'none';
+            views.quiz.style.display = 'grid';
+
+            if (mode === 'simulacro') {
+                elements.timer.style.display = 'block';
+                elements.btnMark.style.display = 'block';
+                elements.btnCheck.style.display = 'none';
+                elements.legendMarked.style.display = 'flex';
+                startTimer();
+            } else {
+                elements.timer.style.display = 'none';
+                elements.btnMark.style.display = 'none';
+                elements.btnCheck.style.display = 'block';
+                elements.legendMarked.style.display = 'none';
+            }
+
+            renderSidebar();
+            loadQuestion(currentIndex);
+        }
+
+        function resetApp(e) {
+            if (e) e.preventDefault();
+            if (timerInterval) clearInterval(timerInterval);
+            views.quiz.style.display = 'none';
+            views.results.style.display = 'none';
+            views.home.style.display = 'block';
+        }
+
+        function formatTime(seconds) {
+            const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+            const s = (seconds % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            elements.timer.innerText = formatTime(timeRemaining);
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                elements.timer.innerText = formatTime(timeRemaining);
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    finishQuiz();
+                }
+            }, 1000);
+        }
+
+        function loadQuestion(index) {
+            currentIndex = index;
+            const q = questions[currentIndex];
+
+            // Reset Explanation Panel
+            elements.explanation.style.display = 'none';
+            elements.expText.innerText = '';
+
+            elements.counter.innerText = `Pregunta ${currentIndex + 1} de ${questions.length}`;
+            elements.text.innerText = q.question;
+
+            // Build Options
+            elements.options.innerHTML = '';
+            const labels = ['A', 'B', 'C', 'D'];
+
+            const isChecked = checkedQuestions.has(currentIndex); // Evaluado en Práctica
+            const hasAnswer = userAnswers[currentIndex] !== null;
+
+            q.options.forEach((optText, i) => {
+                const optDiv = document.createElement('div');
+                optDiv.className = 'option';
+
+                // Visual states
+                if (hasAnswer && userAnswers[currentIndex] === i) {
+                    optDiv.classList.add('selected');
+                }
+                if (isChecked) {
+                    optDiv.classList.add('disabled');
+                    if (i === q.correctIndex) {
+                        optDiv.classList.add('correct-visual');
+                    } else if (userAnswers[currentIndex] === i && i !== q.correctIndex) {
+                        optDiv.classList.add('incorrect-visual');
+                    }
+                }
+
+                optDiv.innerHTML = `
+                    <div class="option-letter">${labels[i]}</div>
+                    <div class="option-text">${optText}</div>
+                `;
+
+                if (!isChecked) {
+                    optDiv.onclick = () => selectOption(i);
+                }
+
+                elements.options.appendChild(optDiv);
+            });
+
+            // Buttons State
+            elements.btnPrev.disabled = currentIndex === 0;
+            if (currentIndex === questions.length - 1 && currentMode === 'simulacro') {
+                elements.btnNext.innerText = "Finalizar";
+            } else {
+                elements.btnNext.innerText = "Siguiente";
+            }
+
+            // Practice mode specific
+            if (currentMode === 'practica') {
+                elements.btnCheck.disabled = !hasAnswer || isChecked;
+                if (isChecked) {
+                    showExplanation(q.explanation);
+                }
+            }
+
+            // Simulacro mode specific
+            if (currentMode === 'simulacro') {
+                if (markedQuestions.has(currentIndex)) {
+                    elements.btnMark.classList.add('active');
+                } else {
+                    elements.btnMark.classList.remove('active');
+                }
+            }
+
+            updateSidebarHighlight();
+        }
+
+        function selectOption(optIndex) {
+            if (currentMode === 'practica' && checkedQuestions.has(currentIndex)) return;
+
+            userAnswers[currentIndex] = optIndex;
+
+            // Visual Update
+            const opts = elements.options.children;
+            for (let i = 0; i < opts.length; i++) {
+                if (i === optIndex) opts[i].classList.add('selected');
+                else opts[i].classList.remove('selected');
+            }
+
+            if (currentMode === 'practica') {
+                elements.btnCheck.disabled = false;
+            }
+
+            updateSidebarButtons();
+        }
+
+        function checkAnswer() {
+            if (userAnswers[currentIndex] === null) return;
+            checkedQuestions.add(currentIndex);
+            elements.btnCheck.disabled = true;
+
+            const q = questions[currentIndex];
+            const opts = elements.options.children;
+            const selected = userAnswers[currentIndex];
+
+            for (let i = 0; i < opts.length; i++) {
+                opts[i].classList.add('disabled');
+                if (i === q.correctIndex) {
+                    opts[i].classList.add('correct-visual');
+                } else if (i === selected) {
+                    opts[i].classList.add('incorrect-visual');
+                }
+            }
+
+            showExplanation(q.explanation);
+            updateSidebarButtons();
+        }
+
+        function showExplanation(text) {
+            elements.expText.innerText = text;
+            elements.explanation.style.display = 'block';
+        }
+
+        function toggleMark() {
+            if (markedQuestions.has(currentIndex)) {
+                markedQuestions.delete(currentIndex);
+                elements.btnMark.classList.remove('active');
+            } else {
+                markedQuestions.add(currentIndex);
+                elements.btnMark.classList.add('active');
+            }
+            updateSidebarButtons();
+        }
+
+        function nextQuestion() {
+            if (currentIndex < questions.length - 1) {
+                loadQuestion(currentIndex + 1);
+            } else if (currentMode === 'simulacro') {
+                finishQuizConfirmation();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentIndex > 0) {
+                loadQuestion(currentIndex - 1);
+            }
+        }
+
+        // --- SIDEBAR LÓGICA ---
+        function renderSidebar() {
+            elements.grid.innerHTML = '';
+            for (let i = 0; i < questions.length; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'q-nav-btn';
+                btn.innerText = i + 1;
+                btn.onclick = () => loadQuestion(i);
+                elements.grid.appendChild(btn);
+            }
+            updateSidebarButtons();
+            updateSidebarHighlight();
+        }
+
+        function updateSidebarButtons() {
+            const btns = elements.grid.children;
+            for (let i = 0; i < questions.length; i++) {
+                btns[i].classList.remove('answered', 'marked');
+
+                if (currentMode === 'simulacro' && markedQuestions.has(i)) {
+                    btns[i].classList.add('marked');
+                } else if (userAnswers[i] !== null) {
+                    btns[i].classList.add('answered');
+                }
+            }
+        }
+
+        function updateSidebarHighlight() {
+            const btns = elements.grid.children;
+            for (let i = 0; i < questions.length; i++) {
+                if (i === currentIndex) {
+                    btns[i].classList.add('current');
+                } else {
+                    btns[i].classList.remove('current');
+                }
+            }
+        }
+
+        // --- FINISH & RESULTS ---
+        function finishQuizConfirmation() {
+            const unansweredCount = userAnswers.filter(a => a === null).length;
+            if (unansweredCount > 0 && currentMode === 'simulacro' && timeRemaining > 0) {
+                if (!confirm(`Aún tienes ${unansweredCount} preguntas sin responder. ¿Estás seguro de que deseas finalizar la prueba?`)) {
+                    return;
+                }
+            }
+            finishQuiz();
+        }
+
+        function finishQuiz() {
+            if (timerInterval) clearInterval(timerInterval);
+
+            let correctCount = 0;
+            questions.forEach((q, i) => {
+                if (userAnswers[i] === q.correctIndex) correctCount++;
+            });
+
+            const percentage = Math.round((correctCount / questions.length) * 100);
+            const isApproved = percentage >= 70;
+
+            // Update UI Views
+            views.quiz.style.display = 'none';
+            views.results.style.display = 'block';
+
+            // SVG Update logic
+            const circle = document.getElementById('svg-circle');
+            const circumference = 2 * Math.PI * 15.9155; // radio utilizado en SVG path
+            circle.style.strokeDasharray = `${circumference} ${circumference}`;
+            const offset = circumference - (percentage / 100) * circumference;
+
+            // Trick to trigger animation
+            circle.style.strokeDashoffset = circumference;
+            setTimeout(() => {
+                circle.style.strokeDashoffset = offset;
+            }, 100);
+
+            // Text Update
+            document.getElementById('score-text').innerText = `${percentage}%`;
+            document.getElementById('score-details').innerText = `${correctCount} respuestas correctas de ${questions.length}`;
+
+            const statusEl = document.getElementById('result-status');
+            if (isApproved) {
+                statusEl.innerText = "¡Aprobado!";
+                statusEl.className = "result-status status-aprobado";
+                circle.style.stroke = "var(--correct)";
+                document.getElementById('score-text').style.fill = "var(--correct)";
+            } else {
+                statusEl.innerText = "Reprobado";
+                statusEl.className = "result-status status-reprobado";
+                circle.style.stroke = "var(--incorrect)";
+                document.getElementById('score-text').style.fill = "var(--incorrect)";
+            }
+
+            renderDetailedReport();
+        }
+
+        function renderDetailedReport() {
+            const container = document.getElementById('report-section');
+            container.innerHTML = '<h3>Revisión Detallada</h3><hr style="margin: 10px 0 20px; border:0; border-top: 1px solid #e2e8f0;">';
+
+            questions.forEach((q, i) => {
+                const userAnsIndex = userAnswers[i];
+                const isCorrect = userAnsIndex === q.correctIndex;
+                const isOmitted = userAnsIndex === null;
+                const labels = ['A', 'B', 'C', 'D'];
+
+                const itemDiv = document.createElement('div');
+                itemDiv.className = `report-item ${isCorrect ? 'correct-item' : 'incorrect-item'}`;
+
+                let statusBadge = isCorrect
+                    ? `<span style="color:var(--correct); font-weight:bold;">✅ Correcto</span>`
+                    : (isOmitted ? `<span style="color:var(--text-muted); font-weight:bold;">⚪ Omitido</span>` : `<span style="color:var(--incorrect); font-weight:bold;">❌ Incorrecto</span>`);
+
+                itemDiv.innerHTML = `
+                    <div class="report-q-text">${i + 1}. ${q.question}</div>
+                    <div style="margin-bottom: 1rem;">${statusBadge}</div>
+                    <div class="report-details">
+                        <p style="margin-bottom: 5px; color: #475569;">
+                            <span>Tu respuesta:</span> ${isOmitted ? 'Ninguna' : q.options[userAnsIndex]}
+                        </p>
+                        <p style="color: var(--secondary);">
+                            <span>Respuesta correcta:</span> ${q.options[q.correctIndex]}
+                        </p>
+                    </div>
+                    <div class="report-explanation">
+                        <strong>Fundamento:</strong> ${q.explanation}
+                    </div>
+                `;
+                container.appendChild(itemDiv);
+            });
+        }
+    </script>
+<script src="protect.js"></script>
+</body>
+
+</html>

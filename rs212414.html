@@ -1,0 +1,1322 @@
+﻿<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-50">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador R.S. 212414 - Faltas y Sanciones del Magisterio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f5ff',
+                            100: '#e0eaff',
+                            500: '#1d4ed8',
+                            600: '#1e40af',
+                            700: '#1d3557',
+                            900: '#0f172a',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- FontAwesome for auxiliary icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .premium-shadow {
+            box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 2px 10px -1px rgba(15, 23, 42, 0.03);
+        }
+
+        .radial-progress {
+            transform: rotate(-90deg);
+        }
+    </style>
+</head>
+
+<body class="h-full flex flex-col text-slate-800 antialiased">
+
+    <!-- WELCOME / MODE SELECTION VIEW -->
+    <div id="welcome-view"
+        class="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-8 bg-gradient-to-tr from-slate-100 to-slate-200">
+        <div
+            class="max-w-xl w-full bg-white rounded-2xl shadow-xl p-8 border border-slate-100 transition-all duration-300 hover:shadow-2xl">
+            <div class="text-center mb-6">
+                <div
+                    class="inline-flex p-3 bg-brand-50 rounded-full text-brand-600 mb-4 ring-8 ring-brand-100 animate-pulse">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253">
+                        </path>
+                    </svg>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-brand-700 tracking-tight">Simulador reglamento de
+                    Faltas y sanciones del Personal Docente y administrativo
+                </h1>
+                <p class="text-sm font-semibold text-brand-500 mt-1 uppercase tracking-wider">Resolución Suprema Nº
+                    212414</p>
+                <p class="text-slate-500 mt-2 text-sm">...</p>
+            </div>
+
+            <!-- User Registration Form -->
+            <div class="mb-6">
+                <label for="username"
+                    class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Nombre del Maestro /
+                    Postulante</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                        <i class="fa-solid fa-user"></i>
+                    </span>
+                    <input type="text" id="username" placeholder="Ingresa tu nombre para el reporte final"
+                        class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition-all font-medium">
+                </div>
+            </div>
+
+            <!-- Mode Selector Cards -->
+            <div class="space-y-4 mb-8">
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Selecciona el Modo
+                    de Estudio</label>
+
+                <!-- Practice Mode -->
+                <div onclick="selectMode('practica')" id="mode-card-practica"
+                    class="relative flex items-start p-4 rounded-xl border-2 border-brand-500 bg-brand-50/50 cursor-pointer transition-all hover:bg-brand-50">
+                    <div class="flex items-center h-5">
+                        <input id="mode-practica" name="test-mode" type="radio" checked
+                            class="h-4 w-4 text-brand-600 border-slate-300 focus:ring-brand-500">
+                    </div>
+                    <div class="ml-3 text-sm">
+                        <label for="mode-practica" class="font-bold text-brand-700 cursor-pointer flex items-center">
+                            Modo Práctica
+                            <span
+                                class="ml-2 px-2 py-0.5 text-xs bg-emerald-100 text-emerald-800 rounded-full font-semibold">Recomendado</span>
+                        </label>
+                        <p class="text-slate-500 text-xs mt-1">Retroalimentación inmediata en cada pregunta. Ideal para
+                            estudiar los fundamentos jurídicos a tu propio ritmo.</p>
+                    </div>
+                </div>
+
+                <!-- Simulation Mode -->
+                <div onclick="selectMode('simulacro')" id="mode-card-simulacro"
+                    class="relative flex items-start p-4 rounded-xl border border-slate-200 bg-white cursor-pointer transition-all hover:bg-slate-50">
+                    <div class="flex items-center h-5">
+                        <input id="mode-simulacro" name="test-mode" type="radio"
+                            class="h-4 w-4 text-brand-600 border-slate-300 focus:ring-brand-500">
+                    </div>
+                    <div class="ml-3 text-sm">
+                        <label for="mode-simulacro" class="font-bold text-slate-700 cursor-pointer flex items-center">
+                            Modo Simulacro Real
+                            <span
+                                class="ml-2 px-2 py-0.5 text-xs bg-amber-100 text-amber-800 rounded-full font-semibold">Contrarreloj</span>
+                        </label>
+                        <p class="text-slate-500 text-xs mt-1">Tiempo de 40 minutos. Marcado para revisión de preguntas,
+                            evaluación formal y reporte de estadísticas al finalizar.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Button -->
+            <button onclick="startQuiz()"
+                class="w-full bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-700 hover:to-brand-600 text-white font-bold py-3.5 px-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-150 transform hover:-translate-y-0.5 flex items-center justify-center space-x-2">
+                <span>Comenzar Prueba</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN APP INTERFACE (HIDDEN BY DEFAULT) -->
+    <div id="app-view" class="hidden flex-1 flex flex-col bg-slate-100">
+        <!-- STICKY TOP NAVIGATION BAR -->
+        <header
+            class="sticky top-0 z-40 bg-gradient-to-r from-slate-900 via-indigo-950 to-brand-700 text-white shadow-md">
+            <div
+                class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <!-- Left Details -->
+                <div class="flex items-center space-x-3 w-full sm:w-auto">
+                    <span id="header-mode-badge"
+                        class="px-3 py-1 bg-brand-500 text-white text-xs font-bold uppercase rounded-full tracking-wider animate-pulse">MODO
+                        PRÁCTICA</span>
+                    <span class="text-sm font-medium text-slate-300 border-l border-slate-700 pl-3">Pregunta: <span
+                            id="header-progress-text" class="text-white font-bold">1/31</span></span>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="w-full max-w-md bg-slate-800 rounded-full h-2.5 overflow-hidden">
+                    <div id="header-progress-bar"
+                        class="bg-gradient-to-r from-blue-400 to-indigo-500 h-2.5 rounded-full transition-all duration-300"
+                        style="width: 0%;"></div>
+                </div>
+
+                <!-- Timer & Finish -->
+                <div class="flex items-center space-x-4 w-full sm:w-auto justify-between sm:justify-end">
+                    <div
+                        class="flex items-center space-x-2 bg-slate-800/80 px-3.5 py-1.5 rounded-lg border border-slate-700 text-sm">
+                        <i class="fa-regular fa-clock text-blue-400"></i>
+                        <span id="header-timer" class="font-bold text-mono tracking-wider">00:00</span>
+                    </div>
+                    <a href="index.html"
+                        class="flex items-center space-x-1.5 bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white text-xs font-bold uppercase px-3 py-2 rounded-lg transition-all shadow-md transform hover:scale-105">
+                        <i class="fa-solid fa-home"></i>
+                        <span>Inicio</span>
+                    </a>
+                    <button onclick="confirmFinish()"
+                        class="flex items-center space-x-1.5 bg-red-600 hover:bg-red-700 active:bg-red-800 text-white text-xs font-bold uppercase px-3 py-2 rounded-lg transition-all shadow-md transform hover:scale-105">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>Terminar</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN LAYOUT -->
+        <main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- LEFT WORKSPACE: QUESTION CARD (7 Columns) -->
+            <section class="lg:col-span-8 flex flex-col space-y-4">
+                <div
+                    class="bg-white rounded-2xl border border-slate-100 shadow-md p-6 sm:p-8 flex-1 flex flex-col justify-between relative overflow-hidden transition-all duration-300">
+                    <div>
+                        <!-- Card Header -->
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
+                            <span
+                                class="px-2.5 py-1 bg-blue-50 text-blue-700 text-xs font-semibold rounded-md border border-blue-100 tracking-wide">Reglamento
+                                de Faltas y sanciones</span>
+
+                            <!-- Bookmark/Review Switch (Only visible in simulacro mode) -->
+                            <button id="mark-review-btn" onclick="toggleMarkForReview()"
+                                class="flex items-center space-x-1.5 text-xs text-slate-400 hover:text-amber-600 transition-all font-semibold">
+                                <i class="fa-regular fa-bookmark" id="bookmark-icon"></i>
+                                <span id="bookmark-text">Marcar para revisión</span>
+                            </button>
+                        </div>
+
+                        <!-- Question Text -->
+                        <h2 id="question-text" class="text-lg sm:text-xl font-bold text-slate-800 leading-relaxed mb-6">
+                            Cargando pregunta...
+                        </h2>
+
+                        <!-- Choices/Options Container -->
+                        <div id="choices-container" class="space-y-3.5 mb-6">
+                            <!-- Injected dynamically -->
+                        </div>
+
+                        <!-- FEEDBACK PANEL (Practice Mode only) -->
+                        <div id="feedback-panel" class="hidden mt-6 p-5 rounded-xl border transition-all duration-300">
+                            <div class="flex items-start space-x-3">
+                                <div id="feedback-icon-container" class="flex-shrink-0 p-1.5 rounded-full text-white">
+                                    <!-- Dynamic SVG icon -->
+                                </div>
+                                <div>
+                                    <h4 id="feedback-title" class="font-bold text-sm uppercase tracking-wide">
+                                        Retroalimentación</h4>
+                                    <p id="feedback-text" class="text-sm mt-1 text-slate-600 font-medium">Explicación
+                                        del fundamento jurídico.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Nav Actions inside Card -->
+                    <div class="flex items-center justify-between border-t border-slate-100 pt-5 mt-8">
+                        <button onclick="prevQuestion()" id="prev-btn"
+                            class="flex items-center space-x-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-4 py-2.5 rounded-xl transition-all border border-slate-200 disabled:opacity-50 disabled:pointer-events-none">
+                            <i class="fa-solid fa-arrow-left"></i>
+                            <span>Anterior</span>
+                        </button>
+
+                        <button onclick="checkAnswerPractice()" id="check-btn"
+                            class="hidden flex items-center space-x-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2.5 rounded-xl transition-all shadow-md">
+                            <i class="fa-solid fa-check-double"></i>
+                            <span>Comprobar</span>
+                        </button>
+
+                        <button onclick="nextQuestion()" id="next-btn"
+                            class="flex items-center space-x-2 bg-brand-500 hover:bg-brand-600 text-white font-semibold px-5 py-2.5 rounded-xl transition-all shadow-md">
+                            <span>Siguiente</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT WORKSPACE: CONTROL PANEL (4 Columns) -->
+            <aside class="lg:col-span-4 flex flex-col space-y-4">
+
+                <!-- CONTROL PANEL CARD -->
+                <div class="bg-white rounded-2xl border border-slate-100 shadow-md p-6 flex flex-col justify-between">
+                    <div>
+                        <h3
+                            class="text-md font-extrabold text-brand-700 border-b border-slate-100 pb-3 mb-4 uppercase tracking-wider flex items-center justify-between">
+                            <span>Panel de Control</span>
+                            <i class="fa-solid fa-circle-nodes text-brand-500"></i>
+                        </h3>
+
+                        <!-- Statistics Grid -->
+                        <div class="grid grid-cols-2 gap-3 mb-6">
+                            <div class="bg-slate-50 border border-slate-100 rounded-xl p-3 text-center">
+                                <span
+                                    class="text-xs font-semibold text-slate-500 block uppercase tracking-wider">Respondidas</span>
+                                <span id="stat-answered" class="text-lg font-black text-brand-600 block">0/31</span>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-100 rounded-xl p-3 text-center">
+                                <span
+                                    class="text-xs font-semibold text-slate-500 block uppercase tracking-wider">Marcadas</span>
+                                <span id="stat-marked" class="text-lg font-black class block text-amber-500">0</span>
+                            </div>
+                        </div>
+
+                        <!-- Direct Navigation Grid -->
+                        <h4 class="text-xs font-bold text-slate-600 uppercase tracking-wider mb-3">Navegación Directa
+                        </h4>
+                        <div id="nav-grid" class="grid grid-cols-5 gap-2 overflow-y-auto max-h-52 p-1">
+                            <!-- 1 to 31 dynamic squares injected here -->
+                        </div>
+                    </div>
+
+                    <!-- Finalize and Grade Button -->
+                    <div class="mt-6 border-t border-slate-100 pt-4">
+                        <button onclick="confirmFinish()"
+                            class="w-full bg-brand-500 hover:bg-brand-600 active:bg-brand-700 text-white font-extrabold py-3 px-4 rounded-xl shadow-lg hover:shadow-xl transition-all flex items-center justify-center space-x-2">
+                            <i class="fa-solid fa-circle-check"></i>
+                            <span>Finalizar y Calificar</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- "DID YOU KNOW" ACADEMIC CARD -->
+                <div
+                    class="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 rounded-2xl p-5 shadow-sm">
+                    <h4
+                        class="text-xs font-bold text-blue-800 uppercase tracking-wider mb-2 flex items-center space-x-1.5">
+                        <i class="fa-solid fa-lightbulb"></i>
+                        <span>¿Sabías que? (R.S. 212414)</span>
+                    </h4>
+                    <p id="fact-text" class="text-xs text-slate-600 leading-relaxed font-medium">
+                        El Reglamento de Faltas y Sanciones fue aprobado en la presidencia de Víctor Paz Estenssoro para
+                        moralizar la función docente y precautelar los derechos del magisterio boliviano.
+                    </p>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <!-- REPORT & RESULTS INTERACTIVE VIEW (HIDDEN BY DEFAULT) -->
+    <div id="results-view" class="hidden flex-1 p-4 sm:p-6 lg:p-8 bg-slate-50">
+        <div class="max-w-4xl mx-auto space-y-6">
+
+            <!-- OVERALL SCORE DASHBOARD -->
+            <div class="bg-white rounded-2xl border border-slate-100 shadow-xl p-8 relative overflow-hidden">
+                <!-- Blue Accent Strip -->
+                <div class="absolute top-0 left-0 w-full h-2.5 bg-gradient-to-r from-brand-600 to-indigo-500"></div>
+
+                <div class="flex flex-col md:flex-row items-center justify-between gap-8 pt-4">
+
+                    <!-- Left: Profile and Badge -->
+                    <div class="text-center md:text-left space-y-3">
+                        <span id="results-badge"
+                            class="inline-flex px-4 py-1.5 text-xs font-black uppercase rounded-full tracking-widest shadow-md">APROBADO</span>
+                        <h2 class="text-2xl sm:text-3xl font-black text-slate-800 tracking-tight" id="results-title">
+                            ¡Felicidades, !</h2>
+                        <p class="text-slate-500 text-sm max-w-md">Has completado el simulador del examen de ascenso de
+                            categoría del Magisterio con el siguiente desglose.</p>
+                        <div class="flex flex-wrap gap-2 justify-center md:justify-start">
+                            <span
+                                class="text-xs bg-slate-100 text-slate-600 font-semibold px-2.5 py-1 rounded-md border border-slate-200"
+                                id="results-mode">Modo Simulacro</span>
+                            <span
+                                class="text-xs bg-slate-100 text-slate-600 font-semibold px-2.5 py-1 rounded-md border border-slate-200"
+                                id="results-time-spent">Tiempo empleado: 14:02 min</span>
+                        </div>
+                    </div>
+
+                    <!-- Right: SVG Circle Progress Gauge -->
+                    <div class="relative flex items-center justify-center flex-shrink-0">
+                        <svg class="w-36 h-36 radial-progress" viewBox="0 0 100 100">
+                            <!-- Background Circle -->
+                            <circle class="text-slate-100" stroke-width="8" stroke="currentColor" fill="transparent"
+                                r="42" cx="50" cy="50" />
+                            <!-- Foreground Line -->
+                            <circle id="gauge-bar" class="text-brand-500" stroke-width="8" stroke-dasharray="264"
+                                stroke-dashoffset="264" stroke-linecap="round" stroke="currentColor" fill="transparent"
+                                r="42" cx="50" cy="50" />
+                        </svg>
+                        <div class="absolute flex flex-col items-center justify-center text-center">
+                            <span id="gauge-percentage" class="text-3xl font-black text-slate-800">85%</span>
+                            <span class="text-slate-500 text-[10px] font-bold uppercase tracking-wider"
+                                id="gauge-score-details">26/31 pts</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Internal Stats Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-8 border-t border-slate-100 pt-6">
+                    <div class="p-3 bg-slate-50/80 rounded-xl text-center border border-slate-100">
+                        <span
+                            class="text-[10px] text-slate-400 font-black uppercase tracking-wider block">Correctas</span>
+                        <span id="results-correct" class="text-xl font-extrabold text-emerald-600 mt-1 block">0</span>
+                    </div>
+                    <div class="p-3 bg-slate-50/80 rounded-xl text-center border border-slate-100">
+                        <span
+                            class="text-[10px] text-slate-400 font-black uppercase tracking-wider block">Incorrectas</span>
+                        <span id="results-incorrect" class="text-xl font-extrabold text-red-600 mt-1 block">0</span>
+                    </div>
+                    <div class="p-3 bg-slate-50/80 rounded-xl text-center border border-slate-100">
+                        <span class="text-[10px] text-slate-400 font-black uppercase tracking-wider block">Sin
+                            Responder</span>
+                        <span id="results-unanswered" class="text-xl font-extrabold text-slate-600 mt-1 block">0</span>
+                    </div>
+                    <div class="p-3 bg-slate-50/80 rounded-xl text-center border border-slate-100">
+                        <span
+                            class="text-[10px] text-slate-400 font-black uppercase tracking-wider block">Efectividad</span>
+                        <span id="results-efficiency" class="text-xl font-extrabold text-brand-600 mt-1 block">0%</span>
+                    </div>
+                </div>
+
+                <!-- Restart Actions -->
+                <div
+                    class="flex flex-col sm:flex-row items-center justify-end gap-3 mt-6 border-t border-slate-100 pt-6">
+                    <button onclick="restartApp()"
+                        class="w-full sm:w-auto bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-3 px-5 rounded-xl border border-slate-300 transition-all flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>Reiniciar Simulador</span>
+                    </button>
+                    <button onclick="showAnalysisReport()"
+                        class="w-full sm:w-auto bg-brand-500 hover:bg-brand-600 text-white font-extrabold py-3 px-6 rounded-xl transition-all shadow-md flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-list-check"></i>
+                        <span>Ver Análisis Detallado</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- DETAILED QUESTION SHEET FOR ACADEMIC REVISION -->
+            <div id="analysis-report-container" class="space-y-4">
+                <h3 class="text-lg font-black text-brand-700 uppercase tracking-wider flex items-center space-x-2 pl-1">
+                    <i class="fa-solid fa-rectangle-list"></i>
+                    <span>Revisión Detallada de Respuestas</span>
+                </h3>
+
+                <div id="results-sheet-list" class="space-y-4">
+                    <!-- Dynamic Answer cards with explanations generated here -->
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- DIALOG BOX (REPLACES BROWSER ALERT) -->
+    <div id="custom-modal"
+        class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm transition-all duration-300">
+        <div
+            class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-100 transform scale-95 transition-all duration-300">
+            <div class="flex items-center space-x-3 text-red-600 mb-4">
+                <i class="fa-solid fa-circle-exclamation text-2xl"></i>
+                <h3 id="modal-title" class="text-lg font-extrabold text-slate-800">¿Terminar la prueba?</h3>
+            </div>
+            <p id="modal-message" class="text-sm text-slate-600 leading-relaxed mb-6">¿Estás seguro de que quieres
+                finalizar el simulador de examen en este momento?</p>
+            <div class="flex items-center justify-end space-x-3">
+                <button onclick="closeModal()" id="modal-cancel-btn"
+                    class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-4 py-2 rounded-xl transition-all border border-slate-200">Cancelar</button>
+                <button onclick="executeModalAction()" id="modal-confirm-btn"
+                    class="bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2 rounded-xl transition-all shadow-md">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CREDITS FOOTER -->
+    <footer class="bg-slate-100 border-t border-slate-200 py-6 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-500 font-semibold space-y-1">
+            <p class="uppercase tracking-wider text-brand-600">Resolución Suprema 212414 — Reglamento de Faltas y
+                Sanciones</p>
+            <p>Créditos: Camino hacia la excelencia-67366949</p>
+        </div>
+    </footer>
+
+    <!-- INTERACTIVE ENGINE SCRIPT -->
+    <script>
+        // QUESTION BANK PARSED DIRECTLY FROM UPLOADED H5P TEMPLATE
+        const questionBank = [
+            {
+                id: 1,
+                question: "El reglamento de faltas y sanciones se aplica a todo el personal comprendido en los artículos:",
+                options: [
+                    "20 y 21 del reglamento del escalafón nacional.",
+                    "30 a 31 del reglamento del escalafón nacional.",
+                    "1 a 21 del reglamento del escalafón nacional.",
+                    "Ninguno"
+                ],
+                correctIndex: 0,
+                explanation: "El Art. 1 del Reglamento establece su ámbito de aplicación sobre todo el personal docente, técnico y administrativo comprendido en los Arts. 20 y 21 del Reglamento del Escalafón Nacional."
+            },
+            {
+                id: 2,
+                question: "Nadie puede ser sancionado sin haber sido oído y juzgado, este derecho es en cumplimiento a lo dispuesto en el artículo:",
+                options: [
+                    "16 de la Constitución Política del Estado, la legislación penal vigente, la Declaratoria universal de los Derechos del Hombre y la Recomendación relativa a la situación del personal docente, aprobada el 5 de octubre de 1966 por la UNESCO.",
+                    "en el artículo primero de la Constitución Política del Estado, la Declaratoria universal de los Derechos del Hombre y la Recomendación relativa a la situación del personal docente, aprobada el 5 de octubre de 1966 por la UNESCO,",
+                    "En el artículo 16 de la Ley AS-EP Y Constitución Política del Estado, la legislación penal vigente, la Declaratoria universal de los Derechos del Hombre y la Recomendación relativa a la situación del personal docente, aprobada el 5 de octubre de 1966 por la ONU.",
+                    "NINGUNO"
+                ],
+                correctIndex: 0,
+                explanation: "Esta disposición salvaguarda el derecho constitucional del debido proceso y presunción de inocencia, conforme al Art. 16 de la CPE abrogada (ahora contemplado en el Art. 117 de la Constitución vigente) e instrumentos internacionales."
+            },
+            {
+                id: 3,
+                question: "DE ACUERDO AL ART.4 DEL REGLAMENTO DE FALTAS Y SANCIONES: Prohibición de juzgamiento irregular se refiere a que:",
+                options: [
+                    "Ningún maestro administrativo o autoridad educativa puede ser juzgada por comisiones especiales o tribunales extraordinarios por faltas o infracciones disciplinarias tipificadas por el presente reglamento.",
+                    "Solo administrativos pueden ser juzgados por comisiones especiales o tribunales extraordinarios por faltas o infracciones disciplinarias tipificadas por el presente reglamento.",
+                    "Ningún maestro puede ser juzgada por comisiones especiales o tribunales extraordinarios por faltas o infracciones disciplinarias tipificadas por el presente reglamento.",
+                    "Ninguno"
+                ],
+                correctIndex: 0,
+                explanation: "El Art. 4 consagra el principio de Juez Natural, prohibiendo expresamente la creación de comisiones especiales o tribunales extraordinarios ad-hoc para juzgar a miembros del Magisterio."
+            },
+            {
+                id: 4,
+                question: "De acuerdo al reglamento de faltas y sanciones del magisterio nacional, Las faltas se clasifican en :",
+                options: [
+                    "leves, graves y muy graves.",
+                    "Sencillas, leves, graves y muy graves.",
+                    "pequeñas, graves, muy graves y extremadamente graves.",
+                    "Todos los incisos son correctos"
+                ],
+                correctIndex: 0,
+                explanation: "El Art. 8 del Reglamento establece taxativamente que las faltas disciplinarias se clasifican únicamente en leves, graves y muy graves."
+            },
+            {
+                id: 5,
+                question: "Las indisciplinas manifiesta, la resistencia a órdenes superiores. La falta de respeto a colegas o inferiores. El trato descortés y despótico a los dependientes al público, corresponde a:",
+                options: [
+                    "Falta leve",
+                    "Falta grave",
+                    "Falta muy grave",
+                    "Ninguno"
+                ],
+                correctIndex: 0,
+                explanation: "El Art. 9 tipifica estas conductas (indisciplina, resistencia, descortesía pública y falta de respeto a colegas) bajo la categoría de Faltas Leves."
+            },
+            {
+                id: 6,
+                question: "Según el reglamento del magisterio, ¿cómo se clasifica la acción de apercibimiento o la observación grave a un inferior en presencia de los maestros o alumnos siempre que menoscabe la autoridad y/o la dignidad del apercibido? ¿Qué tipo de falta constituye?",
+                options: [
+                    "Grave",
+                    "Leve",
+                    "Muy grave",
+                    "Ninguno"
+                ],
+                correctIndex: 0,
+                explanation: "Llamar la atención gravemente a un inferior jerárquico delante de alumnos o de otros docentes de manera que menoscabe su dignidad constituye una Falta Grave según el Art. 10."
+            },
+            {
+                id: 7,
+                question: "Considerando el reglamento de faltas y sanciones del magisterio, ¿qué tipo de falta implica el cambio de máquinas de escribir, equipos, mobiliarios, herramientas y otros nuevos o en buen estado, por otros usados o en mal estado?",
+                options: [
+                    "Muy grave",
+                    "Grave",
+                    "Gravísima",
+                    "Ninguno"
+                ],
+                correctIndex: 0,
+                explanation: "El reemplazo fraudulento de material de oficina o activos del Estado por equipos usados o en mal estado constituye un perjuicio patrimonial grave tipificado como Falta Muy Grave (Art. 11)."
+            },
+            {
+                id: 8,
+                question: "En el marco del reglamento del magisterio, ¿cómo se considera la presentación de certificados médicos falsos para simular enfermedad y obtener licencias u otros beneficios? ¿A qué categoría de falta corresponde?",
+                options: [
+                    "Muy grave",
+                    "Grave",
+                    "Leve",
+                    "Ninguno"
+                ],
+                correctIndex: 0,
+                explanation: "La simulación de enfermedad con certificados adulterados o falsos para beneficio de licencias se tipifica como Falta Muy Grave en el Art. 11."
+            },
+            {
+                id: 9,
+                question: "De acuerdo al reglamento de faltas y sanciones del magisterio, Amonestación en privado, amonestación escrita, descuento de uno a cinco (5) días de haber, traslado del lugar de trabajo. Corresponde a la sanción ante una falta:",
+                options: [
+                    "Leve",
+                    "Grave",
+                    "Muy grave",
+                    "Ninguno de los incisos es correcto"
+                ],
+                correctIndex: 0,
+                explanation: "El Art. 12 establece este conjunto de sanciones (amonestaciones, descuentos de haberes leves y traslados no punitivos) para responder ante Faltas Leves."
+            },
+            {
+                id: 10,
+                question: "De acuerdo al reglamento de faltas y sanciones del magisterio, las Sanciones por faltas graves son:",
+                options: [
+                    "Suspensión de funciones sin goce de haber de quince (15) a sesenta (60) días, postergación de ascenso por un (1) año, descenso a un cargo inferior.",
+                    "Amonestación en privado, amonestación escrita, descuento de uno a cinco (5) días de haber, traslado del lugar de trabajo",
+                    "Retiro definitivo del ejercicio del Magisterio o destitución del cargo.",
+                    "Ninguno"
+                ],
+                correctIndex: 0,
+                explanation: "Para faltas graves, la sanción aplicable comprende la suspensión temporal, postergación temporal del ascenso anual de categoría o el descenso de cargo según el Art. 13."
+            },
+            {
+                id: 11,
+                question: "Según el reglamento de faltas y sanciones del magisterio, ¿en qué niveles se organizan los tribunales disciplinarios?",
+                options: [
+                    "Nacional, departamental",
+                    "Nacional, departamental y distrital",
+                    "Nacional, departamental y regional",
+                    "Por especialidad de la falta cometida."
+                ],
+                correctIndex: 0,
+                explanation: "La jurisdicción disciplinaria se organiza estructuralmente en dos niveles únicos: Tribunales Departamentales y el Tribunal Nacional de Apelación."
+            },
+            {
+                id: 12,
+                question: "Según el reglamento de faltas y sanciones del magisterio, ¿cuál es la composición de los tribunales disciplinarios? ",
+                options: [
+                    "Presidente, un Fiscal Promotor y un Secretario- Actuario.",
+                    "Presidente, Vicepresidente, un FISCAL PROMOTOR y un SECRETARIO- ACTUARIO.",
+                    "Presidente y secretario- actuario.",
+                    "Ninguno"
+                ],
+                correctIndex: 0,
+                explanation: "Cada tribunal disciplinario se constituye formalmente con tres miembros: el Presidente, el Fiscal Promotor (quien asume la causa en representación del Estado) y el Secretario-Actuario."
+            },
+            {
+                id: 13,
+                question: "Según el Reglamento de Faltas y Sanciones, ¿A qué tipo de falta corresponde? ¿ la acumulación de cargos docentes sin la debida autorización mediante Resolución Suprema?",
+                options: [
+                    "Falta muy grave",
+                    "Falta ocasional",
+                    "Falta grave.",
+                    "Falta leve."
+                ],
+                correctIndex: 0,
+                explanation: "La duplicidad de cargos en el magisterio o el ejercicio docente paralelo fuera de la norma expresa y sin la debida Resolución Suprema es una Falta Muy Grave."
+            },
+            {
+                id: 14,
+                question: "El Reglamento de Falta y Sanciones ¿A qué tipo de falta corresponde la usurpación de funciones?",
+                options: [
+                    "Falta grave.",
+                    "Falta muy grave.",
+                    "Falta leve.",
+                    "Ninguno"
+                ],
+                correctIndex: 0,
+                explanation: "La asunción arbitraria de competencias o funciones ajenas no delegadas de forma oficial se tipifica como Falta Grave."
+            },
+            {
+                id: 15,
+                question: "Según al Reglamento de Faltas y Sanciones ¿A qué tipo de falta corresponde? El hostigamiento, las represalias o la reprobación del año escolar a causa de reclamaciones de los padres de familia o de las asociaciones de padres de familia,",
+                options: [
+                    "Falta grave.",
+                    "Falta muy grave.",
+                    "Falta leve.",
+                    "Ninguno"
+                ],
+                correctIndex: 0,
+                explanation: "Acosar, ejercer represalias académicas o aplazar injustificadamente a estudiantes por reclamos fundados de sus tutores constituye una Falta Grave."
+            },
+            {
+                id: 16,
+                question: "¿A quién se aplica el Reglamento de Faltas y Sanciones del Magisterio y Personal Docente y Administrativo?",
+                options: [
+                    "A todo el personal comprendido en los artículos 20 y 21 del Reglamento del Escalafón Nacional",
+                    "A los estudiantes de primaria y secundaria",
+                    "A todo el personal del Ministerio de Educación",
+                    "Ninguno"
+                ],
+                correctIndex: 0,
+                explanation: "Se aplica universalmente a todo el personal docente y administrativo de Bolivia comprendidos en el alcance del Escalafón Nacional."
+            },
+            {
+                id: 17,
+                question: "¿Qué se presume según el artículo 5 del Reglamento de faltas y sanciones del magisterio?",
+                options: [
+                    "La inocencia del encauzado",
+                    "La culpabilidad del encauzado",
+                    "La culpabilidad de los testigos",
+                    "Ninguno"
+                ],
+                correctIndex: 0,
+                explanation: "El Art. 5 garantiza que todo encauzado en un proceso administrativo disciplinario goza de la plena presunción de inocencia hasta que se demuestre lo contrario."
+            },
+            {
+                id: 18,
+                question: "¿Cuál de las siguientes es una falta leve según el Reglamento faltas y sanciones del magisterio?",
+                options: [
+                    "La inasistencia a desfiles o actos oficiales cívicos patrióticos",
+                    "La extorsión a los alumnos ofreciendo calificaciones",
+                    "La venta de pruebas de exámenes",
+                    "Ninguno"
+                ],
+                correctIndex: 0,
+                explanation: "Faltar injustificadamente a desfiles escolares oficiales o conmemoraciones cívicas patrias es sancionado en el reglamento como Falta Leve."
+            },
+            {
+                id: 19,
+                question: "¿Cuál es una falta muy grave según el Reglamento de faltas y sanciones del magisterio?",
+                options: [
+                    "El uso indebido de fondos recaudados por cuotas",
+                    "La suspensión de labores por cumpleaños",
+                    "El consumo de cigarrillos en ambientes escolares",
+                    "Ninguno"
+                ],
+                correctIndex: 0,
+                explanation: "La malversación, apropiación indebida o desvío de fondos económicos recaudados formalmente de los tutores o alumnos califica como Falta Muy Grave."
+            },
+            {
+                id: 20,
+                question: "¿Cuál es la función del Tribunal Disciplinario Nacional?",
+                options: [
+                    "Conocer las apelaciones interpuestas contra los fallos de tribunales de primera instancia",
+                    "Designar maestros",
+                    "Aprobar nuevas leyes educativas",
+                    "Ninguno"
+                ],
+                correctIndex: 0,
+                explanation: "El Tribunal Disciplinario Nacional funciona como ente revisor de segunda instancia frente a recursos de apelación y alzada de fallos departamentales."
+            },
+            {
+                id: 21,
+                question: "¿Quién conforma los tribunales departamentales según el artículo 18 del Reglamento de faltas y sanciones del magisterio?",
+                options: [
+                    "Maestros-abogados de ascendencia y autoridad moral",
+                    "Solo el Director Departamental de Educación",
+                    "Estudiantes y padres de familia",
+                    "Ninguno"
+                ],
+                correctIndex: 0,
+                explanation: "Se constituyen por méritos y designación de maestros-abogados que gocen de intachable reputación moral y experiencia profesional."
+            },
+            {
+                id: 22,
+                question: "Los miembros componentes de los tribunales disciplinarios de acuerdo al reglamento de faltas y sanciones, en cuanto a su jerarquia manifiesta que:",
+                options: [
+                    "deberán se de igual o superior jerarquía a la de los encauzados. ",
+                    "No es importante la jerarquia",
+                    "deberán se de igual o menor jerarquía a la de los encauzados. ",
+                    "Ninguno"
+                ],
+                correctIndex: 0,
+                explanation: "Por equidad procesal y respeto de la carrera docente, los miembros de cualquier tribunal disciplinario deben detentar igual o mayor jerarquía que el imputado."
+            },
+            {
+                id: 23,
+                question: "¿Dónde se guardan y custodian los expedientes de los casos disciplinarios según el artículo 29 del Reglamento de faltas y sanciones del magisterio?",
+                options: [
+                    "En el departamento de archivo del Ministerio de Educación y Cultura",
+                    "En la oficina del Presidente",
+                    "En cada escuela local.",
+                    "Ninguno"
+                ],
+                correctIndex: 0,
+                explanation: "Concluido el trámite, los expedientes e informes finales disciplinarios son custodiados de manera oficial en el archivo general del Ministerio."
+            },
+            {
+                id: 24,
+                question: "Según el Reglamento de faltas y sanciones del magisterio, en su art 25, La parte que se creyere agraviada puede interponer el recurso de apelación o alzada ante el Tribunal Nacional. La apelación se presentará:",
+                options: [
+                    "dentro de tres días, incluyendo la exposición de agravios, ante el mismo tribunal que sentenció la causa.",
+                    "dentro de cinco días, incluyendo la exposición de agravios, ante el mismo tribunal que sentenció la causa. ",
+                    " dentro de siete , incluyendo la exposición de agravios, ante el mismo tribunal que sentenció la causa.",
+                    "Ninguno"
+                ],
+                correctIndex: 0,
+                explanation: "La apelación debe formularse en el término de 3 días calendarios incluyendo la argumentación de agravios correspondientes."
+            },
+            {
+                id: 25,
+                question: "Según el Reglamento de faltas y sanciones del magisterio, El tribunal de apelación confirmará o revocará el fallo en el término de:",
+                options: [
+                    "15 días contados desde la recepción de la apelación.",
+                    "10 días contados desde la recepción de la apelación.",
+                    "5 días contados desde la recepción de la apelación.",
+                    "Ninguno"
+                ],
+                correctIndex: 0,
+                explanation: "El Tribunal Nacional tiene el mandato de dictar su resolución definitiva confirmatoria o revocatoria en un plazo máximo de 15 días continuos."
+            },
+            {
+                id: 26,
+                question: "¿Cuál de las siguientes opciones describe mejor el propósito principal del Reglamento de Faltas y Sanciones del Magisterio?  ",
+                options: [
+                    "Definir las faltas disciplinarias y las sanciones aplicables al personal docente y administrativo.",
+                    "Determinar los criterios para la contratación y despido del personal educativo.",
+                    "Establecer un sistema de promoción y ascenso para el personal docente.",
+                    "Regular las relaciones laborales entre el Ministerio de Educación y los maestros."
+                ],
+                correctIndex: 0,
+                explanation: "Su finalidad principal es la tipificación clara del catálogo de conductas antijurídicas y la aplicación de las respectivas medidas sancionatorias."
+            },
+            {
+                id: 27,
+                question: "¿Qué garantía procesal se destaca en el artículo 3 del reglamento?  ",
+                options: [
+                    "El derecho a la defensa.",
+                    "La presunción de inocencia.",
+                    "La prohibición de juzgamiento irregular.",
+                    "La irretroactividad de la ley."
+                ],
+                correctIndex: 0,
+                explanation: "El Art. 3 pone especial relieve en la garantía constitucional del derecho irrestricto a la legítima defensa."
+            },
+            {
+                id: 28,
+                question: "¿Cuál de las siguientes NO es una sanción por faltas leves?  ",
+                options: [
+                    "Suspensión de funciones sin goce de haber.",
+                    "Amonestación en privado.",
+                    "Descuento de días de haber.",
+                    "Traslado del lugar de trabajo."
+                ],
+                correctIndex: 0,
+                explanation: "La suspensión de funciones es una sanción severa y tipificada única y exclusivamente para las Faltas Graves."
+            },
+            {
+                id: 29,
+                question: "¿Cuál es el término para apelar un fallo según el reglamento?  ",
+                options: [
+                    "3 días.",
+                    "5 días.",
+                    "10 días hábiles.",
+                    "15 días."
+                ],
+                correctIndex: 0,
+                explanation: "El término perentorio de apelación procesal establecido bajo sanción de caducidad es de 3 días."
+            },
+            {
+                id: 30,
+                question: "¿Quién emite la Resolución Ministerial que confirma o revoca el fallo del Tribunal Nacional?",
+                options: [
+                    "El Ministerio de Educación.",
+                    "El Presidente del Tribunal Nacional.",
+                    "El Tribunal Supremo de Justicia.",
+                    "La Confederación de Trabajadores de Educación."
+                ],
+                correctIndex: 0,
+                explanation: "Es potestad de la máxima autoridad ejecutiva del Ministerio de Educación emitir la correspondiente Resolución Ministerial de confirmación o revocación."
+            },
+            {
+                id: 31,
+                question: "¿Quiénes son los responsables de la ejecución de los fallos disciplinarios?  ",
+                options: [
+                    "Las autoridades administrativas pertinentes.",
+                    "Los tribunales disciplinarios.",
+                    "El Ministerio de Justicia.",
+                    "La Policía Nacional."
+                ],
+                correctIndex: 0,
+                explanation: "Las autoridades administrativas encargadas del personal y de las Direcciones Departamentales de Educación son las ejecutoras operativas de las sanciones disciplinarias."
+            }
+        ];
+
+        // DIDACTIC FACTS BANK
+        const didacticFacts = [
+            "El Reglamento del Escalafón Nacional de Servicio de Educación, en sus Artículos 20 y 21, define formalmente quiénes son considerados personal docente y administrativo en Bolivia.",
+            "La presunción de inocencia asegura que ningún maestro puede ser castigado o separado de sus funciones sin un proceso administrativo que demuestre fehacientemente su culpabilidad.",
+            "De acuerdo al Reglamento de Faltas y Sanciones, los tribunales disciplinarios están integrados por maestros-abogados que garantizan un juicio justo bajo reglas académicas y de derecho.",
+            "Las amonestaciones verbales o escritas son consideradas sanciones de carácter leve, diseñadas para guiar el desempeño profesional del docente sin menoscabar su récord de servicios de manera crítica.",
+            "El recurso de apelación o alzada, una vez emitido el fallo del tribunal de primera instancia, debe presentarse en el plazo improrrogable de tres días calendarios."
+        ];
+
+        // APP STATE VARIABLES
+        let appState = {
+            currentQuestionIndex: 0,
+            userAnswers: Array(questionBank.length).fill(null),
+            markedForReview: Array(questionBank.length).fill(false),
+            confirmedAnswers: Array(questionBank.length).fill(false),
+            mode: 'practica', // 'practica' or 'simulacro'
+            userName: '',
+            timeLeft: 40 * 60, // 40 minutes in seconds
+            timerInterval: null,
+            isFinished: false,
+            modalAction: null
+        };
+
+        // UI ACTIONS
+        function selectMode(selectedMode) {
+            appState.mode = selectedMode;
+
+            const cardPractica = document.getElementById('mode-card-practica');
+            const cardSimulacro = document.getElementById('mode-card-simulacro');
+            const radioPractica = document.getElementById('mode-practica');
+            const radioSimulacro = document.getElementById('mode-simulacro');
+
+            if (selectedMode === 'practica') {
+                cardPractica.className = "relative flex items-start p-4 rounded-xl border-2 border-brand-500 bg-brand-50/50 cursor-pointer transition-all";
+                cardSimulacro.className = "relative flex items-start p-4 rounded-xl border border-slate-200 bg-white cursor-pointer transition-all hover:bg-slate-50";
+                radioPractica.checked = true;
+            } else {
+                cardSimulacro.className = "relative flex items-start p-4 rounded-xl border-2 border-brand-500 bg-brand-50/50 cursor-pointer transition-all";
+                cardPractica.className = "relative flex items-start p-4 rounded-xl border border-slate-200 bg-white cursor-pointer transition-all hover:bg-slate-50";
+                radioSimulacro.checked = true;
+            }
+        }
+
+        function startQuiz() {
+            const inputName = document.getElementById('username').value.trim();
+            appState.userName = inputName ? inputName : "Maestro Postulante";
+
+            // Hide Welcome View and Show App View
+            document.getElementById('welcome-view').classList.add('hidden');
+            document.getElementById('app-view').classList.remove('hidden');
+
+            // Setup view styling based on Mode selected
+            const badge = document.getElementById('header-mode-badge');
+            if (appState.mode === 'practica') {
+                badge.innerText = "MODO PRÁCTICA";
+                badge.className = "px-3 py-1 bg-emerald-600 text-white text-xs font-bold uppercase rounded-full tracking-wider";
+                document.getElementById('mark-review-btn').classList.add('hidden');
+                document.getElementById('check-btn').classList.remove('hidden');
+            } else {
+                badge.innerText = "MODO SIMULACRO";
+                badge.className = "px-3 py-1 bg-amber-500 text-white text-xs font-bold uppercase rounded-full tracking-wider animate-pulse";
+                document.getElementById('mark-review-btn').classList.remove('hidden');
+                document.getElementById('check-btn').classList.add('hidden');
+                startTimer();
+            }
+
+            // Init question
+            renderQuestion();
+            renderNavigationGrid();
+            updateStats();
+        }
+
+        // TIMER UTILITIES
+        function startTimer() {
+            if (appState.timerInterval) clearInterval(appState.timerInterval);
+            updateTimerDisplay();
+            appState.timerInterval = setInterval(() => {
+                appState.timeLeft--;
+                updateTimerDisplay();
+                if (appState.timeLeft <= 0) {
+                    clearInterval(appState.timerInterval);
+                    finishQuiz(true); // Auto-finish when time is up
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const timerElement = document.getElementById('header-timer');
+            if (appState.mode === 'practica') {
+                timerElement.innerText = "ILIMITADO";
+                return;
+            }
+            const minutes = Math.floor(appState.timeLeft / 60);
+            const seconds = appState.timeLeft % 60;
+            timerElement.innerText = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // DRAW/RENDER SYSTEM
+        function renderQuestion() {
+            const currentIdx = appState.currentQuestionIndex;
+            const qData = questionBank[currentIdx];
+
+            // Progress Header
+            document.getElementById('header-progress-text').innerText = `${currentIdx + 1}/${questionBank.length}`;
+            const percent = ((currentIdx + 1) / questionBank.length) * 100;
+            document.getElementById('header-progress-bar').style.width = `${percent}%`;
+
+            // Question Text
+            document.getElementById('question-text').innerText = `${currentIdx + 1}. ${qData.question}`;
+
+            // Bookmarked State
+            const isMarked = appState.markedForReview[currentIdx];
+            const bookmarkIcon = document.getElementById('bookmark-icon');
+            const bookmarkText = document.getElementById('bookmark-text');
+            if (isMarked) {
+                bookmarkIcon.className = "fa-solid fa-bookmark text-amber-500";
+                bookmarkText.innerText = "Marcada para revisión";
+                bookmarkText.className = "text-amber-600 font-semibold text-xs";
+            } else {
+                bookmarkIcon.className = "fa-regular fa-bookmark text-slate-400";
+                bookmarkText.innerText = "Marcar para revisión";
+                bookmarkText.className = "text-slate-400 hover:text-amber-600 font-semibold text-xs";
+            }
+
+            // Options List
+            const choicesContainer = document.getElementById('choices-container');
+            choicesContainer.innerHTML = '';
+
+            const chosenAnswer = appState.userAnswers[currentIdx];
+            const isConfirmed = appState.confirmedAnswers[currentIdx];
+
+            qData.options.forEach((option, idx) => {
+                const button = document.createElement('button');
+                button.type = "button";
+                button.onclick = () => selectOption(idx);
+                button.className = "w-full text-left p-4 rounded-xl border transition-all duration-150 flex items-center justify-between font-medium text-sm ";
+
+                // Style states: normal, selected, practice-correct, practice-incorrect
+                if (appState.mode === 'practica' && isConfirmed) {
+                    button.disabled = true;
+                    if (idx === qData.correctIndex) {
+                        // Correct option
+                        button.className += " border-emerald-500 bg-emerald-50 text-emerald-800 shadow-sm";
+                        button.innerHTML = `<span>${option}</span><i class="fa-solid fa-circle-check text-emerald-600 text-lg"></i>`;
+                    } else if (idx === chosenAnswer) {
+                        // User's wrong option
+                        button.className += " border-red-500 bg-red-50 text-red-800 shadow-sm";
+                        button.innerHTML = `<span>${option}</span><i class="fa-solid fa-circle-xmark text-red-600 text-lg"></i>`;
+                    } else {
+                        // Untouched wrong options
+                        button.className += " border-slate-100 bg-slate-50/50 text-slate-400";
+                        button.innerHTML = `<span>${option}</span>`;
+                    }
+                } else {
+                    // Regular selection state (Simulacro or Practice before checking)
+                    if (idx === chosenAnswer) {
+                        button.className += " border-brand-500 bg-brand-50 text-brand-700 shadow-sm ring-2 ring-brand-400/50";
+                        button.innerHTML = `<span>${option}</span><i class="fa-solid fa-circle-dot text-brand-600 text-lg"></i>`;
+                    } else {
+                        button.className += " border-slate-200 bg-white hover:bg-slate-50 text-slate-700";
+                        button.innerHTML = `<span>${option}</span><i class="fa-regular fa-circle text-slate-300 text-lg"></i>`;
+                    }
+                }
+                choicesContainer.appendChild(button);
+            });
+
+            // Adjust navigation/check buttons visibility
+            document.getElementById('prev-btn').disabled = currentIdx === 0;
+
+            if (appState.mode === 'practica') {
+                const checkBtn = document.getElementById('check-btn');
+                if (chosenAnswer !== null && !isConfirmed) {
+                    checkBtn.classList.remove('hidden');
+                } else {
+                    checkBtn.classList.add('hidden');
+                }
+
+                // Show/hide Explanation
+                const feedbackPanel = document.getElementById('feedback-panel');
+                if (isConfirmed) {
+                    feedbackPanel.classList.remove('hidden');
+                    const feedbackTitle = document.getElementById('feedback-title');
+                    const feedbackText = document.getElementById('feedback-text');
+                    const feedbackIconContainer = document.getElementById('feedback-icon-container');
+
+                    feedbackText.innerText = qData.explanation;
+
+                    if (chosenAnswer === qData.correctIndex) {
+                        feedbackPanel.className = "mt-6 p-5 rounded-xl border border-emerald-100 bg-emerald-50/40";
+                        feedbackTitle.innerText = "¡Excelente Respuesta!";
+                        feedbackTitle.className = "font-black text-xs text-emerald-800 uppercase tracking-wide";
+                        feedbackIconContainer.className = "flex-shrink-0 p-1.5 rounded-full bg-emerald-600 text-white";
+                        feedbackIconContainer.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>`;
+                    } else {
+                        feedbackPanel.className = "mt-6 p-5 rounded-xl border border-red-100 bg-red-50/40";
+                        feedbackTitle.innerText = "Respuesta Incorrecta";
+                        feedbackTitle.className = "font-black text-xs text-red-800 uppercase tracking-wide";
+                        feedbackIconContainer.className = "flex-shrink-0 p-1.5 rounded-full bg-red-600 text-white";
+                        feedbackIconContainer.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>`;
+                    }
+                } else {
+                    feedbackPanel.classList.add('hidden');
+                }
+            } else {
+                document.getElementById('feedback-panel').classList.add('hidden');
+            }
+
+            // Update Fact box text
+            document.getElementById('fact-text').innerText = didacticFacts[currentIdx % didacticFacts.length];
+        }
+
+        function renderNavigationGrid() {
+            const grid = document.getElementById('nav-grid');
+            grid.innerHTML = '';
+
+            questionBank.forEach((q, idx) => {
+                const box = document.createElement('button');
+                box.type = "button";
+                box.onclick = () => jumpToQuestion(idx);
+                box.innerText = idx + 1;
+
+                let baseStyle = "h-10 text-xs font-bold rounded-xl flex items-center justify-center transition-all duration-150 relative ";
+
+                const isCurrent = idx === appState.currentQuestionIndex;
+                const isAnswered = appState.userAnswers[idx] !== null;
+                const isMarked = appState.markedForReview[idx];
+
+                if (isCurrent) {
+                    baseStyle += "border-2 border-brand-600 text-brand-700 bg-brand-50/80 ring-2 ring-brand-400/30 ";
+                } else if (isMarked) {
+                    baseStyle += "border-2 border-amber-400 bg-amber-50 text-amber-700 ";
+                } else if (isAnswered) {
+                    baseStyle += "bg-blue-100/70 border border-blue-200 text-brand-800 ";
+                } else {
+                    baseStyle += "bg-slate-50 border border-slate-200 text-slate-600 hover:bg-slate-100 ";
+                }
+
+                // Add small bookmark pill badge on corner if marked
+                if (isMarked && !isCurrent) {
+                    const markBadge = document.createElement('span');
+                    markBadge.className = "absolute top-0 right-0 w-2.5 h-2.5 bg-amber-500 rounded-full border border-white transform translate-x-0.5 -translate-y-0.5";
+                    box.appendChild(markBadge);
+                }
+
+                box.className = baseStyle;
+                grid.appendChild(box);
+            });
+        }
+
+        // QUIZ MANIPULATION UTILITIES
+        function selectOption(index) {
+            const currentIdx = appState.currentQuestionIndex;
+            if (appState.mode === 'practica' && appState.confirmedAnswers[currentIdx]) return; // locked after check
+
+            appState.userAnswers[currentIdx] = index;
+            renderQuestion();
+            renderNavigationGrid();
+            updateStats();
+        }
+
+        function checkAnswerPractice() {
+            const currentIdx = appState.currentQuestionIndex;
+            if (appState.userAnswers[currentIdx] === null) return;
+
+            appState.confirmedAnswers[currentIdx] = true;
+            renderQuestion();
+            renderNavigationGrid();
+        }
+
+        function jumpToQuestion(index) {
+            appState.currentQuestionIndex = index;
+            renderQuestion();
+            renderNavigationGrid();
+        }
+
+        function nextQuestion() {
+            if (appState.currentQuestionIndex < questionBank.length - 1) {
+                appState.currentQuestionIndex++;
+                renderQuestion();
+                renderNavigationGrid();
+            } else {
+                confirmFinish();
+            }
+        }
+
+        function prevQuestion() {
+            if (appState.currentQuestionIndex > 0) {
+                appState.currentQuestionIndex--;
+                renderQuestion();
+                renderNavigationGrid();
+            }
+        }
+
+        function toggleMarkForReview() {
+            const currentIdx = appState.currentQuestionIndex;
+            appState.markedForReview[currentIdx] = !appState.markedForReview[currentIdx];
+            renderQuestion();
+            renderNavigationGrid();
+            updateStats();
+        }
+
+        function updateStats() {
+            let answeredCount = 0;
+            let markedCount = 0;
+
+            appState.userAnswers.forEach((ans) => { if (ans !== null) answeredCount++; });
+            appState.markedForReview.forEach((m) => { if (m) markedCount++; });
+
+            document.getElementById('stat-answered').innerText = `${answeredCount}/${questionBank.length}`;
+            document.getElementById('stat-marked').innerText = markedCount;
+        }
+
+        // CUSTOM DIALOG & TERMINATION WORKFLOW
+        function confirmFinish() {
+            const answeredCount = appState.userAnswers.filter(ans => ans !== null).length;
+            const unanswered = questionBank.length - answeredCount;
+
+            let msg = "¿Estás seguro de que quieres finalizar el simulador de examen en este momento?";
+            if (unanswered > 0) {
+                msg += ` Te faltan ${unanswered} preguntas por responder.`;
+            }
+
+            appState.modalAction = () => finishQuiz();
+            openModal("¿Finalizar y Calificar?", msg);
+        }
+
+        function openModal(title, message) {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-message').innerText = message;
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+            appState.modalAction = null;
+        }
+
+        function executeModalAction() {
+            if (appState.modalAction) {
+                appState.modalAction();
+            }
+            closeModal();
+        }
+
+        // EVALUATION AND SCORE RESULTS ENGINE
+        function finishQuiz(autoSubmit = false) {
+            if (appState.timerInterval) clearInterval(appState.timerInterval);
+            appState.isFinished = true;
+
+            // Hide normal simulation workspace, show report card view
+            document.getElementById('app-view').classList.add('hidden');
+            document.getElementById('results-view').classList.remove('hidden');
+
+            let correctCount = 0;
+            let incorrectCount = 0;
+            let unansweredCount = 0;
+
+            appState.userAnswers.forEach((ans, idx) => {
+                if (ans === null) {
+                    unansweredCount++;
+                } else if (ans === questionBank[idx].correctIndex) {
+                    correctCount++;
+                } else {
+                    incorrectCount++;
+                }
+            });
+
+            const rawScore = correctCount;
+            const percentage = Math.round((correctCount / questionBank.length) * 100);
+            const isPassed = percentage >= 70;
+
+            // Update general details
+            document.getElementById('results-title').innerText = `¡Buen trabajo, ${appState.userName}!`;
+            document.getElementById('results-mode').innerText = appState.mode === 'practica' ? 'Modo Práctica' : 'Modo Simulacro';
+
+            // Format elapsed time if simulacro
+            if (appState.mode === 'simulacro') {
+                const totalTimeSeconds = (40 * 60) - appState.timeLeft;
+                const minutes = Math.floor(totalTimeSeconds / 60);
+                const seconds = totalTimeSeconds % 60;
+                document.getElementById('results-time-spent').innerText = `Tiempo empleado: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')} min`;
+                document.getElementById('results-time-spent').classList.remove('hidden');
+            } else {
+                document.getElementById('results-time-spent').classList.add('hidden');
+            }
+
+            // Style Achievement Badge
+            const badge = document.getElementById('results-badge');
+            if (isPassed) {
+                badge.innerText = "APROBADO";
+                badge.className = "inline-flex px-4 py-1.5 text-xs font-black uppercase rounded-full tracking-widest shadow-md bg-emerald-100 text-emerald-800 border border-emerald-200";
+            } else {
+                badge.innerText = "REPROBADO";
+                badge.className = "inline-flex px-4 py-1.5 text-xs font-black uppercase rounded-full tracking-widest shadow-md bg-red-100 text-red-800 border border-red-200";
+            }
+
+            // Radial Gauge animation
+            document.getElementById('gauge-percentage').innerText = `${percentage}%`;
+            document.getElementById('gauge-score-details').innerText = `${correctCount}/${questionBank.length} pts`;
+
+            // stroke-dasharray is 264 (2 * PI * r)
+            const strokeDashOffset = 264 - (264 * percentage) / 100;
+            const gaugeBar = document.getElementById('gauge-bar');
+            if (isPassed) {
+                gaugeBar.className.baseVal = "text-emerald-500 transition-all duration-1000 ease-out";
+            } else {
+                gaugeBar.className.baseVal = "text-red-500 transition-all duration-1000 ease-out";
+            }
+            setTimeout(() => {
+                gaugeBar.style.strokeDashoffset = strokeDashOffset;
+            }, 300);
+
+            // Populate Score Grid
+            document.getElementById('results-correct').innerText = correctCount;
+            document.getElementById('results-incorrect').innerText = incorrectCount;
+            document.getElementById('results-unanswered').innerText = unansweredCount;
+            document.getElementById('results-efficiency').innerText = `${percentage}%`;
+
+            // Build Detailed Review list
+            const sheetList = document.getElementById('results-sheet-list');
+            sheetList.innerHTML = '';
+
+            questionBank.forEach((q, idx) => {
+                const userAns = appState.userAnswers[idx];
+                const isCorrect = userAns === q.correctIndex;
+
+                const card = document.createElement('div');
+                card.className = `p-5 rounded-2xl border bg-white shadow-sm flex flex-col space-y-3 transition-all duration-200 hover:shadow-md ${isCorrect ? 'border-emerald-100' : (userAns === null ? 'border-slate-200' : 'border-red-100')}`;
+
+                let statusBadge = '';
+                if (isCorrect) {
+                    statusBadge = `<span class="px-2.5 py-0.5 text-[10px] font-bold rounded-md bg-emerald-100 text-emerald-800 uppercase tracking-wider flex items-center space-x-1 self-start"><i class="fa-solid fa-circle-check"></i><span>Correcto</span></span>`;
+                } else if (userAns === null) {
+                    statusBadge = `<span class="px-2.5 py-0.5 text-[10px] font-bold rounded-md bg-slate-100 text-slate-700 uppercase tracking-wider flex items-center space-x-1 self-start"><i class="fa-solid fa-circle-minus"></i><span>Sin Responder</span></span>`;
+                } else {
+                    statusBadge = `<span class="px-2.5 py-0.5 text-[10px] font-bold rounded-md bg-red-100 text-red-800 uppercase tracking-wider flex items-center space-x-1 self-start"><i class="fa-solid fa-circle-xmark"></i><span>Incorrecto</span></span>`;
+                }
+
+                const userAnsStr = userAns !== null ? q.options[userAns] : 'No respondida';
+                const correctAnsStr = q.options[q.correctIndex];
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs text-slate-400 font-bold uppercase tracking-wider">Pregunta ${idx + 1}</span>
+                        ${statusBadge}
+                    </div>
+                    <h4 class="text-sm font-bold text-slate-800 leading-relaxed">${q.question}</h4>
+                    <div class="space-y-1.5 pt-1.5 border-t border-slate-100 text-xs font-medium">
+                        <p class="text-slate-600 flex items-start gap-1"><span class="font-extrabold text-slate-700 flex-shrink-0">Tu respuesta:</span> <span class="${isCorrect ? 'text-emerald-700 font-semibold' : 'text-slate-500'}">${userAnsStr}</span></p>
+                        ${!isCorrect ? `<p class="text-slate-600 flex items-start gap-1"><span class="font-extrabold text-emerald-700 flex-shrink-0">Respuesta correcta:</span> <span class="text-emerald-800 font-semibold">${correctAnsStr}</span></p>` : ''}
+                    </div>
+                    <div class="mt-3 p-3.5 bg-slate-50 border border-slate-100 rounded-xl text-xs leading-relaxed text-slate-500">
+                        <strong class="text-slate-600 block mb-1 uppercase tracking-wider font-extrabold text-[10px]"><i class="fa-solid fa-gavel text-slate-400 mr-1"></i>Fundamentación Jurídica (Artículos):</strong>
+                        ${q.explanation}
+                    </div>
+                `;
+                sheetList.appendChild(card);
+            });
+        }
+
+        function showAnalysisReport() {
+            const reportEl = document.getElementById('analysis-report-container');
+            reportEl.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // LIFE-CYCLE SYSTEM RESET
+        function restartApp() {
+            if (appState.timerInterval) clearInterval(appState.timerInterval);
+
+            appState = {
+                currentQuestionIndex: 0,
+                userAnswers: Array(questionBank.length).fill(null),
+                markedForReview: Array(questionBank.length).fill(false),
+                confirmedAnswers: Array(questionBank.length).fill(false),
+                mode: 'practica',
+                userName: '',
+                timeLeft: 40 * 60,
+                timerInterval: null,
+                isFinished: false,
+                modalAction: null
+            };
+
+            // Switch views
+            document.getElementById('results-view').classList.add('hidden');
+            document.getElementById('app-view').classList.add('hidden');
+            document.getElementById('welcome-view').classList.remove('hidden');
+
+            // Reset welcomes select view UI state
+            selectMode('practica');
+            document.getElementById('username').value = '';
+            document.getElementById('gauge-bar').style.strokeDashoffset = '264';
+        }
+    </script>
+<script src="protect.js"></script>
+</body>
+
+</html>

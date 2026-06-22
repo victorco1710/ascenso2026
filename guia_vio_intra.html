@@ -1,0 +1,1324 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador Interactivo - Examen de Ascenso de Categoría</title>
+    <style>
+        :root {
+            --primary-dark: #0f2027;
+            --primary-mid: #203a43;
+            --primary-light: #2c5364;
+            --accent: #007bff;
+            --accent-hover: #0056b3;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-main: #333333;
+            --text-muted: #6c757d;
+            --border-color: #e9ecef;
+            --shadow-soft: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.12);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Utilidades */
+        .hidden {
+            display: none !important;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-1 {
+            margin-top: 1rem;
+        }
+
+        .mt-2 {
+            margin-top: 2rem;
+        }
+
+        .mb-1 {
+            margin-bottom: 1rem;
+        }
+
+        .mb-2 {
+            margin-bottom: 2rem;
+        }
+
+        /* Encabezado Principal */
+        .top-header {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary-mid), var(--primary-light));
+            color: white;
+            padding: 2rem 1rem;
+            position: relative;
+            text-align: center;
+        }
+
+        .top-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.5px;
+        }
+
+        .top-header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .btn-inicio {
+            position: absolute;
+            top: 1.5rem;
+            right: 2rem;
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+            text-decoration: none;
+            padding: 0.6rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            transition: var(--transition);
+        }
+
+        .btn-inicio:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Sticky Navbar */
+        .sticky-nav {
+            position: sticky;
+            top: 0;
+            background: var(--card-bg);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .nav-stats {
+            display: flex;
+            gap: 2rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .nav-mode-badge {
+            background: var(--primary-light);
+            color: white;
+            padding: 0.3rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .timer {
+            color: var(--danger);
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Contenedor Principal */
+        .main-container {
+            flex: 1;
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            width: 100%;
+        }
+
+        /* Vistas */
+        #home-view,
+        #quiz-view,
+        #result-view {
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Pantalla de Inicio (Selección de Modo) */
+        .mode-selection {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .mode-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 2.5rem 2rem;
+            text-align: center;
+            box-shadow: var(--shadow-soft);
+            cursor: pointer;
+            transition: var(--transition);
+            border: 2px solid transparent;
+        }
+
+        .mode-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--accent);
+        }
+
+        .mode-card h2 {
+            color: var(--primary-mid);
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .mode-card p {
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .btn-start {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-start:hover {
+            background: var(--accent-hover);
+        }
+
+        /* Layout del Quiz */
+        .quiz-layout {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 2rem;
+        }
+
+        @media (max-width: 800px) {
+            .quiz-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Tarjeta de Pregunta */
+        .question-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 2.5rem;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--primary-dark);
+            margin-bottom: 2rem;
+            line-height: 1.5;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 1.05rem;
+            background: #fdfdfd;
+        }
+
+        .option-label:hover {
+            background: #f8f9fa;
+            border-color: #b8daff;
+        }
+
+        .option-label input[type="radio"] {
+            margin-right: 1rem;
+            transform: scale(1.2);
+            accent-color: var(--accent);
+        }
+
+        .option-label.selected {
+            border-color: var(--accent);
+            background: #f0f7ff;
+        }
+
+        .option-label.correct {
+            border-color: var(--success);
+            background: #e8f5e9;
+        }
+
+        .option-label.incorrect {
+            border-color: var(--danger);
+            background: #ffebee;
+        }
+
+        /* Panel de Control Lateral */
+        .sidebar-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-soft);
+            align-self: start;
+        }
+
+        .sidebar-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--primary-mid);
+            text-align: center;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 0.5rem;
+        }
+
+        .grid-questions {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.5rem;
+        }
+
+        .q-btn {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .q-btn:hover {
+            background: #e9ecef;
+        }
+
+        .q-btn.active {
+            border: 2px solid var(--accent);
+            background: #f0f7ff;
+        }
+
+        .q-btn.answered {
+            background: var(--primary-light);
+            color: white;
+            border-color: var(--primary-light);
+        }
+
+        .q-btn.marked {
+            border-color: var(--warning);
+            background: #fff8e1;
+            position: relative;
+        }
+
+        .q-btn.marked::after {
+            content: '★';
+            position: absolute;
+            top: -4px;
+            right: -2px;
+            color: var(--warning);
+            font-size: 12px;
+        }
+
+        /* Acciones de Pregunta */
+        .quiz-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 2rem;
+            border-top: 2px solid var(--border-color);
+            padding-top: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .action-btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-outline:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-warning-outline {
+            background: transparent;
+            border: 2px solid var(--warning);
+            color: #d39e00;
+        }
+
+        .btn-warning-outline:hover {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        /* Panel de Retroalimentación */
+        .feedback-panel {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            border-radius: 8px;
+            background: #e9f5ff;
+            border-left: 5px solid var(--accent);
+            display: none;
+        }
+
+        .feedback-panel.show {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .feedback-title {
+            font-weight: bold;
+            color: var(--primary-dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .feedback-text {
+            color: var(--text-main);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* Pantalla de Resultados */
+        .results-header {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 3rem 2rem;
+            text-align: center;
+            box-shadow: var(--shadow-soft);
+            margin-bottom: 2rem;
+        }
+
+        .circular-chart {
+            display: block;
+            margin: 0 auto 1.5rem;
+            max-width: 200px;
+            max-height: 200px;
+        }
+
+        .circle-bg {
+            fill: none;
+            stroke: #eee;
+            stroke-width: 3.8;
+        }
+
+        .circle {
+            fill: none;
+            stroke-width: 3.8;
+            stroke-linecap: round;
+            animation: progress 1.5s ease-out forwards;
+        }
+
+        @keyframes progress {
+            0% {
+                stroke-dasharray: 0 100;
+            }
+        }
+
+        .percentage {
+            fill: var(--primary-dark);
+            font-family: sans-serif;
+            font-size: 0.5em;
+            text-anchor: middle;
+            font-weight: bold;
+        }
+
+        .result-status {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .status-passed {
+            color: var(--success);
+        }
+
+        .status-failed {
+            color: var(--danger);
+        }
+
+        /* Detalles del Reporte */
+        .report-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: var(--shadow-soft);
+            margin-bottom: 1.5rem;
+            border-left: 5px solid;
+        }
+
+        .report-card.report-correct {
+            border-left-color: var(--success);
+        }
+
+        .report-card.report-incorrect {
+            border-left-color: var(--danger);
+        }
+
+        .report-q-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .report-answer {
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .report-explanation {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: #555;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Footer */
+        footer {
+            background: var(--primary-dark);
+            color: rgba(255, 255, 255, 0.7);
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: auto;
+            font-size: 0.9rem;
+        }
+
+        /* ProgressBar */
+        .progress-container {
+            width: 100%;
+            height: 6px;
+            background: #e9ecef;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--success);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Encabezado -->
+    <header class="top-header">
+        <a href="index.html" class="btn-inicio">INICIO</a>
+        <h1>Simulador Interactivo de Examen de Ascenso</h1>
+        <p>Base legal: Guía para la Identificación y Denuncia de la Violencia Intrafamiliar en el Ámbito Educativo</p>
+    </header>
+
+    <!-- Barra de Navegación Sticky (Oculta en Inicio) -->
+    <nav class="sticky-nav hidden" id="sticky-nav">
+        <div class="nav-mode-badge" id="nav-mode-display">Modo Simulacro</div>
+        <div class="nav-stats">
+            <span id="nav-counter">Pregunta 1 de 25</span>
+            <span class="timer hidden" id="nav-timer">⏱ 25:00</span>
+        </div>
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+    </nav>
+
+    <!-- Contenedor Principal -->
+    <main class="main-container">
+
+        <!-- VISTA DE INICIO: Selección de Modos -->
+        <section id="home-view">
+            <div class="text-center">
+                <h2 style="color: var(--primary-mid); font-size: 2rem; margin-bottom: 1rem;">Bienvenido/a al Simulador
+                </h2>
+                <p style="color: var(--text-muted); font-size: 1.1rem; max-width: 800px; margin: 0 auto;">
+                    Pon a prueba tus conocimientos sobre normativas y protocolos de intervención en el ámbito educativo.
+                    Selecciona el modo que mejor se adapte a tus necesidades de estudio.
+                </p>
+            </div>
+
+            <div class="mode-selection">
+                <!-- Modo Práctica -->
+                <div class="mode-card" onclick="startQuiz('practica')">
+                    <h2>Modo Práctica</h2>
+                    <p>Ideal para estudiar. Obtendrás retroalimentación inmediata, explicaciones técnicas y fundamentos
+                        jurídicos al instante después de cada pregunta. Sin límite de tiempo.</p>
+                    <button class="btn-start">Iniciar Práctica</button>
+                </div>
+
+                <!-- Modo Simulacro -->
+                <div class="mode-card" onclick="startQuiz('simulacro')">
+                    <h2>Modo Simulacro</h2>
+                    <p>Evalúa tus conocimientos formalmente. Trabajarás contrarreloj (25 minutos), no verás las
+                        respuestas correctas hasta el final y obtendrás un reporte de evaluación completo.</p>
+                    <button class="btn-start">Iniciar Simulacro</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- VISTA DE QUIZ -->
+        <section id="quiz-view" class="hidden">
+            <div class="quiz-layout">
+
+                <!-- Área de la Pregunta -->
+                <div class="question-area">
+                    <div class="question-card">
+                        <h3 class="question-text" id="question-text">Cargando pregunta...</h3>
+                        <div class="options-container" id="options-container">
+                            <!-- Opciones generadas por JS -->
+                        </div>
+
+                        <!-- Panel de Retroalimentación (Solo Modo Práctica) -->
+                        <div class="feedback-panel" id="feedback-panel">
+                            <div class="feedback-title">Explicación Técnica:</div>
+                            <div class="feedback-text" id="feedback-text"></div>
+                        </div>
+
+                        <!-- Botones de Acción -->
+                        <div class="quiz-actions">
+                            <div>
+                                <button class="action-btn btn-outline" id="btn-prev" onclick="prevQuestion()">⮜
+                                    Anterior</button>
+                            </div>
+                            <div style="display: flex; gap: 1rem;">
+                                <button class="action-btn btn-warning-outline" id="btn-mark" onclick="toggleMark()">★
+                                    Marcar</button>
+                                <button class="action-btn btn-primary hidden" id="btn-check"
+                                    onclick="checkAnswer()">Comprobar Respuesta</button>
+                                <button class="action-btn btn-outline" id="btn-next" onclick="nextQuestion()">Siguiente
+                                    ⮞</button>
+                                <button class="action-btn btn-success hidden" id="btn-finish"
+                                    onclick="finishQuiz()">Finalizar Examen</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Panel Lateral (Navegación de Preguntas) -->
+                <div class="sidebar-card">
+                    <div class="sidebar-title">Panel de Preguntas</div>
+                    <div class="grid-questions" id="grid-questions">
+                        <!-- Botones 1-25 generados por JS -->
+                    </div>
+                    <div style="margin-top: 1.5rem; font-size: 0.85rem; color: var(--text-muted);">
+                        <div style="display: flex; align-items: center; gap: 5px; margin-bottom: 5px;">
+                            <div
+                                style="width: 15px; height: 15px; background: var(--primary-light); border-radius: 3px;">
+                            </div> Respondida
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 5px; margin-bottom: 5px;">
+                            <div
+                                style="width: 15px; height: 15px; border: 2px solid var(--accent); background:#f0f7ff; border-radius: 3px;">
+                            </div> Actual
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 5px;">
+                            <div
+                                style="width: 15px; height: 15px; background: #fff8e1; border: 1px solid var(--warning); border-radius: 3px;">
+                            </div> Marcada p/ revisión
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- VISTA DE RESULTADOS -->
+        <section id="result-view" class="hidden">
+            <div class="results-header">
+                <h2 style="color: var(--primary-dark); margin-bottom: 1.5rem;">Reporte de Evaluación</h2>
+
+                <svg viewBox="0 0 36 36" class="circular-chart">
+                    <path class="circle-bg" d="M18 2.0845
+                        a 15.9155 15.9155 0 0 1 0 31.831
+                        a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    <path class="circle" id="result-circle" stroke-dasharray="0, 100" stroke="#28a745" d="M18 2.0845
+                        a 15.9155 15.9155 0 0 1 0 31.831
+                        a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    <text x="18" y="20.35" class="percentage" id="result-percentage">0%</text>
+                </svg>
+
+                <div class="result-status" id="result-status-text">Aprobado</div>
+                <p id="result-score-text" style="font-size: 1.2rem; color: var(--text-muted);">Has respondido
+                    correctamente X de 25 preguntas.</p>
+
+                <button class="action-btn btn-primary text-center" style="margin: 2rem auto 0;"
+                    onclick="location.reload()">Volver al Inicio</button>
+            </div>
+
+            <div id="detailed-report">
+                <h3 style="margin-bottom: 1.5rem; color: var(--primary-mid);">Revisión Detallada</h3>
+                <!-- Reportes generados por JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        Créditos: Camino hacia la excelencia-67366949
+    </footer>
+
+    <!-- Lógica JavaScript -->
+    <script>
+        // --- BASE DE DATOS DE PREGUNTAS (Extraídas estrictamente del PDF proporcionado) ---
+        const dbPreguntas = [
+            {
+                text: "Según el Comité de los Derechos del Niño (Observación 13), al reconocer que la mayor parte de los actos de violencia se produce en el ámbito familiar, ¿qué recomienda adoptar?",
+                options: [
+                    "Sanciones penales inmediatas sin investigación previa para padres infractores.",
+                    "Medidas de intervención y apoyo cuando los niños sean víctimas de dificultades y penurias.",
+                    "La separación permanente del menor de su núcleo familiar extenso.",
+                    "Programas de fortalecimiento financiero exclusivos para las madres."
+                ],
+                correct: 1,
+                explanation: "Fundamento: El Comité de los Derechos del Niño recomienda adoptar medidas de intervención y apoyo cuando los niños sean víctimas de las dificultades y penurias sufridas o generadas en las familias, reconociendo la importancia de la familia en la prevención."
+            },
+            {
+                text: "En el contexto de la Guía, ¿cómo se define específicamente la 'Violencia en el ámbito familiar'?",
+                options: [
+                    "Cualquier altercado aislado entre dos personas ajenas a la vivienda.",
+                    "Maltrato con comportamientos deliberados y recurrentes donde miembros con mayor poder abusan de otros con menor poder.",
+                    "Exclusivamente agresiones físicas cometidas por los progenitores hacia los niños menores de cinco años.",
+                    "El castigo corporal autorizado legalmente por usos y costumbres para instaurar disciplina."
+                ],
+                correct: 1,
+                explanation: "Fundamento: Se define como maltrato entre miembros de la familia con comportamientos deliberados y recurrentes, en los que uno o más componentes con mayor poder abusan de otros con menor poder. Incluye agresión por acción, omisión o supresión."
+            },
+            {
+                text: "De acuerdo con la Ley N° 548, ¿cuándo se considera que existe 'Violencia contra la niñez y adolescencia'?",
+                options: [
+                    "Solo cuando un educador incumple sus funciones dentro del aula escolar.",
+                    "Cuando ocurre en el ámbito comunitario por personas ajenas al menor.",
+                    "Cuando progenitores, encargados de custodia, guardadores o tutores ponen en peligro su integridad física o psicológica.",
+                    "Exclusivamente cuando hay un abandono físico documentado en la vía pública."
+                ],
+                correct: 2,
+                explanation: "Fundamento: Se considera violencia contra la niñez y adolescencia cuando progenitores o encargados de custodia ponen en peligro la integridad física o psicológica, pudiendo generarse por abuso de medios correctivos o trabajo excesivo."
+            },
+            {
+                text: "¿Cuáles son las formas de clasificación de la violencia según el tipo de comportamiento o expresión mencionados en la Guía?",
+                options: [
+                    "Directa, indirecta y sistemática.",
+                    "Acción, omisión y supresión.",
+                    "Física, emocional y económica.",
+                    "Intencional, accidental y negligente."
+                ],
+                correct: 1,
+                explanation: "Fundamento: Según la Guía, la violencia se clasifica según el tipo de comportamiento en: acción, omisión y supresión. Y estas a su vez en física, psicológica, sexual, etc."
+            },
+            {
+                text: "Según la tipología descrita, la actitud de evitar el contacto o cercanía con el estudiante permanente o esporádicamente, minimizando las iniciativas de apego, se constituye en:",
+                options: [
+                    "Violencia física.",
+                    "Explotación laboral.",
+                    "Abandono y rechazo, siendo una forma de violencia psicológica o emocional.",
+                    "Práctica de disciplina pasiva aceptable."
+                ],
+                correct: 2,
+                explanation: "Fundamento: La guía especifica que evitar el contacto, minimizando iniciativas de apego infantil provoca graves trastornos, constituyéndose en abandono y rechazo bajo las formas de violencia psicológica o emocional."
+            },
+            {
+                text: "De la tipología de violencia sexual (Tabla 1), el delito que consiste en lograr relaciones sexuales con otra persona menor de edad (14 a 17 años) a través del engaño y seducción se denomina:",
+                options: [
+                    "Violación.",
+                    "Estupro.",
+                    "Abuso Sexual.",
+                    "Trata y tráfico."
+                ],
+                correct: 1,
+                explanation: "Fundamento: En la Tabla 1 se define 'Estupro' explícitamente como: Consiste en que una persona logra tener relaciones sexuales con otra persona menor de edad (14 a 17 años), a través del engaño y seducción (Pena máxima 6 años)."
+            },
+            {
+                text: "¿Cuál es la principal diferencia jurídica tipificada en el documento entre Violación y Abuso Sexual?",
+                options: [
+                    "El abuso sexual solo se da en instituciones, la violación en el ámbito familiar.",
+                    "El abuso sexual se realiza con actos no constitutivos de penetración o acceso carnal, mientras la violación sí implica penetración.",
+                    "La violación utiliza seducción y engaño, el abuso sexual emplea la fuerza bruta.",
+                    "No existe diferencia, ambos tienen exactamente la misma condena en la Ley 548."
+                ],
+                correct: 1,
+                explanation: "Fundamento: La Tabla 1 señala que el 'Abuso sexual' se da cuando se realizan actos sexuales no constitutivos de penetración o acceso carnal (pena de 6 a 10 años, agravada si es niño/a), diferenciándolo de la violación que implica penetración."
+            },
+            {
+                text: "¿A qué tipo de violencia corresponde la negligencia entendida como la no provisión de estímulos y de condiciones para asistir a la unidad educativa?",
+                options: [
+                    "Violencia por supresión institucional.",
+                    "Violencia psicológica activa.",
+                    "Violencia por omisión y supresión.",
+                    "Violencia comunitaria y laboral."
+                ],
+                correct: 2,
+                explanation: "Fundamento: La guía incluye la negligencia y falta de condiciones para asistir a la escuela dentro del tipo de violencia por omisión y supresión, caracterizada por ser pasiva."
+            },
+            {
+                text: "Identifique una señal o consecuencia de la violencia a CORTO Y MEDIANO PLAZO en el Área Conductual durante la niñez:",
+                options: [
+                    "Conductas regresivas (chuparse el dedo, orinarse en la cama) y autolesivas.",
+                    "Fracaso o abandono escolar definitivo.",
+                    "Falta total de proyecto de vida.",
+                    "Consumo habitual o adicción a sustancias psicoactivas."
+                ],
+                correct: 0,
+                explanation: "Fundamento: La Tabla 2 indica que en la niñez a corto y mediano plazo en el área conductual se presentan conductas regresivas (chuparse el dedo) y conductas autolesivas, además de llanto y retraimiento."
+            },
+            {
+                text: "A nivel cognitivo y a LARGO plazo, ¿qué consecuencia estructural ocasiona la violencia en la niñez?",
+                options: [
+                    "Mejora la flexibilidad cognitiva debido al instinto de supervivencia.",
+                    "Alteraciones en las funciones ejecutivas del cerebro como la memoria, el autocontrol y la flexibilidad cognitiva.",
+                    "Ausencia de deseo sexual precoz.",
+                    "Irritabilidad y hostilidad temporal."
+                ],
+                correct: 1,
+                explanation: "Fundamento: La Tabla 2 de la guía especifica explícitamente en el Área Cognitiva a Largo Plazo (Niñez) las 'Alteraciones en las funciones ejecutivas del cerebro: la memoria, el autocontrol y la flexibilidad cognitiva'."
+            },
+            {
+                text: "Dentro del modelo ecológico de la violencia, el 'déficit en el control de los impulsos' está clasificado en la Guía como un:",
+                options: [
+                    "Factor de riesgo familiar relacional.",
+                    "Factor de riesgo comunitario y social.",
+                    "Factor de riesgo individual relacionado con la etapa de desarrollo.",
+                    "Factor protector de la adolescencia temprana."
+                ],
+                correct: 2,
+                explanation: "Fundamento: Según la Tabla 3, el déficit en el control de los impulsos y rasgos de hiperactividad son 'Factores de riesgo individuales relacionados con su etapa de desarrollo'."
+            },
+            {
+                text: "La 'pérdida de valores éticos en todos los estratos' y las 'normas sociales que toleran la violencia' son factores de riesgo pertenecientes a la categoría:",
+                options: [
+                    "Individual y familiar.",
+                    "Ambiental institucional.",
+                    "Comunitario y Social.",
+                    "Relacional en la escuela."
+                ],
+                correct: 2,
+                explanation: "Fundamento: En la matriz de la Tabla 3, las normas que toleran violencia, la pérdida de valores éticos, la pobreza y marginalidad se ubican bajo los Factores de riesgo Comunitarios y Sociales."
+            },
+            {
+                text: "Según el texto, pedagógica y psicológicamente, ¿por qué el castigo físico o psicológico NO cumple una función formativa?",
+                options: [
+                    "Porque genera obediencia instantánea y elimina el libre albedrío.",
+                    "Porque es un modelo obsoleto que ya no se permite en centros urbanos.",
+                    "Porque no deja que el estudiante controle su comportamiento a partir de sus experiencias ni reflexione sobre las consecuencias, sintiendo que alguien externo toma sus decisiones.",
+                    "Porque causa somatización exclusiva a largo plazo."
+                ],
+                correct: 2,
+                explanation: "Fundamento: El documento argumenta que el castigo no deja que el niño reflexione y comprenda las consecuencias, haciéndole sentir que alguien externo tomará sus decisiones sin darle oportunidad a un crecimiento positivo y autónomo."
+            },
+            {
+                text: "Las maestras y maestros pueden identificar en la unidad educativa conductas indicadoras de violencia. ¿Cuál de las siguientes es un 'signo de comportamiento' asociado a esto?",
+                options: [
+                    "Tener un proyecto de vida estructurado y altamente competitivo.",
+                    "Enuresis y encopresis frecuente.",
+                    "Fantaseo con detalles excesivos (por ejemplo, que lo rescaten, cambiar de familia o desaparecer a la autoridad).",
+                    "Uso de vestimenta adecuada estrictamente para el clima estacional."
+                ],
+                correct: 2,
+                explanation: "Fundamento: En la Tabla 4, los signos de comportamiento incluyen el fantaseo con detalles excesivos (cambiar de familia, ser rescatado), mentiras y sentimientos de culpa."
+            },
+            {
+                text: "Al momento de intentar detectar una situación de violencia o aclarar sospechas con un estudiante, la Guía señala un principio fundamental:",
+                options: [
+                    "Se debe realizar un interrogatorio formal para que declare por escrito.",
+                    "Bajo ningún concepto se deberá interrogar a NNA ni enfrentarlos o exponerlos a su posible agresor.",
+                    "Se debe citar de manera inmediata a la persona agresora para mediar el conflicto pacíficamente.",
+                    "Se deben realizar preguntas con respuestas de 'sí' o 'no' para evitar subjetividades."
+                ],
+                correct: 1,
+                explanation: "Fundamento: La guía establece categóricamente (en texto resaltado) que bajo ningún concepto se debe interrogar, enfrentar o exponer al estudiante a su posible agresor; solo se levanta información mínima para la derivación."
+            },
+            {
+                text: "Si se observan inconsistencias graves entre los relatos de la madre/padre y las lesiones registradas por la maestra, ¿cuál es la recomendación técnica sugerida en el documento?",
+                options: [
+                    "Sancionar a los padres mediante suspensión temporal del estudiante.",
+                    "Obligar al niño a que confiese delante del curso.",
+                    "Considerar una derivación hacia un centro de salud cercano para una revisión física antes de proceder con la denuncia.",
+                    "Cerrar el caso por falta de pruebas irrefutables en el ámbito pedagógico."
+                ],
+                correct: 2,
+                explanation: "Fundamento: La guía instruye que ante estas inconsistencias se considere una derivación al centro de salud para que personal médico verifique si es víctima de violencia y proceder a la denuncia."
+            },
+            {
+                text: "Al definir el Rol del Maestro en la intervención (Tabla 6), si el adulto no siente que cuenta con los elementos requeridos (por experiencia propia no trabajada), debe:",
+                options: [
+                    "Forzarse a investigar por el 'interés superior del niño'.",
+                    "Traspasar el caso a quien pueda atenderlo dentro de la institución o servicios.",
+                    "Ignorar el caso para evitar comprometerse legalmente.",
+                    "Notificar a la familia que él no intervendrá personalmente."
+                ],
+                correct: 1,
+                explanation: "Fundamento: El apartado 'Examinar sus limitaciones' aconseja que si no cuenta con los elementos emocionales o técnicos, lo mejor es traspasar el caso para evitar criterios sesgados que afecten el abordaje."
+            },
+            {
+                text: "Durante el momento de 'Detección' al conversar con la víctima, las orientaciones de la Tabla 5 recomiendan lo que NO se debe hacer. Señale la incorrecta:",
+                options: [
+                    "Ignorar sentimientos o hechos.",
+                    "Contar la historia personal del maestro como ejemplo.",
+                    "Mantener comunicación con un lenguaje que el estudiante pueda entender.",
+                    "Pensar o insinuar que la víctima imaginó la situación."
+                ],
+                correct: 2,
+                explanation: "Fundamento: Mantener comunicación con lenguaje comprensible es algo que SÍ se debe hacer. Las otras opciones son enumeradas estrictamente como acciones que NO se deben hacer."
+            },
+            {
+                text: "En la valoración del nivel de riesgo, se considera RIESGO MEDIO por Maltrato Físico cuando:",
+                options: [
+                    "Es uso frecuente de la fuerza física que ocasiona lesiones sin poner en riesgo la vida y no han requerido atención médica.",
+                    "Existe uso de fuerza física como pauta de crianza que no genera lesiones.",
+                    "El agresor ha amenazado de muerte a la víctima recientemente.",
+                    "Las lesiones requieren atención médica urgente inminente."
+                ],
+                correct: 0,
+                explanation: "Fundamento: La Tabla 7 especifica que el 'Riesgo Medio' en maltrato físico implica uso frecuente que ocasiona lesiones pero NO pone en riesgo la vida ni han requerido atención médica inmediata."
+            },
+            {
+                text: "Ante el conocimiento de un caso catalogado como de Violencia Sexual contra un estudiante, la Guía estipula frente a la mediación que:",
+                options: [
+                    "Se debe mediar si el agresor es el tutor legal primario para evitar la desestructuración familiar.",
+                    "Se puede buscar un arreglo extrajudicial compensatorio avalado por la Defensoría.",
+                    "Nunca existe la opción de mediación con la persona agresora, sin importar quién sea, ni arreglos extrajudiciales.",
+                    "Se someterá a votación en la comisión de convivencia pacífica de la unidad educativa."
+                ],
+                correct: 2,
+                explanation: "Fundamento: En un recuadro de advertencia, el documento afirma que 'nunca existe la opción de mediación... ni posibilidad de llegar a arreglos extrajudiciales' en casos de violencia sexual, debiendo denunciar de inmediato."
+            },
+            {
+                text: "En casos de riesgo alto y medio de violencia intrafamiliar, ¿cuál es el plazo máximo que tiene la autoridad educativa para acudir a las Defensorías de la Niñez y Adolescencia (DNA)?",
+                options: [
+                    "48 horas hábiles.",
+                    "Un plazo máximo de 24 horas de conocido el hecho.",
+                    "Dentro de la misma semana académica.",
+                    "Solo al finalizar el trimestre escolar."
+                ],
+                correct: 1,
+                explanation: "Fundamento: El documento señala explícitamente en el punto de 'Referencia o derivación' que la comunicación a la DNA debe realizarse en un plazo máximo de 24 horas para garantizar la protección."
+            },
+            {
+                text: "¿Qué recurso gratuito y confidencial menciona la guía para apoyar en la orientación a padres y derivación de casos de violencia los siete días de la semana?",
+                options: [
+                    "Línea de Vida Segura 110.",
+                    "Línea gratuita Familia Segura 800113040.",
+                    "Defensor del Pueblo Estudiantil.",
+                    "Centro de Salud Comunitario 164."
+                ],
+                correct: 1,
+                explanation: "Fundamento: El texto y la nota al pie hacen referencia reiterada al servicio gratuito y confidencial 'Familia Segura al 800113040', donde hay apoyo psicoemocional especializado."
+            },
+            {
+                text: "Si los hechos de violencia física y psicológica se enmarcan como 'infracciones', ¿qué ruta del Protocolo de prevención se debe activar tras comunicar a la Defensoría de la Niñez?",
+                options: [
+                    "Ruta 1 del Protocolo de prevención y actuación.",
+                    "Ruta 2 del Protocolo penal.",
+                    "Ruta 3 de intervención comunitaria directa.",
+                    "Ruta 4 de expulsión y transferencia escolar."
+                ],
+                correct: 0,
+                explanation: "Fundamento: El documento indica: 'En los casos de violencia... que se enmarquen en infracciones, se procederá a la comunicación ante la DNA... Se seguirá la ruta 1 del Protocolo'."
+            },
+            {
+                text: "En caso de que una maestra que realiza la denuncia ante la DNA reciba amenazas, la guía establece que ella puede:",
+                options: [
+                    "Retirar la denuncia de inmediato para precautelar su vida.",
+                    "Renunciar a su ítem y ser transferida a otro distrito automáticamente.",
+                    "Presentar otra demanda por intimidación y solicitar medidas de protección para ella y su familia, acudiendo a la Dirección Departamental.",
+                    "Delegar toda responsabilidad al tribunal disciplinario y no presentarse más a la escuela."
+                ],
+                correct: 2,
+                explanation: "Fundamento: La guía precisa que si la maestra o director recibe amenazas 'puede presentar otra demanda por intimidación, lesiones u otras y solicitar medidas de protección... pudiendo recurrir al departamento jurídico de la Dirección Departamental'."
+            },
+            {
+                text: "En el proceso de Contrarreferencia o Seguimiento, ¿cuál es el rol de la maestra o maestro que conoció el caso original?",
+                options: [
+                    "Aislar al estudiante de sus pares para evitar comentarios.",
+                    "Estar atento a la evolución académica, física, emocional y social del estudiante y reportar a la instancia que atiende el caso para asegurar la protección.",
+                    "Intervenir judicialmente actuando como abogado de oficio en el tribunal.",
+                    "Finaliza su responsabilidad el momento en que se ingresa el reporte en la Defensoría."
+                ],
+                correct: 1,
+                explanation: "Fundamento: El acápite 3.4.1 especifica que 'La maestra o maestro... debe estar atento a la evolución académica, física, emocional... dentro y fuera de la unidad educativa y podrá reportar a la instancia...'"
+            }
+        ];
+
+        // --- ESTADO DE LA APLICACIÓN ---
+        let currentMode = ''; // 'practica' o 'simulacro'
+        let currentIndex = 0;
+        let userAnswers = new Array(dbPreguntas.length).fill(null);
+        let markedQuestions = new Set();
+        let checkedQuestions = new Set(); // Para modo práctica
+        let timerInterval = null;
+        let timeRemaining = 25 * 60; // 25 minutos en segundos
+
+        // --- ELEMENTOS DEL DOM ---
+        const homeView = document.getElementById('home-view');
+        const quizView = document.getElementById('quiz-view');
+        const resultView = document.getElementById('result-view');
+        const stickyNav = document.getElementById('sticky-nav');
+
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const gridQuestions = document.getElementById('grid-questions');
+        const feedbackPanel = document.getElementById('feedback-panel');
+        const feedbackText = document.getElementById('feedback-text');
+        const progressBar = document.getElementById('progress-bar');
+
+        const btnPrev = document.getElementById('btn-prev');
+        const btnNext = document.getElementById('btn-next');
+        const btnMark = document.getElementById('btn-mark');
+        const btnCheck = document.getElementById('btn-check');
+        const btnFinish = document.getElementById('btn-finish');
+
+        const navModeDisplay = document.getElementById('nav-mode-display');
+        const navCounter = document.getElementById('nav-counter');
+        const navTimer = document.getElementById('nav-timer');
+
+        // --- INICIALIZACIÓN DE LA VISTA ---
+        function initGrid() {
+            gridQuestions.innerHTML = '';
+            for (let i = 0; i < dbPreguntas.length; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'q-btn';
+                btn.innerText = i + 1;
+                btn.onclick = () => loadQuestion(i);
+                btn.id = `grid-btn-${i}`;
+                gridQuestions.appendChild(btn);
+            }
+        }
+
+        function startQuiz(mode) {
+            currentMode = mode;
+            currentIndex = 0;
+            userAnswers.fill(null);
+            markedQuestions.clear();
+            checkedQuestions.clear();
+
+            homeView.classList.add('hidden');
+            quizView.classList.remove('hidden');
+            stickyNav.classList.remove('hidden');
+
+            navModeDisplay.innerText = mode === 'practica' ? 'Modo Práctica' : 'Modo Simulacro';
+
+            if (mode === 'simulacro') {
+                navTimer.classList.remove('hidden');
+                btnCheck.classList.add('hidden');
+                btnFinish.classList.remove('hidden');
+                startTimer();
+            } else {
+                navTimer.classList.add('hidden');
+                btnCheck.classList.remove('hidden');
+                btnFinish.classList.remove('hidden'); // Siempre poder finalizar
+            }
+
+            initGrid();
+            loadQuestion(0);
+        }
+
+        // --- LÓGICA DE NAVEGACIÓN Y CARGA ---
+        function loadQuestion(index) {
+            currentIndex = index;
+            const q = dbPreguntas[index];
+
+            questionText.innerText = `${index + 1}. ${q.text}`;
+            optionsContainer.innerHTML = '';
+            feedbackPanel.classList.remove('show');
+
+            const isCheckedInPractica = currentMode === 'practica' && checkedQuestions.has(index);
+
+            q.options.forEach((opt, i) => {
+                const lbl = document.createElement('label');
+                lbl.className = 'option-label';
+
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = 'question-option';
+                radio.value = i;
+
+                // Si el usuario ya respondió esto
+                if (userAnswers[index] === i) {
+                    radio.checked = true;
+                    lbl.classList.add('selected');
+                }
+
+                // Aplicar estilos si en modo práctica ya lo comprobó
+                if (isCheckedInPractica) {
+                    radio.disabled = true;
+                    if (i === q.correct) lbl.classList.add('correct');
+                    else if (userAnswers[index] === i && i !== q.correct) lbl.classList.add('incorrect');
+                }
+
+                radio.addEventListener('change', () => selectOption(i));
+
+                lbl.appendChild(radio);
+                lbl.appendChild(document.createTextNode(opt));
+                optionsContainer.appendChild(lbl);
+            });
+
+            // Mostrar el feedback de inmediato si en modo práctica ya fue comprobado
+            if (isCheckedInPractica) {
+                feedbackText.innerText = q.explanation;
+                feedbackPanel.classList.add('show');
+                btnCheck.classList.add('hidden');
+            } else if (currentMode === 'practica') {
+                btnCheck.classList.remove('hidden');
+            }
+
+            updateUI();
+        }
+
+        function selectOption(optIndex) {
+            if (currentMode === 'practica' && checkedQuestions.has(currentIndex)) return; // Bloqueado
+
+            userAnswers[currentIndex] = optIndex;
+
+            // Efecto visual en las opciones
+            document.querySelectorAll('.option-label').forEach((lbl, i) => {
+                if (i === optIndex) lbl.classList.add('selected');
+                else lbl.classList.remove('selected');
+            });
+
+            updateUI();
+        }
+
+        function updateUI() {
+            // Actualizar botones prev/next
+            btnPrev.disabled = currentIndex === 0;
+            btnNext.disabled = currentIndex === dbPreguntas.length - 1;
+
+            // Actualizar status del marcador
+            if (markedQuestions.has(currentIndex)) {
+                btnMark.innerHTML = '★ Desmarcar';
+                btnMark.classList.add('active');
+            } else {
+                btnMark.innerHTML = '☆ Marcar';
+                btnMark.classList.remove('active');
+            }
+
+            // Actualizar grid lateral
+            for (let i = 0; i < dbPreguntas.length; i++) {
+                const btn = document.getElementById(`grid-btn-${i}`);
+                btn.className = 'q-btn'; // reset
+
+                if (userAnswers[i] !== null) btn.classList.add('answered');
+                if (markedQuestions.has(i)) btn.classList.add('marked');
+                if (i === currentIndex) btn.classList.add('active');
+            }
+
+            // Actualizar Nav Stats
+            navCounter.innerText = `Pregunta ${currentIndex + 1} de ${dbPreguntas.length}`;
+            const progress = ((currentIndex + 1) / dbPreguntas.length) * 100;
+            progressBar.style.width = `${progress}%`;
+
+            // Deshabilitar botón comprobar si no hay opción seleccionada
+            if (currentMode === 'practica') {
+                btnCheck.disabled = userAnswers[currentIndex] === null;
+            }
+        }
+
+        // --- BOTONES DE ACCIÓN ---
+        function prevQuestion() {
+            if (currentIndex > 0) loadQuestion(currentIndex - 1);
+        }
+
+        function nextQuestion() {
+            if (currentIndex < dbPreguntas.length - 1) loadQuestion(currentIndex + 1);
+        }
+
+        function toggleMark() {
+            if (markedQuestions.has(currentIndex)) {
+                markedQuestions.delete(currentIndex);
+            } else {
+                markedQuestions.add(currentIndex);
+            }
+            updateUI();
+        }
+
+        function checkAnswer() {
+            if (userAnswers[currentIndex] === null) return;
+
+            checkedQuestions.add(currentIndex);
+            const q = dbPreguntas[currentIndex];
+
+            // Actualizar UI para mostrar correctas e incorrectas
+            const optionsLabels = document.querySelectorAll('.option-label');
+            optionsLabels.forEach((lbl, i) => {
+                lbl.querySelector('input').disabled = true; // Bloquear cambios
+                if (i === q.correct) lbl.classList.add('correct');
+                else if (userAnswers[currentIndex] === i && i !== q.correct) lbl.classList.add('incorrect');
+            });
+
+            feedbackText.innerText = q.explanation;
+            feedbackPanel.classList.add('show');
+            btnCheck.classList.add('hidden');
+        }
+
+        // --- TEMPORIZADOR ---
+        function startTimer() {
+            timeRemaining = 25 * 60;
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                let m = Math.floor(timeRemaining / 60).toString().padStart(2, '0');
+                let s = (timeRemaining % 60).toString().padStart(2, '0');
+                navTimer.innerText = `⏱ ${m}:${s}`;
+
+                if (timeRemaining <= 60) navTimer.style.color = 'darkred';
+
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    finishQuiz(); // Fin del tiempo
+                }
+            }, 1000);
+        }
+
+        // --- FINALIZAR Y RESULTADOS ---
+        function finishQuiz() {
+            const unanswered = userAnswers.filter(ans => ans === null).length;
+            if (unanswered > 0 && timeRemaining > 0) {
+                const conf = confirm(`Aún tienes ${unanswered} preguntas sin responder. ¿Estás seguro de finalizar?`);
+                if (!conf) return;
+            }
+
+            if (timerInterval) clearInterval(timerInterval);
+
+            quizView.classList.add('hidden');
+            stickyNav.classList.add('hidden');
+            resultView.classList.remove('hidden');
+
+            generateReport();
+            window.scrollTo(0, 0);
+        }
+
+        function generateReport() {
+            let correctCount = 0;
+            const reportContainer = document.getElementById('detailed-report');
+            reportContainer.innerHTML = '';
+
+            dbPreguntas.forEach((q, i) => {
+                const usrAns = userAnswers[i];
+                const isCorrect = usrAns === q.correct;
+                if (isCorrect) correctCount++;
+
+                // Construir la tarjeta del reporte
+                const card = document.createElement('div');
+                card.className = `report-card ${isCorrect ? 'report-correct' : 'report-incorrect'}`;
+
+                let answerTextUser = usrAns !== null ? q.options[usrAns] : "No respondida";
+                let colorUser = isCorrect ? "var(--success)" : "var(--danger)";
+
+                card.innerHTML = `
+                    <div class="report-q-title">${i + 1}. ${q.text}</div>
+                    <div class="report-answer"><strong>Tu respuesta:</strong> <span style="color: ${colorUser}">${answerTextUser}</span></div>
+                    ${!isCorrect ? `<div class="report-answer"><strong>Respuesta correcta:</strong> <span style="color: var(--success)">${q.options[q.correct]}</span></div>` : ''}
+                    <div class="report-explanation"><strong>Retroalimentación:</strong><br>${q.explanation}</div>
+                `;
+
+                reportContainer.appendChild(card);
+            });
+
+            // Calculo para el gráfico circular SVG
+            const percentage = Math.round((correctCount / dbPreguntas.length) * 100);
+            document.getElementById('result-percentage').innerText = percentage + '%';
+            document.getElementById('result-score-text').innerText = `Has respondido correctamente ${correctCount} de ${dbPreguntas.length} preguntas.`;
+
+            const statusText = document.getElementById('result-status-text');
+            if (percentage >= 70) {
+                statusText.innerText = "¡Aprobado!";
+                statusText.className = "result-status status-passed";
+                document.getElementById('result-circle').setAttribute('stroke', 'var(--success)');
+            } else {
+                statusText.innerText = "Reprobado";
+                statusText.className = "result-status status-failed";
+                document.getElementById('result-circle').setAttribute('stroke', 'var(--danger)');
+            }
+
+            // Animación del SVG (stroke-dasharray="progress, 100")
+            setTimeout(() => {
+                document.getElementById('result-circle').setAttribute('stroke-dasharray', `${percentage}, 100`);
+            }, 100);
+        }
+
+    </script>
+<script src="protect.js"></script>
+</body>
+
+</html>

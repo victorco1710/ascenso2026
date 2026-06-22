@@ -1,0 +1,1512 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Examen de Ascenso - Neurociencias</title>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --primary-light: #1e3a8a;
+            --secondary: #3b82f6;
+            --secondary-dark: #2563eb;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #334155;
+            --text-light: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --border: #e2e8f0;
+            --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header & Navbar Sticky */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 1.2rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-inicio {
+            background: linear-gradient(135deg, var(--secondary), var(--secondary-dark));
+            color: white;
+            text-decoration: none;
+            padding: 0.6rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-inicio:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            background: linear-gradient(135deg, var(--secondary-dark), var(--primary-light));
+        }
+
+        /* Navbar Inferior (Progreso) */
+        .status-bar {
+            background: white;
+            padding: 0.8rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .progress-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex: 1;
+        }
+
+        .progress-bar-bg {
+            background: var(--border);
+            height: 8px;
+            border-radius: 4px;
+            flex: 1;
+            max-width: 400px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            background: var(--secondary);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .timer-badge {
+            background: var(--primary-light);
+            color: white;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Main Layout */
+        main {
+            flex: 1;
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+            display: flex;
+            gap: 2rem;
+        }
+
+        /* Views */
+        .view {
+            display: none;
+            animation: fadeIn 0.4s ease forwards;
+            width: 100%;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Home View */
+        .home-container {
+            max-width: 800px;
+            margin: 4rem auto;
+            text-align: center;
+        }
+
+        .home-container h1 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            font-size: 2.5rem;
+        }
+
+        .home-container p {
+            color: var(--text-light);
+            font-size: 1.1rem;
+            margin-bottom: 3rem;
+        }
+
+        .mode-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .mode-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 2.5rem 2rem;
+            box-shadow: var(--shadow-md);
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: var(--transition);
+        }
+
+        .mode-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--secondary);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .mode-card h2 {
+            color: var(--primary-light);
+            margin-bottom: 1rem;
+        }
+
+        .mode-card p {
+            font-size: 0.95rem;
+            margin-bottom: 0;
+        }
+
+        /* Quiz Layout */
+        .quiz-layout {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 2rem;
+            width: 100%;
+        }
+
+        @media (max-width: 900px) {
+            .quiz-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .question-panel {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 2.5rem;
+            box-shadow: var(--shadow-md);
+            position: relative;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .chapter-badge {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 0.3rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .mark-review {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            color: var(--warning);
+            font-weight: 600;
+            user-select: none;
+        }
+
+        .mark-review input {
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+        }
+
+        .question-text {
+            font-size: 1.25rem;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+            font-weight: 500;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .option-btn {
+            background: #f8fafc;
+            border: 2px solid var(--border);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            text-align: left;
+            font-size: 1.05rem;
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        .option-btn.selected {
+            border-color: var(--secondary);
+            background: #eff6ff;
+            font-weight: 600;
+        }
+
+        .option-btn.correct {
+            border-color: var(--success);
+            background: #ecfdf5;
+            color: #065f46;
+        }
+
+        .option-btn.wrong {
+            border-color: var(--danger);
+            background: #fef2f2;
+            color: #991b1b;
+        }
+
+        .option-letter {
+            background: white;
+            border: 1px solid var(--border);
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            font-weight: bold;
+            color: var(--text-light);
+        }
+
+        .option-btn.selected .option-letter {
+            background: var(--secondary);
+            color: white;
+            border-color: var(--secondary);
+        }
+
+        .option-btn.correct .option-letter {
+            background: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+
+        .option-btn.wrong .option-letter {
+            background: var(--danger);
+            color: white;
+            border-color: var(--danger);
+        }
+
+        .feedback-panel {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            border-radius: 8px;
+            background: #f8fafc;
+            border-left: 4px solid var(--secondary);
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .feedback-panel h4 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .controls {
+            margin-top: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--border);
+            padding-top: 1.5rem;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            font-size: 1rem;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--border);
+            color: var(--text-main);
+        }
+
+        .btn-outline:hover:not(:disabled) {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        .btn-primary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary-dark);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Sidebar Control Panel */
+        .sidebar {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            height: fit-content;
+            position: sticky;
+            top: 6rem;
+        }
+
+        .sidebar h3 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+            text-align: center;
+        }
+
+        .grid-questions {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .q-dot {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: 2px solid var(--border);
+            background: white;
+            color: var(--text-light);
+            transition: var(--transition);
+        }
+
+        .q-dot:hover {
+            border-color: var(--secondary);
+        }
+
+        .q-dot.answered {
+            background: #e2e8f0;
+            color: var(--text-main);
+            border-color: #cbd5e1;
+        }
+
+        .q-dot.current {
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+            color: var(--secondary);
+        }
+
+        .q-dot.marked {
+            border-color: var(--warning);
+            background: #fffbeb;
+            color: #b45309;
+        }
+
+        .q-dot.correct-res {
+            background: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+
+        .q-dot.wrong-res {
+            background: var(--danger);
+            color: white;
+            border-color: var(--danger);
+        }
+
+        .legend {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+        }
+
+        /* Results View */
+        .results-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            background: var(--card-bg);
+            padding: 3rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .chart-container {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 1.5rem auto;
+            position: relative;
+        }
+
+        .chart-bg {
+            fill: none;
+            stroke: #e2e8f0;
+            stroke-width: 12;
+        }
+
+        .chart-progress {
+            fill: none;
+            stroke-width: 12;
+            stroke-linecap: round;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+            transition: stroke-dashoffset 1.5s ease-out;
+        }
+
+        .chart-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .pass-status {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .status-aprobado {
+            color: var(--success);
+        }
+
+        .status-reprobado {
+            color: var(--danger);
+        }
+
+        .review-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .review-card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 8px;
+            border-left: 5px solid;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .review-card.correct-card {
+            border-left-color: var(--success);
+        }
+
+        .review-card.wrong-card {
+            border-left-color: var(--danger);
+        }
+
+        .review-question {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .review-answers {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+        }
+
+        .user-ans {
+            color: var(--text-light);
+        }
+
+        .correct-ans {
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .wrong-ans {
+            color: var(--danger);
+            font-weight: 600;
+        }
+
+        .review-explanation {
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-top: auto;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="header-title">NeuroEducación | Ascenso</div>
+        <a href="index.html" class="btn-inicio">INICIO</a>
+    </header>
+
+    <div class="status-bar" id="statusBar" style="display: none;">
+        <div class="progress-container">
+            <span style="font-weight:600;" id="qCounterTxt">Pregunta 1 / 60</span>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progressBar"></div>
+            </div>
+        </div>
+        <div class="timer-badge" id="timerBadge" style="display: none;">60:00</div>
+    </div>
+
+    <main>
+        <!-- Home View -->
+        <section id="view-home" class="view active">
+            <div class="home-container">
+                <h1>Simulador de Examen de Ascenso</h1>
+                <p>Basado en la obra "Neurociencias y Neuroaprendizaje". Evalúa tus conocimientos con 60 preguntas de
+                    alta complejidad académica organizadas por capítulos.</p>
+
+                <div class="mode-cards">
+                    <div class="mode-card" onclick="app.start('practice')">
+                        <h2>Modo Práctica</h2>
+                        <p>Avanza a tu propio ritmo. Recibe retroalimentación inmediata y explicaciones técnicas
+                            detalladas por cada pregunta para consolidar tu aprendizaje.</p>
+                    </div>
+                    <div class="mode-card" onclick="app.start('exam')">
+                        <h2>Modo Simulacro</h2>
+                        <p>Condiciones reales de examen. 60 minutos contrarreloj, sistema de marcado para revisión, y
+                            reporte de resultados avanzado al finalizar la prueba.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quiz View -->
+        <section id="view-quiz" class="view">
+            <div class="quiz-layout">
+                <div class="question-panel">
+                    <div class="question-header">
+                        <span class="chapter-badge" id="chapterBadge">Capítulo 1</span>
+                        <label class="mark-review" id="markReviewContainer">
+                            <input type="checkbox" id="markReviewCb" onchange="app.toggleMark()">
+                            Marcar para revisión
+                        </label>
+                    </div>
+
+                    <div class="question-text" id="questionText">
+                        Cargando pregunta...
+                    </div>
+
+                    <div class="options-grid" id="optionsGrid">
+                        <!-- Opciones dinámicas -->
+                    </div>
+
+                    <div class="feedback-panel" id="feedbackPanel">
+                        <h4>Fundamento Técnico</h4>
+                        <p id="feedbackText"></p>
+                    </div>
+
+                    <div class="controls">
+                        <button class="btn btn-outline" id="btnPrev" onclick="app.prev()">Anterior</button>
+                        <button class="btn btn-primary" id="btnCheck" style="display:none;"
+                            onclick="app.checkAnswer()">Comprobar Respuesta</button>
+                        <button class="btn btn-primary" id="btnNext" onclick="app.next()">Siguiente</button>
+                        <button class="btn btn-primary" id="btnFinish" style="display:none; background: var(--success);"
+                            onclick="app.finish()">Finalizar Examen</button>
+                    </div>
+                </div>
+
+                <div class="sidebar">
+                    <h3>Panel de Navegación</h3>
+                    <div class="grid-questions" id="gridQuestions">
+                        <!-- Navegación dinámica -->
+                    </div>
+                    <div class="legend">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: white; border: 1px solid var(--border);"></div>
+                            Sin responder
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #e2e8f0;"></div> Respondida
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #fffbeb; border: 1px solid var(--warning);">
+                            </div> En revisión
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: var(--secondary);"></div> Actual
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results View -->
+        <section id="view-results" class="view">
+            <div class="results-header">
+                <h2 style="margin-bottom: 2rem; color: var(--primary);">Reporte Avanzado de Resultados</h2>
+
+                <div class="chart-container">
+                    <svg viewBox="0 0 100 100" style="width: 100%; height: 100%;">
+                        <circle class="chart-bg" cx="50" cy="50" r="40"></circle>
+                        <circle class="chart-progress" id="chartProgress" cx="50" cy="50" r="40"
+                            stroke-dasharray="251.2" stroke-dashoffset="251.2"></circle>
+                    </svg>
+                    <div class="chart-text" id="chartScore">0%</div>
+                </div>
+
+                <div class="pass-status" id="passStatusText">Evaluando...</div>
+                <p id="scoreDetails" style="color: var(--text-light); font-size: 1.1rem;"></p>
+            </div>
+
+            <h3 style="margin-bottom: 1.5rem; color: var(--primary);">Revisión Detallada</h3>
+            <div class="review-list" id="reviewList">
+                <!-- Resultados dinámicos -->
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        Créditos: camino hacia la excelencia-67366949
+    </footer>
+
+    <script>
+        // Data Base de 60 preguntas complejas basadas en los 12 capítulos (5 por capítulo).
+        const questionBank = [
+            // Capítulo 1: Cerebro Triuno
+            {
+                chapter: "Capítulo 1: Cerebro triuno",
+                text: "Según el modelo del cerebro triuno de MacLean mencionado en el texto, ¿qué estructura neural es la principal encargada de regular el sentido de 'territorialidad', las jerarquías sociales y la resistencia al cambio?",
+                options: ["El sistema límbico", "La neocorteza", "El cerebro reptiliano", "El hipocampo"],
+                correct: 2,
+                explanation: "El cerebro reptil o reptiliano es la estructura más primitiva, encargada de las funciones vitales automáticas, la homeostasis, el sentido de territorialidad (defensa), las jerarquías sociales y la resistencia al cambio (rituales y hábitos)."
+            },
+            {
+                chapter: "Capítulo 1: Cerebro triuno",
+                text: "¿Cómo se define el concepto de 'retraso genómico' en relación al funcionamiento neurobiológico en la sociedad actual?",
+                options: ["La incapacidad del cerebro racional de procesar las emociones complejas de forma rápida.", "El desfase existente entre nuestro genoma, adaptado al contexto de la sabana, y el mundo artificial creado por el hombre.", "El deterioro progresivo de las sinapsis debido a la falta de estimulación ambiental.", "La evolución tardía del lóbulo prefrontal en comparación con el cerebro emocional adolescente."],
+                correct: 1,
+                explanation: "El retraso genómico ocurre porque conservamos el modelo de cerebro triuno adaptado a la sabana desde el homo sapiens, pero vivimos en un entorno radicalmente diferente y artificial, lo que obliga al cerebro a sobrevivir adaptándose constantemente."
+            },
+            {
+                chapter: "Capítulo 1: Cerebro triuno",
+                text: "El sistema límbico es fundamental para el proceso de aprendizaje. Dentro de este sistema, ¿cuáles son los dos módulos anatómicos más destacados que se asocian directamente con las emociones y los pasos iniciales de la memorización?",
+                options: ["El tálamo y el hipotálamo", "El lóbulo frontal y parietal", "El hipocampo y la amígdala", "El cerebelo y el bulbo raquídeo"],
+                correct: 2,
+                explanation: "En el sistema límbico (cerebro emocional), los dos módulos críticos mencionados para el procesamiento de las emociones y la formación inicial de la memoria son el hipocampo y la amígdala cerebral."
+            },
+            {
+                chapter: "Capítulo 1: Cerebro triuno",
+                text: "De acuerdo con el texto, ¿cuál es la diferencia conceptual entre el 'proceso neurofisiológico' y el 'proceso cognitivo' durante la adquisición de un nuevo aprendizaje?",
+                options: ["El neurofisiológico involucra solo al cerebro reptil, mientras el cognitivo usa el neocórtex.", "El neurofisiológico es innato, mientras el cognitivo es adquirido por condicionamiento.", "El neurofisiológico implica la creación o recreación de redes neuronales, mientras que el cognitivo implica crear o recrear patrones mentales.", "No existe diferencia; ambos términos son sinónimos neurocientíficos de la plasticidad sináptica."],
+                correct: 2,
+                explanation: "El texto especifica que el proceso neurofisiológico se refiere a la formación material de redes neuronales (sinapsis), mientras que el proceso cognitivo se refiere a la estructuración de la información o patrones mentales."
+            },
+            {
+                chapter: "Capítulo 1: Cerebro triuno",
+                text: "La plasticidad cerebral se ve influenciada por diversos factores. ¿Cuál de los siguientes grupos representa exclusivamente factores que DIFICULTAN o afectan negativamente la neuroplasticidad?",
+                options: ["Interacción social, educación cerebro-compatible y buen descanso.", "Mala nutrición, pocas horas de sueño, hábitos tóxicos y educación deficiente.", "Actividad física intensa, estrés agudo breve y neurogénesis.", "Consolidación de memoria, poda sináptica y repetición espaciada."],
+                correct: 1,
+                explanation: "El texto detalla explícitamente que la mala nutrición, educación deficiente, poca actividad física, poca interacción social, pocas horas de sueño y los hábitos tóxicos son factores que dificultan la neuroplasticidad."
+            },
+            // Capítulo 2: Las emociones... están en nuestro cerebro
+            {
+                chapter: "Capítulo 2: Las emociones",
+                text: "Desde una perspectiva neurobiológica, ¿cómo se desencadena primariamente una emoción antes de convertirse en un sentimiento consciente?",
+                options: ["A través de la reflexión analítica en la corteza prefrontal.", "Como un conjunto de respuestas químicas y neuronales automáticas ante un estímulo que altera la homeostasis.", "Mediante la verbalización de una experiencia traumática.", "A través de la activación exclusiva de la corteza motora primaria."],
+                correct: 1,
+                explanation: "Las emociones son respuestas neuroquímicas, fisiológicas y automáticas del organismo ante estímulos relevantes, que buscan restaurar el equilibrio (homeostasis) antes de que el córtex las traduzca en un sentimiento consciente."
+            },
+            {
+                chapter: "Capítulo 2: Las emociones",
+                text: "Según la teoría del Marcador Somático propuesta por António Damasio, ¿qué papel juegan las emociones en la toma de decisiones racionales?",
+                options: ["Las emociones obstaculizan la racionalidad y deben ser suprimidas.", "Las sensaciones fisiológicas asociadas a experiencias previas sesgan y guían de forma rápida nuestras decisiones actuales.", "El cerebro emocional toma decisiones independientemente de la experiencia corporal.", "Los marcadores somáticos son exclusivos de respuestas de miedo extremo."],
+                correct: 1,
+                explanation: "Damasio postula que el Marcador Somático es una 'etiqueta' fisiológica (sensación corporal) ligada a una emoción que influye drásticamente en la toma de decisiones, haciéndola más rápida y adaptativa."
+            },
+            {
+                chapter: "Capítulo 2: Las emociones",
+                text: "¿A qué se refiere el concepto de 'neurocepción' en el entorno escolar?",
+                options: ["A la capacidad de memorizar datos a través de los sentidos.", "A la evaluación inconsciente e involuntaria que hace el sistema nervioso sobre si el entorno es seguro o amenazante.", "Al proceso de maduración de la mielina en las vías ópticas.", "A la percepción visual de la disposición del mobiliario en el aula."],
+                correct: 1,
+                explanation: "La neurocepción es un término de la Teoría Polivagal (Porges) que describe cómo nuestros circuitos neuronales distinguen si hay peligro o seguridad en el entorno de forma completamente inconsciente."
+            },
+            {
+                chapter: "Capítulo 2: Las emociones",
+                text: "Las emociones básicas o primarias (como miedo, alegría, tristeza, ira, asco y sorpresa) se caracterizan neurobiológicamente por:",
+                options: ["Ser exclusivas de la especie humana y depender del lenguaje cultural.", "Estar mediadas principalmente por la corteza prefrontal dorsolateral.", "Ser universales, innatas, rápidas y compartir patrones de activación neural y facial a nivel transcultural.", "Requerir un análisis consciente prolongado para poder manifestarse fisiológicamente."],
+                correct: 2,
+                explanation: "Las emociones primarias tienen bases neurobiológicas innatas y evolutivas, provocan respuestas faciales universales (Ekman) y se procesan principalmente en circuitos subcorticales de manera muy rápida."
+            },
+            {
+                chapter: "Capítulo 2: Las emociones",
+                text: "Si un alumno experimenta altos niveles de estrés crónico en el aula, ¿qué efecto neuroquímico sostenido interfiere directamente con sus procesos de atención y memoria a largo plazo?",
+                options: ["El aumento sostenido de oxitocina.", "La hipersecreción de cortisol que afecta la función del hipocampo.", "La producción masiva de endorfinas.", "La inhibición total de la noradrenalina cerebral."],
+                correct: 1,
+                explanation: "El estrés crónico mantiene niveles altos de cortisol en el cerebro, lo cual es neurotóxico a largo plazo, reduciendo el volumen y la eficiencia funcional del hipocampo, clave para la memoria y el aprendizaje."
+            },
+            // Capítulo 3: La amígdala cerebral
+            {
+                chapter: "Capítulo 3: La amígdala cerebral",
+                text: "Joseph LeDoux describe dos vías anatómicas de procesamiento del miedo. ¿Cuál es la ruta de la 'vía rápida' (o vía inferior)?",
+                options: ["Estímulo visual -> Tálamo -> Corteza visual -> Amígdala.", "Estímulo sensorial -> Tálamo -> Amígdala.", "Estímulo sensorial -> Hipocampo -> Corteza prefrontal.", "Estímulo visual -> Amígdala -> Córtex motor."],
+                correct: 1,
+                explanation: "La vía rápida de LeDoux va del Tálamo directamente a la Amígdala, permitiendo una respuesta de supervivencia ultrarrápida (milisegundos) antes de que la información sensorial llegue a la corteza para ser analizada."
+            },
+            {
+                chapter: "Capítulo 3: La amígdala cerebral",
+                text: "El fenómeno conocido como 'Secuestro Amigdalar' (Amygdala Hijack) descrito por Goleman se refiere neurofisiológicamente a:",
+                options: ["Una desconexión permanente del sistema límbico debida a un trauma.", "Una respuesta emocional desproporcionada donde la amígdala toma el control y anula temporalmente la capacidad de razonamiento de la corteza prefrontal.", "La sobreestimulación del cerebelo que bloquea la respuesta de huida.", "El aumento de sinapsis lógicas en momentos de pánico extremo."],
+                correct: 1,
+                explanation: "El secuestro amigdalar ocurre cuando una amenaza percibida hace que la amígdala hiperactiva bloquee las funciones ejecutivas del córtex prefrontal, generando reacciones impulsivas y no racionales."
+            },
+            {
+                chapter: "Capítulo 3: La amígdala cerebral",
+                text: "En la interacción entre aprendizaje y memoria emocional, ¿qué tipo de memoria se asocia principal y directamente con la amígdala cerebral?",
+                options: ["Memoria semántica.", "Memoria de trabajo.", "Memoria emocional implícita.", "Memoria procedimental motora."],
+                correct: 2,
+                explanation: "La amígdala está estrechamente ligada al almacenamiento de memorias emocionales implícitas (inconscientes, como condicionamientos de miedo), mientras que el hipocampo se encarga de la memoria explícita del contexto."
+            },
+            {
+                chapter: "Capítulo 3: La amígdala cerebral",
+                text: "Para mitigar la hiperactivación amigdalar en un estudiante en crisis, ¿qué región cerebral debe fortalecer su control inhibitorio 'Top-Down' (de arriba hacia abajo)?",
+                options: ["El tronco encefálico.", "El hipotálamo.", "La corteza prefrontal (CPF).", "El área de Broca."],
+                correct: 2,
+                explanation: "La corteza prefrontal ejerce un control inhibitorio sobre la amígdala (regulación Top-Down), modulando las respuestas emocionales impulsivas mediante el razonamiento y la evaluación cognitiva."
+            },
+            {
+                chapter: "Capítulo 3: La amígdala cerebral",
+                text: "Durante la adolescencia, el comportamiento impulsivo y la intensidad emocional se explican en parte neurobiológicamente por:",
+                options: ["La atrofia de la amígdala respecto a la etapa infantil.", "El desarrollo temprano de la amígdala en contraste con la maduración tardía (hasta los 25 años) de la corteza prefrontal.", "La falta absoluta de mielinización en el sistema límbico.", "El predominio del hemisferio derecho sobre el izquierdo."],
+                correct: 1,
+                explanation: "El cerebro adolescente experimenta un desfase madurativo: los centros emocionales (amígdala, estriado ventral) maduran antes que las regiones reguladoras y planificadoras (corteza prefrontal), propiciando mayor impulsividad."
+            },
+            // Capítulo 4: Neurotransmisores
+            {
+                chapter: "Capítulo 4: Neurotransmisores",
+                text: "En el contexto del neuroaprendizaje escolar, la dopamina juega un rol fundamental al estar directamente implicada en:",
+                options: ["La relajación muscular profunda durante las pausas.", "El sistema de expectativa, la motivación intrínseca y la sensación de recompensa.", "La inducción del sueño profundo en niños.", "El aumento del estrés y la respuesta de congelamiento."],
+                correct: 1,
+                explanation: "La dopamina es el neuromodulador clave del sistema de recompensa del cerebro; se libera ante la expectativa de algo novedoso o gratificante, impulsando la curiosidad y la motivación por aprender."
+            },
+            {
+                chapter: "Capítulo 4: Neurotransmisores",
+                text: "¿Qué neurotransmisor está fuertemente asociado con la regulación del estado de ánimo, el clima emocional del aula, la serenidad y la regulación del sueño?",
+                options: ["Acetilcolina", "Noradrenalina", "Serotonina", "Glutamato"],
+                correct: 2,
+                explanation: "La serotonina modula el estado de ánimo general, reduciendo la irritabilidad y generando una sensación de bienestar y calma, indispensable para un clima áulico receptivo."
+            },
+            {
+                chapter: "Capítulo 4: Neurotransmisores",
+                text: "Para generar un estado de alerta óptimo que permita focalizar la atención sin llegar al pánico, el cerebro equilibra la segregación de:",
+                options: ["Dopamina y GABA.", "Noradrenalina (o norepinefrina) y acetilcolina.", "Serotonina y melatonina.", "Endorfinas y oxitocina."],
+                correct: 1,
+                explanation: "La noradrenalina está asociada al estado de alerta y activación (arousal), mientras que la acetilcolina es fundamental para mantener la atención selectiva y sostenida hacia un foco cognitivo específico."
+            },
+            {
+                chapter: "Capítulo 4: Neurotransmisores",
+                text: "En el vínculo de confianza y apego seguro entre el docente y el estudiante, así como en las dinámicas de trabajo cooperativo, interviene potentemente:",
+                options: ["El glutamato.", "El cortisol.", "La oxitocina.", "La adrenalina."],
+                correct: 2,
+                explanation: "La oxitocina es conocida como la hormona o neurotransmisor del 'apego' social; fomenta la confianza, la empatía y la conexión emocional entre individuos en entornos seguros."
+            },
+            {
+                chapter: "Capítulo 4: Neurotransmisores",
+                text: "El principal neurotransmisor excitatorio del sistema nervioso central, indispensable para que ocurra la potenciación a largo plazo (LTP) y se consolide el aprendizaje es:",
+                options: ["El ácido gamma-aminobutírico (GABA).", "El glutamato.", "La histamina.", "La dopamina inhibitoria."],
+                correct: 1,
+                explanation: "El glutamato es el neurotransmisor excitatorio más abundante y es vital en la plasticidad sináptica (LTP) en el hipocampo, siendo el puente neuroquímico primario para el aprendizaje."
+            },
+            // Capítulo 5: El aprendizaje
+            {
+                chapter: "Capítulo 5: El aprendizaje",
+                text: "El axioma de Hebb (1949), pilar fundamental en la neurociencia del aprendizaje, postula que:",
+                options: ["Las neuronas que disparan juntas, se conectan juntas, fortaleciendo su eficacia sináptica.", "El aprendizaje solo ocurre en los primeros 5 años de vida.", "A mayor mielina, menor plasticidad neuronal.", "El hemisferio derecho es el único responsable del aprendizaje holístico."],
+                correct: 0,
+                explanation: "El principio hebbiano ('Neurons that fire together, wire together') explica cómo la activación simultánea y repetida de neuronas fortalece las conexiones entre ellas, siendo la base fisiológica del aprendizaje."
+            },
+            {
+                chapter: "Capítulo 5: El aprendizaje",
+                text: "¿Qué función cumple el proceso biológico de 'mielinización' en las vías neuronales de un estudiante que practica repetidamente una habilidad?",
+                options: ["Elimina neuronas defectuosas para liberar espacio cognitivo.", "Recubre los axones con una vaina lipídica que aísla y acelera drásticamente la velocidad de transmisión del impulso nervioso.", "Inhibe la liberación de neurotransmisores para evitar la fatiga mental.", "Reorganiza exclusivamente la corteza visual."],
+                correct: 1,
+                explanation: "La mielina actúa como aislante eléctrico en los axones; la práctica recurrente aumenta la mielinización de esos circuitos, haciendo que la habilidad aprendida se vuelva rápida, eficiente y automática."
+            },
+            {
+                chapter: "Capítulo 5: El aprendizaje",
+                text: "El proceso conocido como 'Poda Sináptica' que ocurre de forma masiva en diferentes etapas del desarrollo se define como:",
+                options: ["La muerte celular de neuronas debido a enfermedades neurodegenerativas tempranas.", "El fortalecimiento exclusivo de sinapsis emocionales.", "La eliminación natural y eficiente de conexiones sinápticas débiles o poco utilizadas para optimizar las redes neuronales funcionales.", "El crecimiento descontrolado de dendritas en la pubertad."],
+                correct: 2,
+                explanation: "La poda sináptica es un mecanismo de plasticidad negativa normal y necesario, donde el cerebro desecha sinapsis ('use it or lose it') para optimizar la eficiencia y velocidad de los circuitos más relevantes."
+            },
+            {
+                chapter: "Capítulo 5: El aprendizaje",
+                text: "Desde el neuroconstructivismo, el aprendizaje implica un cambio físico en el cerebro humano. Esto significa que enseñar no es solo transmitir datos, sino:",
+                options: ["Condicionar reflejos musculares exclusivamente.", "Estructurar y modificar permanentemente la arquitectura y conectividad del cerebro del alumno.", "Imprimir información en el hemisferio no dominante.", "Reducir la masa gris para facilitar el pensamiento abstracto."],
+                correct: 1,
+                explanation: "Aprender produce neuroplasticidad; la experiencia y la enseñanza modifican literalmente la estructura física y funcional (conexiones, grosor cortical) del cerebro del estudiante."
+            },
+            {
+                chapter: "Capítulo 5: El aprendizaje",
+                text: "¿Qué demostró el descubrimiento científico sobre la 'Neurogénesis adulta', desafiando viejos paradigmas educativos?",
+                options: ["Que nacemos con una cantidad fija de neuronas que solo mueren con el tiempo.", "Que el cerebro puede generar nuevas neuronas a lo largo de toda la vida, especialmente en el hipocampo, influenciado por el aprendizaje y el ejercicio.", "Que el lóbulo frontal triplica su tamaño a los 40 años.", "Que la neurogénesis solo es posible mediante farmacología extrema."],
+                correct: 1,
+                explanation: "La neurogénesis en el giro dentado del hipocampo adulto demostró que seguimos produciendo nuevas neuronas toda la vida, derribando el mito de que en la adultez el aprendizaje estructural es imposible."
+            },
+            // Capítulo 6: Atención y memoria
+            {
+                chapter: "Capítulo 6: Atención y memoria",
+                text: "En el modelo de Posner y Petersen, la 'Red Atencional Ejecutiva' está radicada principalmente en la corteza prefrontal y el cingulado anterior, y su función en el aula es:",
+                options: ["Mantener el estado de vigilia frente a estímulos repentinos.", "Orientar la mirada hacia un ruido fuerte en el pasillo.", "Regular el control voluntario, resolver conflictos entre estímulos e inhibir distractores.", "Procesar la ubicación espacial y el movimiento periférico."],
+                correct: 2,
+                explanation: "La red de control ejecutivo (Top-Down) es la atención voluntaria y consciente, crucial para ignorar estímulos irrelevantes y focalizarse sostenidamente en una tarea intelectual compleja."
+            },
+            {
+                chapter: "Capítulo 6: Atención y memoria",
+                text: "El SARA (Sistema Activador Reticular Ascendente) actúa en el cerebro del estudiante como:",
+                options: ["Un filtro sensorial en el tronco encefálico que evalúa la novedad y relevancia antes de dejar pasar la información a la corteza.", "Un reservorio a largo plazo para memoria semántica.", "El área exclusiva de producción del lenguaje articulado.", "Un regulador del equilibrio físico periférico."],
+                correct: 0,
+                explanation: "El SARA es el portero de la atención: filtra los millones de estímulos sensoriales e interrumpe procesos si detecta novedad, amenaza o relevancia vital, activando el estado de alerta."
+            },
+            {
+                chapter: "Capítulo 6: Atención y memoria",
+                text: "La 'Memoria de Trabajo' (Working Memory), esencial para el razonamiento matemático y la comprensión lectora, se caracteriza por:",
+                options: ["Ser ilimitada en capacidad y tiempo de retención.", "Almacenar información biográfica de largo plazo.", "Mantener y manipular mentalmente una cantidad limitada de información durante breves periodos (segundos a minutos).", "Estar alojada exclusivamente en el cerebelo."],
+                correct: 2,
+                explanation: "La memoria de trabajo es el 'escritorio mental', un sistema temporal y de capacidad limitada (aprox 4-7 elementos) clave para seguir instrucciones e integrar nueva información."
+            },
+            {
+                chapter: "Capítulo 6: Atención y memoria",
+                text: "En relación a la carga cognitiva, ¿qué debe evitar el docente para no saturar la memoria de trabajo del alumno?",
+                options: ["El uso de apoyos visuales y esquemas gráficos organizadores.", "La presentación estructurada paso a paso.", "La presentación simultánea de múltiples estímulos inconexos, redundantes y exceso de información innecesaria (carga cognitiva extravagante).", "Las pausas cerebrales y fraccionamiento del contenido."],
+                correct: 2,
+                explanation: "La Teoría de la Carga Cognitiva indica que el exceso de información irrelevante o mal estructurada satura la memoria de trabajo, impidiendo que el esquema pase a la memoria a largo plazo."
+            },
+            {
+                chapter: "Capítulo 6: Atención y memoria",
+                text: "¿Por qué el sueño es un imperativo biológico para el aprendizaje según las neurociencias?",
+                options: ["Porque permite que el cuerpo físico repose los músculos motores.", "Porque durante el sueño de ondas lentas y fase REM se produce la reactivación y consolidación sináptica de la memoria explícita adquirida durante el día.", "Porque inactiva completamente el cerebro para enfriarlo.", "Porque durante el sueño se eliminan las emociones negativas permanentemente."],
+                correct: 1,
+                explanation: "El sueño no es pasividad neurológica; es la fase donde el cerebro 'ensaya' activamente las redes formadas en el día, consolida las memorias y limpia toxinas metabólicas."
+            },
+            // Capítulo 7: La inteligencia emocional
+            {
+                chapter: "Capítulo 7: La inteligencia emocional",
+                text: "En el marco de la Inteligencia Emocional propuesta por Salovey y Mayer (1990), ¿cuál de los siguientes es el componente fundamental base del que parten las demás habilidades?",
+                options: ["La simpatía social expansiva.", "La percepción y conciencia emocional (reconocer la propia emoción en el momento en que ocurre).", "El coeficiente intelectual analítico lógico.", "La capacidad de reprimir el miedo sistémico."],
+                correct: 1,
+                explanation: "La autoconciencia emocional es el pilar de la inteligencia emocional; no se puede regular o usar a favor una emoción que no ha sido identificada y reconocida primero en uno mismo."
+            },
+            {
+                chapter: "Capítulo 7: La inteligencia emocional",
+                text: "La 'empatía' desde el punto de vista neurocientífico tiene componentes interconectados, principalmente:",
+                options: ["Empatía visual y empatía auditiva pura.", "Empatía cognitiva (entender la perspectiva del otro) y empatía afectiva/emocional (sentir la resonancia del estado del otro).", "Empatía estructural y empatía sintáctica.", "Empatía somática profunda y empatía superficial cortical."],
+                correct: 1,
+                explanation: "La empatía completa requiere Teoría de la Mente (aspecto cognitivo prefrontal) para entender qué piensa el otro, y resonancia afectiva (sistema límbico/ínsula) para sentir con el otro."
+            },
+            {
+                chapter: "Capítulo 7: La inteligencia emocional",
+                text: "El término 'Alexitimia' hace referencia a una condición psicológica y neurológica caracterizada por:",
+                options: ["Una memoria emocional prodigiosa e imborrable.", "La incapacidad crónica de identificar, describir y expresar verbalmente las propias emociones.", "La excesiva gesticulación emocional facial en situaciones de estrés.", "El trastorno por déficit atencional sin hiperactividad."],
+                correct: 1,
+                explanation: "La alexitimia es literalmente 'sin palabras para la emoción'; quienes la padecen sienten cambios corporales pero no logran traducir esa neurocepción límbica en una etiqueta verbal cortical."
+            },
+            {
+                chapter: "Capítulo 7: La inteligencia emocional",
+                text: "Daniel Goleman describe la 'Autorregulación Emocional' como:",
+                options: ["La habilidad para negar que se siente ira o tristeza frente al grupo.", "El proceso de eliminar las amígdalas en la adultez temprana.", "La capacidad de gestionar los impulsos y estados internos conflictivos de manera adaptativa, sin reprimir sino canalizando la emoción.", "La proyección del estrés propio hacia el comportamiento de los demás."],
+                correct: 2,
+                explanation: "Autorregularse no es represión emocional, es la intervención de las funciones ejecutivas del cerebro para modular la intensidad y duración de una emoción hacia conductas constructivas."
+            },
+            {
+                chapter: "Capítulo 7: La inteligencia emocional",
+                text: "¿Qué estructura cerebral, encargada de la intercepción (percepción del estado interno del cuerpo) y del dolor social, juega un rol crucial en la inteligencia emocional y la empatía?",
+                options: ["La corteza visual primaria.", "El cuerpo calloso.", "La ínsula.", "El cerebelo vermis."],
+                correct: 2,
+                explanation: "La corteza insular (ínsula) conecta el sistema límbico con el neocórtex, integrando las señales viscerales corporales (cómo se siente el cuerpo) para formar la base de la conciencia emocional y la empatía."
+            },
+            // Capítulo 8: La inteligencia emocional en la escuela
+            {
+                chapter: "Capítulo 8: IE en la escuela",
+                text: "El fenómeno de las 'Neuronas Espejo' (Rizzolatti) es fundamental en la escuela porque justifica neurobiológicamente:",
+                options: ["La memorización de las tablas de multiplicar.", "El aprendizaje por imitación, la empatía y cómo los estados emocionales del docente se contagian rápidamente al alumnado.", "La refracción de la luz en la percepción de los colores en el aula.", "La necesidad de espejos físicos en las aulas de nivel inicial."],
+                correct: 1,
+                explanation: "Las neuronas espejo se disparan tanto cuando realizamos una acción/emoción como cuando vemos a otro realizarla, facilitando la empatía, la imitación inconsciente y el contagio emocional del clima áulico."
+            },
+            {
+                chapter: "Capítulo 8: IE en la escuela",
+                text: "El concepto de 'Clima Emocional Resonante' en un grupo escolar se caracteriza principalmente por:",
+                options: ["El silencio estricto e impuesto basado en el temor a una sanción sumativa.", "Una sincronía afectiva positiva, generada por interacciones empáticas que optimizan el estado de los cerebros para el aprendizaje profundo.", "La competencia desmedida por lograr las mejores calificaciones académicas individuales.", "La separación física de los estudiantes basada en sus coeficientes intelectuales."],
+                correct: 1,
+                explanation: "Un clima resonante se da cuando el liderazgo emocional (del docente) y el vínculo grupal generan seguridad psicológica, vibrando en la banda de emociones agradables (serenidad, curiosidad) propicias para aprender."
+            },
+            {
+                chapter: "Capítulo 8: IE en la escuela",
+                text: "Desde la perspectiva de los programas de Aprendizaje Socioemocional (CASEL), ¿por qué es ineficaz intentar enseñar resolución de conflictos en el momento en que los alumnos están inmersos en una pelea física y verbal intensa?",
+                options: ["Porque en ese estado domina el córtex prefrontal excesivamente analítico.", "Porque el cerebro está en estado de secuestro amigdalar y las vías de la racionalidad y el lenguaje (córtex) están temporalmente inhibidas.", "Porque la oxitocina alcanza niveles tóxicos en la pelea.", "Porque la ley de Hebb requiere un mínimo de 3 horas para activar nuevas sinapsis."],
+                correct: 1,
+                explanation: "En pleno episodio de ira o pánico, el cerebro límbico anula las funciones ejecutivas de la neocorteza. Es biológicamente imposible razonar o aprender conceptos complejos en ese momento; primero hay que regular el sistema nervioso."
+            },
+            {
+                chapter: "Capítulo 8: IE en la escuela",
+                text: "¿A qué refiere el término 'Modelado Emocional' que debe ejercer el docente?",
+                options: ["A la capacidad del docente de actuar como un referente viviente de autorregulación y resiliencia emocional, ya que el cerebro del alumno aprende al observar al adulto.", "Al proceso de crear figuras de arcilla en la clase de artes plásticas para expresar ira.", "A la imposición de normas estrictas de comportamiento en el manual de convivencia.", "A la evaluación sumativa de las emociones en la libreta de calificaciones."],
+                correct: 0,
+                explanation: "El modelado emocional ocurre cuando el docente exhibe conductas emocionalmente inteligentes en situaciones reales de estrés; los cerebros de los alumnos imitan e internalizan esas estrategias reguladoras."
+            },
+            {
+                chapter: "Capítulo 8: IE en la escuela",
+                text: "Si un docente ingresa al aula altamente estresado y con hostilidad inconsciente (microexpresiones tensas), los cerebros de los estudiantes, a través de la neurocepción:",
+                options: ["Aumentarán su segregación de dopamina por la novedad del comportamiento docente.", "Ignorarán completamente el estado del docente enfocándose en sus libros.", "Activarán su sistema nervioso simpático, poniéndose a la defensiva y bloqueando su capacidad de atención ejecutiva.", "Mejorarán instantáneamente su memoria semántica para agradar al maestro."],
+                correct: 2,
+                explanation: "El sistema nervioso de los alumnos detecta las señales de amenaza no verbal del docente en milisegundos, activando la respuesta de supervivencia estrés/lucha/huida, lo cual compite con la capacidad cognitiva de aprender."
+            },
+            // Capítulo 9: Estrategias para nivelar estados emocionales
+            {
+                chapter: "Capítulo 9: Estrategias",
+                text: "La 'Reevaluación Cognitiva' (Cognitive Reappraisal) es una estrategia de regulación emocional avanzada que consiste en:",
+                options: ["Ignorar los estímulos que causan dolor emocional.", "Cambiar la forma en que pensamos sobre una situación que genera emoción para alterar su impacto afectivo (ej: ver un examen como un desafío y no como una amenaza).", "Suprimir la expresión facial para no mostrar miedo.", "Respirar rítmicamente sin alterar la perspectiva del problema mental."],
+                correct: 1,
+                explanation: "Es una técnica donde el córtex prefrontal resignifica cognitivamente el estímulo, disminuyendo la activación de la amígdala antes de que la cascada emocional tome el control."
+            },
+            {
+                chapter: "Capítulo 9: Estrategias",
+                text: "¿Cuál es el principal riesgo neurofisiológico a largo plazo de utilizar la 'Supresión Expresiva' (ocultar la emoción sentida) como mecanismo constante en el aula?",
+                options: ["Mejora la memoria de trabajo temporalmente.", "Aumenta la plasticidad del sistema parasimpático.", "Mantiene altos niveles de activación simpática y de cortisol interno, además de consumir altos recursos cognitivos afectando la memoria.", "Genera un exceso de empatía en los observadores externos."],
+                correct: 2,
+                explanation: "Suprimir la expresión de una emoción (poner 'cara de póker' mientras se siente ansiedad) no baja la activación fisiológica interna; de hecho, eleva el estrés y gasta valiosa energía cortical que debería usarse para aprender."
+            },
+            {
+                chapter: "Capítulo 9: Estrategias",
+                text: "Las 'Pausas Cerebrales' o Brain Breaks se justifican en el aula neurocompatible porque:",
+                options: ["Evitan que el docente se aburra de su propia clase.", "El hipocampo necesita pausas breves para iniciar la consolidación temporal de la memoria y la atención sostenida se agota tras ciclos predecibles (10-20 min).", "Permiten descargar toda la dopamina acumulada del día.", "Son un mandato normativo de los ministerios de educación tradicionales."],
+                correct: 1,
+                explanation: "El cerebro humano no evolucionó para mantener atención focalizada ininterrumpida por horas. Las pausas (con movimiento o respiración) resetean la atención, reducen la fatiga y asisten en la consolidación inicial de la información."
+            },
+            {
+                chapter: "Capítulo 9: Estrategias",
+                text: "¿Qué efecto neurológico directo produce el entrenamiento en respiración diafragmática profunda (prácticas contemplativas/Mindfulness) en estudiantes alterados?",
+                options: ["Activa fuertemente el nervio trigémino.", "Estimula el nervio vago, activando el sistema nervioso parasimpático y reduciendo la frecuencia cardíaca, induciendo calma fisiológica.", "Acelera las ondas cerebrales a un estado Beta de alta frecuencia.", "Incrementa instantáneamente la secreción de adrenalina."],
+                correct: 1,
+                explanation: "La respiración profunda prolongando la exhalación estimula el nervio vago, que es la 'ruta principal' del sistema parasimpático, el cual neutraliza la respuesta de estrés y devuelve la homeostasis corporal."
+            },
+            {
+                chapter: "Capítulo 9: Estrategias",
+                text: "El proceso de 'Co-regulación emocional' en el aula preescolar y primaria hace referencia a:",
+                options: ["Que los niños deben aprender a autorregularse aislados y solos desde los 3 años.", "El apoyo interactivo continuo en el cual el adulto estructurado calma y guía el sistema nervioso inmaduro del niño de vuelta al equilibrio.", "El castigo simultáneo de todo el grupo cuando se desregulan.", "La supresión química de emociones mediada por psicofármacos."],
+                correct: 1,
+                explanation: "Debido a la inmadurez de la corteza prefrontal en los niños, ellos no pueden autorregularse solos ante crisis fuertes; necesitan 'tomar prestado' el córtex prefrontal regulador del adulto a través de un vínculo calmado (co-regulación)."
+            },
+            // Capítulo 10: Un aula con cerebro
+            {
+                chapter: "Capítulo 10: Un aula con cerebro",
+                text: "Según los principios de la 'Neuroarquitectura', un aula compatible con el cerebro debe contemplar:",
+                options: ["Iluminación artificial fluorescente intensa para mantener despierto al estudiante.", "Pupitres fijos en filas para maximizar la obediencia jerárquica.", "Flexibilidad espacial, entrada de luz natural, calidad del aire y reducción del ruido para minimizar la carga cognitiva extrínseca del estrés ambiental.", "Ausencia total de color para evitar distracciones en el lóbulo occipital."],
+                correct: 2,
+                explanation: "El espacio físico impacta directamente en la cognición. El estrés ambiental silencioso (mal aire, mala luz, ruido, inmovilidad) drena recursos cerebrales, mientras que los ambientes flexibles, oxigenados y biofílicos optimizan el aprendizaje."
+            },
+            {
+                chapter: "Capítulo 10: Un aula con cerebro",
+                text: "¿Por qué un entorno de aprendizaje rico en 'Novedad' moderada estimula el rendimiento neurobiológico?",
+                options: ["Porque la novedad activa la segregación de dopamina, que actúa como un fijador de la atención y promotor de la motivación a nivel del sistema de recompensa.", "Porque la novedad incrementa la secreción de cortisol obligando a memorizar.", "Porque apaga completamente el sistema activador reticular ascendente.", "Porque induce miedo innato garantizando obediencia."],
+                correct: 0,
+                explanation: "El cerebro humano es detector de novedades. La novedad significativa, al romper la monotonía predecible, libera dopamina y hace que el cerebro preste atención voluntaria con mayor placer e interés."
+            },
+            {
+                chapter: "Capítulo 10: Un aula con cerebro",
+                text: "Un 'ambiente libre de amenaza' en neuroeducación implica:",
+                options: ["Que los estudiantes puedan hacer cualquier cosa sin normas ni consecuencias.", "La eliminación de toda forma de evaluación o exigencia académica.", "Establecer altas expectativas cognitivas combinadas con un clima de seguridad afectiva donde el error se percibe como parte del proceso, no como amenaza a la integridad.", "Aislar a los estudiantes problemáticos fuera de la escuela."],
+                correct: 2,
+                explanation: "Bajo y alto desafío intelectual no debe confundirse con amenaza. La 'amenaza' es emocional/psicológica (humillación, miedo al error). Un entorno seguro minimiza la amenaza pero mantiene un alto estímulo intelectual."
+            },
+            {
+                chapter: "Capítulo 10: Un aula con cerebro",
+                text: "El 'Efecto Pigmalión' (o profecía autocumplida) tiene bases neurobiológicas demostrables porque:",
+                options: ["Las bajas expectativas del docente generan modificaciones epigenéticas temporales que reducen la inteligencia innata.", "Las creencias y expectativas del docente alteran inconscientemente su lenguaje no verbal y trato, moldeando la plasticidad del alumno debido a su respuesta neurobiológica a ese entorno afectivo.", "El cerebro del alumno lee la mente del profesor por telepatía de ondas Alpha.", "Solo ocurre en alumnos con sobredotación intelectual."],
+                correct: 1,
+                explanation: "Si el docente cree que un alumno no es capaz, le dedica (inconscientemente) menos tiempo, menos sonrisas (neuronas espejo) y menos feedback. El cerebro social del alumno capta esta devaluación, minando su sistema motivacional."
+            },
+            {
+                chapter: "Capítulo 10: Un aula con cerebro",
+                text: "La incorporación del 'Movimiento' en el aula con cerebro se justifica porque:",
+                options: ["Aumenta la hiperactividad del niño.", "El movimiento físico, coordinado por el cerebelo y otras áreas motrices, estimula el flujo sanguíneo, incrementa la oxigenación cerebral y los factores neurotróficos (BDNF) que favorecen la plasticidad.", "Sirve únicamente para agotar a los alumnos y que duerman antes.", "Reemplaza completamente la necesidad de aprender a leer y escribir."],
+                correct: 1,
+                explanation: "El movimiento y el ejercicio físico son fundamentales para la neurogénesis y la plasticidad; secretan BDNF ('abono neuronal'), oxigenan la red cerebral y reciclan la atención agotada."
+            },
+            // Capítulo 11: Evaluar de manera asertiva
+            {
+                chapter: "Capítulo 11: Evaluar de manera asertiva",
+                text: "Desde el punto de vista del neuroaprendizaje, el principal error del estrés extremo durante un examen tradicional sumativo es que:",
+                options: ["La noradrenalina aumenta la velocidad de escritura haciéndola ilegible.", "El alto cortisol bloquea los circuitos de recuperación de la memoria de la corteza y el hipocampo, causando quedarse 'en blanco'.", "El alumno recordará el examen con exceso de detalles intrascendentes.", "Inhibe permanentemente las cuerdas vocales."],
+                correct: 1,
+                explanation: "El estrés evaluativo agudo produce picos de cortisol que literalmente alteran las sinapsis en el hipocampo y córtex prefrontal, impidiendo al alumno recuperar información que sí estudió y aprendió en calma."
+            },
+            {
+                chapter: "Capítulo 11: Evaluar de manera asertiva",
+                text: "La 'Retroalimentación Efectiva' (Feedback) modifica estructuralmente el cerebro cuando:",
+                options: ["Se otorga meses después de la evaluación en forma de una simple nota numérica.", "Es específica, focalizada en el proceso y oportuna en el tiempo, permitiendo a los circuitos neuronales ajustar el patrón de error mientras la sinapsis está activa.", "Solamente resalta las debilidades intrínsecas del alumno frente a sus compañeros.", "Se enfoca en alabar la inteligencia innata de la persona y no su esfuerzo."],
+                correct: 1,
+                explanation: "El cerebro necesita feedback oportuno para corregir predicciones erróneas. Si el feedback es claro y orientado al proceso, el circuito neuronal ajusta su cableado (plasticidad) eficientemente."
+            },
+            {
+                chapter: "Capítulo 11: Evaluar de manera asertiva",
+                text: "En neuroeducación, el 'Error' debe ser considerado como:",
+                options: ["Un fracaso del sistema límbico a sancionar rápidamente.", "Un déficit genético en la memoria de trabajo.", "Una ventana biológica esencial donde se revela un conflicto cognitivo que, mediado por dopamina y feedback, impulsa el reajuste sináptico y el aprendizaje profundo.", "El resultado exclusivo de la pereza del alumno."],
+                correct: 2,
+                explanation: "A nivel cerebral, cometer un error genera una 'señal de error de predicción' crítica. Si este error es manejado sin amenaza emocional, permite la reconsolidación precisa de los esquemas neurales."
+            },
+            {
+                chapter: "Capítulo 11: Evaluar de manera asertiva",
+                text: "Una evaluación asertiva promueve la 'Metacognición', que se asienta a nivel cerebral principalmente en:",
+                options: ["El cerebelo y la médula espinal.", "El hipotálamo inferior.", "Las áreas de la corteza prefrontal superior, responsables de la autoobservación, reflexión y regulación del propio proceso de pensamiento.", "El sistema activador reticular ascendente."],
+                correct: 2,
+                explanation: "La metacognición ('pensar sobre el pensamiento') es una función ejecutiva superior alojada en las áreas frontales evolucionadas del córtex, permitiendo que el estudiante controle de manera autónoma sus estrategias de aprendizaje."
+            },
+            {
+                chapter: "Capítulo 11: Evaluar de manera asertiva",
+                text: "Para disminuir la ansiedad evaluativa y hacer un examen cerebro-compatible, el docente debería implementar:",
+                options: ["Preguntas sorpresas complejas al iniciar la clase.", "Formatos de evaluación altamente predecibles y de alto riesgo (una sola nota define el año).", "Variedad en los instrumentos de evaluación, explicitación previa de criterios de logro, y evaluación de proceso (formativa) a lo largo del tiempo.", "Evaluaciones exclusivamente orales e individuales frente al auditorio completo."],
+                correct: 2,
+                explanation: "Reducir la ambigüedad, evitar el enfoque de 'todo o nada' y usar evaluación de proceso genera predictibilidad y control en el alumno, bajando la amenaza amigdalar y permitiendo al córtex funcionar en su máximo potencial."
+            },
+            // Capítulo 12: Entrenar la atención
+            {
+                chapter: "Capítulo 12: Entrenar la atención",
+                text: "El concepto de 'Ceguera por Inatención' (Inattentional Blindness) demuestra neurocientíficamente que:",
+                options: ["Los alumnos tienen severos defectos ópticos en sus retinas miopes.", "Mirar no es lo mismo que ver; si la red atencional está saturada en una tarea, el cerebro filtra y no hace consciente los estímulos muy evidentes del entorno visual.", "Los estímulos auditivos siempre anulan la visión temporalmente.", "La atención humana procesa absolutamente todo simultáneamente."],
+                correct: 1,
+                explanation: "El cerebro no percibe como en un video constante; es selectivo. Si la atención endógena está ocupada focalizadamente en un punto, el cerebro deja fuera estímulos masivos pero no relevantes en ese instante."
+            },
+            {
+                chapter: "Capítulo 12: Entrenar la atención",
+                text: "La 'Red de Modo por Defecto' (Default Mode Network - DMN) se activa en el cerebro cuando:",
+                options: ["El alumno está resolviendo el problema matemático más difícil del examen.", "Estamos en estado de alerta máxima frente a un peligro físico real.", "El cerebro entra en reposo, divagación mental (mind-wandering), soñar despierto o recordar autobiográficamente, siendo clave para la creatividad.", "Las sinapsis del lóbulo temporal se inhiben permanentemente."],
+                correct: 2,
+                explanation: "La red DMN entra en acción cuando no estamos enfocados en una tarea externa orientada a objetivos. Es el estado donde la mente 'divaga', asociando ideas libres, fundamental para incubar procesos creativos y consolidación."
+            },
+            {
+                chapter: "Capítulo 12: Entrenar la atención",
+                text: "¿Cuál es la función del 'Control Inhibitorio' (función ejecutiva clave) en el sostenimiento de la atención durante una clase?",
+                options: ["Permitir que cada pensamiento intrusivo sea expresado en voz alta.", "Frenar los impulsos automáticos límbicos y bloquear las distracciones internas y externas para mantener el foco de concentración voluntario.", "Inhibir el desarrollo de la materia blanca cerebral.", "Reducir drásticamente la frecuencia respiratoria."],
+                correct: 1,
+                explanation: "El control inhibitorio (corteza prefrontal) actúa como los 'frenos' cognitivos, deteniendo la tentación de ceder a distracciones (mirar el celular, hablar con el compañero) para sostener voluntariamente la atención en la clase."
+            },
+            {
+                chapter: "Capítulo 12: Entrenar la atención",
+                text: "El 'Efecto de la Práctica Espaciada', como estrategia de entrenamiento atencional y de memoria, sostiene que:",
+                options: ["Aprender intensivamente durante 8 horas seguidas antes del examen es biológicamente superior.", "Distribuir el estudio o la atención sobre un tema en sesiones más breves a lo largo de los días potencia fuertemente la consolidación de redes neuronales a largo plazo.", "La atención requiere de estímulos dolorosos leves pero constantes.", "El espacio físico del aula no afecta en nada al aprendizaje espacial."],
+                correct: 1,
+                explanation: "La práctica espaciada respeta los ritmos fisiológicos de consolidación y evita la fatiga sináptica. El cerebro recuerda mejor aquello que vuelve a activar repetidamente dejando intervalos de tiempo y sueño de por medio."
+            },
+            {
+                chapter: "Capítulo 12: Entrenar la atención",
+                text: "Técnicas como la técnica Pomodoro adaptada para niños (trabajo focalizado + pausas cortas) son altamente efectivas porque aprovechan:",
+                options: ["El ciclo biológico circadiano natural de atención sostenida del cerebro antes de entrar en depleción cognitiva.", "El aumento del cortisol mediante estrés controlado artificialmente.", "La inmadurez crónica del lóbulo parietal.", "La teoría del caos en sistemas neuronales primitivos."],
+                correct: 0,
+                explanation: "El cerebro no puede mantener el esfuerzo cortical frontal máximo continuamente. Alternar bloques cortos de atención sostenida con descansos (breaks) previene la sobrecarga, optimiza la productividad y restaura las reservas de glucosa/neurotransmisores."
+            }
+        ];
+
+        // Estado Global de la App
+        const app = {
+            mode: '', // 'practice' o 'exam'
+            questions: [],
+            currentIdx: 0,
+            answers: new Array(60).fill(null), // Opciones seleccionadas por usuario
+            marked: new Array(60).fill(false), // Marcadores de revisión
+            timeRemaining: 3600, // 60 min en segundos
+            timerInt: null,
+
+            // Inicialización
+            init: function () {
+                // Barajar las 60 preguntas (Orden aleatorio solicitado)
+                this.questions = [...questionBank].sort(() => Math.random() - 0.5);
+                this.answers = new Array(this.questions.length).fill(null);
+                this.marked = new Array(this.questions.length).fill(false);
+            },
+
+            // Navegación de Vistas
+            showView: function (id) {
+                document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+                document.getElementById(id).classList.add('active');
+            },
+
+            // Iniciar Modo
+            start: function (selectedMode) {
+                this.init();
+                this.mode = selectedMode;
+                this.currentIdx = 0;
+
+                const sb = document.getElementById('statusBar');
+                const tb = document.getElementById('timerBadge');
+
+                sb.style.display = 'flex';
+
+                if (this.mode === 'exam') {
+                    tb.style.display = 'block';
+                    this.startTimer();
+                } else {
+                    tb.style.display = 'none';
+                }
+
+                this.renderGridSidebar();
+                this.loadQuestion();
+                this.showView('view-quiz');
+            },
+
+            // Temporizador
+            startTimer: function () {
+                this.timeRemaining = 3600; // Reset a 60 min
+                document.getElementById('timerBadge').innerText = "60:00";
+                clearInterval(this.timerInt);
+                this.timerInt = setInterval(() => {
+                    this.timeRemaining--;
+                    let m = Math.floor(this.timeRemaining / 60).toString().padStart(2, '0');
+                    let s = (this.timeRemaining % 60).toString().padStart(2, '0');
+                    document.getElementById('timerBadge').innerText = `${m}:${s}`;
+
+                    if (this.timeRemaining <= 300) {
+                        document.getElementById('timerBadge').style.background = 'var(--danger)'; // Aviso últimos 5 min
+                    }
+
+                    if (this.timeRemaining <= 0) {
+                        clearInterval(this.timerInt);
+                        this.finish();
+                    }
+                }, 1000);
+            },
+
+            // Renderizado de Pregunta
+            loadQuestion: function () {
+                const q = this.questions[this.currentIdx];
+                document.getElementById('chapterBadge').innerText = q.chapter;
+                document.getElementById('questionText').innerText = q.text;
+                document.getElementById('qCounterTxt').innerText = `Pregunta ${this.currentIdx + 1} / ${this.questions.length}`;
+
+                // Actualizar barra de progreso
+                const progress = ((this.currentIdx + 1) / this.questions.length) * 100;
+                document.getElementById('progressBar').style.width = `${progress}%`;
+
+                // Render Opciones
+                const letters = ['A', 'B', 'C', 'D'];
+                const grid = document.getElementById('optionsGrid');
+                grid.innerHTML = '';
+
+                q.options.forEach((opt, index) => {
+                    const isSelected = this.answers[this.currentIdx] === index;
+                    // En modo práctica, si ya verificó, mostramos estado
+                    const btn = document.createElement('button');
+                    btn.className = `option-btn ${isSelected ? 'selected' : ''}`;
+                    btn.onclick = () => this.selectOption(index);
+                    btn.innerHTML = `
+                        <div class="option-letter">${letters[index]}</div>
+                        <div>${opt}</div>
+                    `;
+                    grid.appendChild(btn);
+                });
+
+                // Estado del Checkbox de Revisión
+                document.getElementById('markReviewCb').checked = this.marked[this.currentIdx];
+
+                // Controles Inferiores y Feedback (Lógica por Modos)
+                const panelFeedback = document.getElementById('feedbackPanel');
+                const btnCheck = document.getElementById('btnCheck');
+                const btnNext = document.getElementById('btnNext');
+                const btnFinish = document.getElementById('btnFinish');
+
+                panelFeedback.style.display = 'none';
+
+                if (this.currentIdx === this.questions.length - 1) {
+                    btnNext.style.display = 'none';
+                    btnFinish.style.display = 'block';
+                } else {
+                    btnNext.style.display = 'block';
+                    btnFinish.style.display = 'none';
+                }
+
+                document.getElementById('btnPrev').disabled = this.currentIdx === 0;
+
+                if (this.mode === 'practice') {
+                    // En práctica revelamos check
+                    btnCheck.style.display = 'block';
+                    btnCheck.disabled = this.answers[this.currentIdx] === null;
+
+                    // Si el usuario ya contestó y comprobó (podemos simular que bloquea o avisa)
+                    // Para simplicidad, si hay feedback se muestra al dar 'Comprobar'
+                } else {
+                    btnCheck.style.display = 'none';
+                }
+
+                this.updateGridSidebar();
+            },
+
+            // Acción Seleccionar Opción
+            selectOption: function (optIndex) {
+                this.answers[this.currentIdx] = optIndex;
+                this.loadQuestion(); // Re-render para aplicar estilos
+            },
+
+            // Modo Práctica: Comprobar respuesta
+            checkAnswer: function () {
+                const q = this.questions[this.currentIdx];
+                const selected = this.answers[this.currentIdx];
+
+                if (selected === null) return;
+
+                const btns = document.querySelectorAll('.option-btn');
+
+                // Marcar correctos/incorrectos visualmente
+                btns.forEach((b, i) => {
+                    b.classList.remove('selected', 'correct', 'wrong');
+                    if (i === q.correct) {
+                        b.classList.add('correct');
+                    } else if (i === selected) {
+                        b.classList.add('wrong');
+                    }
+                    b.disabled = true; // deshabilitar tras comprobar
+                });
+
+                // Mostrar Feedback Técnico
+                const panel = document.getElementById('feedbackPanel');
+                const fbText = document.getElementById('feedbackText');
+                fbText.innerHTML = `<strong>${selected === q.correct ? '¡Respuesta Correcta!' : 'Respuesta Incorrecta.'}</strong><br><br>${q.explanation}`;
+                panel.style.display = 'block';
+
+                document.getElementById('btnCheck').disabled = true;
+                this.updateGridSidebar();
+            },
+
+            // Marcar para revisión
+            toggleMark: function () {
+                this.marked[this.currentIdx] = document.getElementById('markReviewCb').checked;
+                this.updateGridSidebar();
+            },
+
+            // Navegación
+            next: function () {
+                if (this.currentIdx < this.questions.length - 1) {
+                    this.currentIdx++;
+                    this.loadQuestion();
+                }
+            },
+            prev: function () {
+                if (this.currentIdx > 0) {
+                    this.currentIdx--;
+                    this.loadQuestion();
+                }
+            },
+            jumpTo: function (index) {
+                this.currentIdx = index;
+                this.loadQuestion();
+            },
+
+            // Sidebar dinámico
+            renderGridSidebar: function () {
+                const grid = document.getElementById('gridQuestions');
+                grid.innerHTML = '';
+                for (let i = 0; i < this.questions.length; i++) {
+                    const dot = document.createElement('div');
+                    dot.className = 'q-dot';
+                    dot.innerText = i + 1;
+                    dot.onclick = () => this.jumpTo(i);
+                    grid.appendChild(dot);
+                }
+            },
+            updateGridSidebar: function () {
+                const dots = document.querySelectorAll('.q-dot');
+                dots.forEach((dot, i) => {
+                    dot.className = 'q-dot'; // Reset
+                    if (i === this.currentIdx) dot.classList.add('current');
+                    if (this.marked[i]) dot.classList.add('marked');
+                    if (this.answers[i] !== null && !this.marked[i] && i !== this.currentIdx) dot.classList.add('answered');
+                });
+            },
+
+            // Finalizar Prueba y Evaluar
+            finish: function () {
+                clearInterval(this.timerInt);
+                if (this.mode === 'exam' && !confirm('¿Estás seguro de finalizar y enviar tu evaluación?')) {
+                    this.startTimer(); // Reanudar si cancela (simplificado)
+                    return;
+                }
+
+                document.getElementById('statusBar').style.display = 'none';
+                this.showView('view-results');
+                this.calculateResults();
+            },
+
+            // Calcular y Renderizar Resultados
+            calculateResults: function () {
+                let score = 0;
+                let reviewHtml = '';
+                const letters = ['A', 'B', 'C', 'D'];
+
+                this.questions.forEach((q, i) => {
+                    const userAns = this.answers[i];
+                    const isCorrect = userAns === q.correct;
+                    if (isCorrect) score++;
+
+                    // Construir tarjetas de revisión
+                    let optionsHtml = '';
+                    q.options.forEach((opt, oIdx) => {
+                        let cls = 'user-ans';
+                        if (oIdx === q.correct) cls = 'correct-ans';
+                        else if (oIdx === userAns) cls = 'wrong-ans';
+
+                        let icon = '';
+                        if (oIdx === q.correct) icon = '✓ ';
+                        else if (oIdx === userAns) icon = '✗ ';
+
+                        optionsHtml += `<div class="${cls}">${icon}${letters[oIdx]}. ${opt}</div>`;
+                    });
+
+                    reviewHtml += `
+                        <div class="review-card ${isCorrect ? 'correct-card' : 'wrong-card'}">
+                            <div class="review-question">Pregunta ${i + 1}: ${q.text} <span style="font-weight:normal; font-size:0.85em; color:var(--text-light)">(${q.chapter})</span></div>
+                            <div class="review-answers">
+                                ${optionsHtml}
+                                ${userAns === null ? '<div style="color:var(--warning); margin-top:5px; font-weight:600;">⚠️ Pregunta no respondida.</div>' : ''}
+                            </div>
+                            <div class="review-explanation">
+                                <strong>Fundamento:</strong> ${q.explanation}
+                            </div>
+                        </div>
+                    `;
+                });
+
+                // Calculos Generales
+                const percent = Math.round((score / this.questions.length) * 100);
+                const pass = percent >= 70;
+
+                // Animar SVG
+                const circle = document.getElementById('chartProgress');
+                const offset = 251.2 - (percent / 100) * 251.2;
+                setTimeout(() => {
+                    circle.style.strokeDashoffset = offset;
+                    circle.style.stroke = pass ? 'var(--success)' : 'var(--danger)';
+                    document.getElementById('chartScore').style.color = pass ? 'var(--success)' : 'var(--danger)';
+                }, 100);
+
+                // Textos
+                let counter = 0;
+                const scoreInterval = setInterval(() => {
+                    if (counter >= percent) clearInterval(scoreInterval);
+                    else {
+                        counter++;
+                        document.getElementById('chartScore').innerText = `${counter}%`;
+                    }
+                }, 15);
+
+                document.getElementById('chartScore').innerText = `${percent}%`;
+
+                const statDiv = document.getElementById('passStatusText');
+                if (pass) {
+                    statDiv.innerText = '¡Prueba Aprobada!';
+                    statDiv.className = 'pass-status status-aprobado';
+                } else {
+                    statDiv.innerText = 'Prueba Reprobada';
+                    statDiv.className = 'pass-status status-reprobado';
+                }
+
+                document.getElementById('scoreDetails').innerText = `Acertaste ${score} de ${this.questions.length} preguntas de nivel avanzado. (Mínimo requerido: 70%)`;
+
+                // Insertar revision
+                document.getElementById('reviewList').innerHTML = reviewHtml;
+            }
+        };
+
+        // Evitar recargas accidentales al estar en examen
+        window.addEventListener('beforeunload', function (e) {
+            if (app.mode !== '' && document.getElementById('view-quiz').classList.contains('active')) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
+
+    </script>
+<script src="protect.js"></script>
+</body>
+
+</html>

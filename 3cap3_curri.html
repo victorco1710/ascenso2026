@@ -1,0 +1,1352 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Examen de Ascenso - Educación Obligatoria</title>
+    <style>
+        /* ==========================================
+           VARIABLES Y DISEÑO VISUAL
+           ========================================== */
+        :root {
+            --primary-dark: #0a2540;
+            --primary-gradient: linear-gradient(135deg, #0a2540 0%, #14467b 100%);
+            --secondary-blue: #14467b;
+            --bg-light: #f4f6f9;
+            --white: #ffffff;
+            --text-main: #333333;
+            --text-muted: #666666;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --border-color: #e0e0e0;
+            --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 10px rgba(0, 0, 0, 0.1);
+            --shadow-hover: 0 8px 20px rgba(20, 70, 123, 0.15);
+            --radius-md: 10px;
+            --radius-lg: 16px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* ==========================================
+           ENCABEZADO Y NAVEGACIÓN
+           ========================================== */
+        .main-header {
+            background: var(--primary-gradient);
+            color: var(--white);
+            padding: 30px 20px;
+            text-align: center;
+            position: relative;
+            box-shadow: var(--shadow-md);
+        }
+
+        .main-header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .main-header p {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .inicio-btn {
+            position: absolute;
+            top: 25px;
+            right: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--white);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 6px;
+            padding: 10px 20px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .inicio-btn:hover {
+            background: var(--white);
+            color: var(--primary-dark);
+        }
+
+        .sticky-navbar {
+            position: sticky;
+            top: 0;
+            background-color: var(--white);
+            box-shadow: var(--shadow-sm);
+            z-index: 1000;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.3s ease;
+            transform: translateY(-100%);
+            display: none;
+            /* Oculto inicialmente */
+        }
+
+        .sticky-navbar.active {
+            display: flex;
+            transform: translateY(0);
+        }
+
+        .nav-stats {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            font-weight: bold;
+            color: var(--secondary-blue);
+        }
+
+        .nav-stats span {
+            background: var(--bg-light);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        #timer {
+            color: var(--danger);
+        }
+
+        /* ==========================================
+           CONTENEDORES PRINCIPALES
+           ========================================== */
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+            flex: 1;
+            width: 100%;
+        }
+
+        /* Pantalla de Inicio (Selector de Modos) */
+        .mode-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .mode-card {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: 40px 30px;
+            text-align: center;
+            box-shadow: var(--shadow-md);
+            cursor: pointer;
+            border-top: 5px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .mode-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .mode-card.practice:hover {
+            border-color: var(--secondary-blue);
+        }
+
+        .mode-card.exam:hover {
+            border-color: var(--danger);
+        }
+
+        .mode-card h2 {
+            margin-bottom: 15px;
+            color: var(--primary-dark);
+        }
+
+        .mode-card p {
+            color: var(--text-muted);
+            margin-bottom: 25px;
+            font-size: 15px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background 0.3s ease;
+        }
+
+        .btn-primary {
+            background: var(--secondary-blue);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: var(--white);
+        }
+
+        .btn-danger:hover {
+            background: #b02a37;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--secondary-blue);
+            color: var(--secondary-blue);
+        }
+
+        .btn-outline:hover {
+            background: var(--bg-light);
+        }
+
+        /* Pantalla del Simulador */
+        .simulator-layout {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 30px;
+            display: none;
+        }
+
+        .premium-card {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: 35px;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 20px;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--bg-light);
+            padding-bottom: 15px;
+        }
+
+        .question-number {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--secondary-blue);
+        }
+
+        .question-text {
+            font-size: 18px;
+            color: var(--text-main);
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .option-item {
+            background: var(--white);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 18px 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            font-size: 16px;
+        }
+
+        .option-item:hover {
+            border-color: var(--secondary-blue);
+            background: #f8fbff;
+        }
+
+        .option-item.selected {
+            border-color: var(--secondary-blue);
+            background: #e6f0fa;
+        }
+
+        /* Estados de respuesta (Práctica y Resultados) */
+        .option-item.correct {
+            border-color: var(--success);
+            background: #d4edda;
+        }
+
+        .option-item.incorrect {
+            border-color: var(--danger);
+            background: #f8d7da;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+        }
+
+        .feedback-panel {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: var(--radius-md);
+            background: #e9ecef;
+            border-left: 5px solid var(--secondary-blue);
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .feedback-panel h4 {
+            color: var(--secondary-blue);
+            margin-bottom: 10px;
+        }
+
+        /* Panel Lateral (Sidebar) */
+        .sidebar {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: 25px;
+            box-shadow: var(--shadow-md);
+            height: max-content;
+            position: sticky;
+            top: 90px;
+        }
+
+        .sidebar h3 {
+            font-size: 16px;
+            margin-bottom: 15px;
+            color: var(--text-main);
+            text-align: center;
+        }
+
+        .grid-nav {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .nav-btn {
+            aspect-ratio: 1;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: var(--white);
+            cursor: pointer;
+            font-weight: bold;
+            color: var(--text-muted);
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .nav-btn:hover {
+            background: var(--bg-light);
+            border-color: var(--secondary-blue);
+        }
+
+        .nav-btn.active {
+            background: var(--secondary-blue);
+            color: var(--white);
+            border-color: var(--secondary-blue);
+        }
+
+        .nav-btn.answered {
+            background: #e6f0fa;
+            color: var(--secondary-blue);
+            border-color: var(--secondary-blue);
+        }
+
+        /* Marca de revisión */
+        .nav-btn.marked::after {
+            content: '';
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            width: 12px;
+            height: 12px;
+            background-color: var(--warning);
+            border-radius: 50%;
+            border: 2px solid var(--white);
+        }
+
+        .sidebar-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        /* ==========================================
+           PANTALLA DE RESULTADOS
+           ========================================== */
+        #results-screen {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .results-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .chart-container {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 20px;
+            position: relative;
+        }
+
+        .circular-chart {
+            display: block;
+            margin: 0 auto;
+            max-width: 80%;
+            max-height: 250px;
+        }
+
+        .circle-bg {
+            fill: none;
+            stroke: #eee;
+            stroke-width: 3.8;
+        }
+
+        .circle {
+            fill: none;
+            stroke-width: 2.8;
+            stroke-linecap: round;
+            transition: stroke-dasharray 1s ease-out;
+        }
+
+        .percentage {
+            fill: var(--primary-dark);
+            font-family: sans-serif;
+            font-size: 0.5em;
+            text-anchor: middle;
+            font-weight: bold;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 25px;
+            border-radius: 30px;
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--white);
+            margin-top: 15px;
+        }
+
+        .status-aprobado {
+            background-color: var(--success);
+        }
+
+        .status-reprobado {
+            background-color: var(--danger);
+        }
+
+        .detailed-report {
+            margin-top: 40px;
+        }
+
+        .report-item {
+            background: var(--white);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 5px solid;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .report-item.correct {
+            border-left-color: var(--success);
+        }
+
+        .report-item.incorrect {
+            border-left-color: var(--danger);
+        }
+
+        .report-item h4 {
+            margin-bottom: 10px;
+            color: var(--primary-dark);
+        }
+
+        .report-item p {
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .report-explanation {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            font-size: 14px;
+            color: var(--secondary-blue);
+        }
+
+        /* ==========================================
+           PIE DE PÁGINA Y EXTRAS
+           ========================================== */
+        footer {
+            text-align: center;
+            padding: 25px;
+            background: var(--white);
+            color: var(--text-muted);
+            border-top: 1px solid var(--border-color);
+            font-size: 14px;
+            margin-top: auto;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 900px) {
+            .simulator-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: relative;
+                top: 0;
+            }
+
+            .inicio-btn {
+                top: 15px;
+                right: 15px;
+                padding: 8px 12px;
+                font-size: 12px;
+            }
+
+            .main-header h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Encabezado Principal -->
+    <header class="main-header" id="main-header">
+        <h1>Diseño, desarrollo e innovación del currículum</h1>
+        <p>Capítulo Tercero: La educación obligatoria (Gimeno Sacristán)</p>
+        <a href="index.html" class="inicio-btn">INICIO</a>
+    </header>
+
+    <!-- Barra de Navegación Sticky -->
+    <nav class="sticky-navbar" id="sticky-navbar">
+        <div class="nav-stats">
+            <span id="nav-mode-indicator">Modo</span>
+            <span id="nav-progress">Pregunta: 1 / 30</span>
+        </div>
+        <div class="nav-stats">
+            <span id="timer" style="display: none;">⏱️ 60:00</span>
+            <button class="btn btn-danger" onclick="endSimulatorPrompt()" id="btn-force-finish"
+                style="padding: 5px 15px; font-size: 12px; display: none;">Finalizar Prueba</button>
+        </div>
+    </nav>
+
+    <!-- Contenedor Central -->
+    <div class="container">
+
+        <!-- Pantalla 1: Selector de Modo -->
+        <div id="home-screen">
+            <div style="text-align: center; margin-bottom: 30px;">
+                <h2 style="color: var(--primary-dark); font-size: 28px;">Bienvenido </h2>
+                <p style="color: var(--text-muted); margin-top: 10px;">Seleccione la modalidad de entrenamiento para
+                    comenzar.</p>
+            </div>
+
+            <div class="mode-selector">
+                <div class="mode-card practice" onclick="startApp('practice')">
+                    <h2>Modo Práctica</h2>
+                    <p>Ideal para el estudio. Responde a tu propio ritmo con retroalimentación inmediata, explicaciones
+                        técnicas y sin límite de tiempo.</p>
+                    <button class="btn btn-outline">Iniciar Práctica</button>
+                </div>
+                <div class="mode-card exam" onclick="startApp('exam')">
+                    <h2>Modo Simulacro</h2>
+                    <p>Evalúa tus conocimientos. Tienes 60 minutos, las respuestas se ocultan hasta el final y obtendrás
+                        un reporte estadístico detallado.</p>
+                    <button class="btn btn-danger">Iniciar Simulacro</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pantalla 2: Interfaz del Simulador -->
+        <div id="simulator-screen" class="simulator-layout">
+
+            <!-- Panel Principal (Pregunta) -->
+            <div class="main-panel">
+                <div class="premium-card">
+                    <div class="question-header">
+                        <span class="question-number" id="q-number">Pregunta 1</span>
+                        <div>
+                            <label
+                                style="cursor:pointer; color: var(--text-muted); font-size: 14px; display: flex; align-items: center; gap: 5px;">
+                                <input type="checkbox" id="mark-review" onchange="toggleMarkReview()"> Marcar para
+                                revisión
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="question-text" id="q-text">Cargando pregunta...</div>
+
+                    <div class="options-container" id="options-container">
+                        <!-- Opciones generadas dinámicamente -->
+                    </div>
+
+                    <div class="controls">
+                        <button class="btn btn-outline" id="btn-prev" onclick="changeQuestion(-1)">Anterior</button>
+                        <button class="btn btn-primary" id="btn-check" onclick="checkAnswer()"
+                            style="display: none;">Comprobar Respuesta</button>
+                        <button class="btn btn-primary" id="btn-next" onclick="changeQuestion(1)">Siguiente</button>
+                    </div>
+
+                    <div class="feedback-panel" id="feedback-panel">
+                        <h4 id="feedback-title">Retroalimentación</h4>
+                        <p id="feedback-text"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel Lateral (Navegación) -->
+            <div class="sidebar">
+                <h3>Navegación de Preguntas</h3>
+                <div class="grid-nav" id="grid-nav">
+                    <!-- Botones 1-30 generados dinámicamente -->
+                </div>
+
+                <div class="sidebar-actions">
+                    <button class="btn btn-outline" style="width: 100%; text-align: left; font-size: 14px;">
+                        🟩 Respondidas: <span id="count-answered">0</span>/30
+                    </button>
+                    <button class="btn btn-outline" style="width: 100%; text-align: left; font-size: 14px;">
+                        🟧 En Revisión: <span id="count-marked">0</span>
+                    </button>
+                    <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 10px 0;">
+                    <button class="btn btn-danger" id="btn-finish-sidebar" style="width: 100%;"
+                        onclick="endSimulatorPrompt()">Finalizar Evaluación</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pantalla 3: Resultados -->
+        <div id="results-screen">
+            <div class="premium-card">
+                <div class="results-header">
+                    <h2 style="color: var(--primary-dark); font-size: 32px; margin-bottom: 10px;">Reporte de Evaluación
+                    </h2>
+                    <p style="color: var(--text-muted); margin-bottom: 30px;">Análisis de rendimiento basado en el texto
+                        de J. Gimeno Sacristán</p>
+
+                    <!-- Gráfico SVG -->
+                    <div class="chart-container">
+                        <svg viewBox="0 0 36 36" class="circular-chart">
+                            <path class="circle-bg" d="M18 2.0845
+                                a 15.9155 15.9155 0 0 1 0 31.831
+                                a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            <path class="circle" id="svg-circle" stroke-dasharray="0, 100" d="M18 2.0845
+                                a 15.9155 15.9155 0 0 1 0 31.831
+                                a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            <text x="18" y="20.35" class="percentage" id="score-text">0%</text>
+                        </svg>
+                    </div>
+
+                    <div id="status-badge" class="status-badge">Calculando...</div>
+                    <div style="margin-top: 20px; font-size: 18px;">
+                        Aciertos: <strong id="correct-count">0</strong> / 30
+                    </div>
+
+                    <button class="btn btn-primary" style="margin-top: 30px;" onclick="location.reload()">Realizar otro
+                        intento</button>
+                </div>
+
+                <div class="detailed-report" id="detailed-report">
+                    <h3
+                        style="margin-bottom: 20px; border-bottom: 2px solid var(--border-color); padding-bottom: 10px;">
+                        Revisión Detallada</h3>
+                    <!-- Reporte generado dinámicamente -->
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Pie de Página -->
+    <footer>
+        Créditos: camino hacia la excelencia-67366949
+    </footer>
+
+    <!-- LÓGICA JAVASCRIPT -->
+    <script>
+        /* ==========================================
+           BASE DE DATOS DE PREGUNTAS (Extraídas del PDF)
+           ========================================== */
+        const sourceQuestions = [
+            {
+                q: "Según el planteamiento central de J. Gimeno Sacristán, ¿cuál es la principal contradicción o 'imposible' al que se enfrenta históricamente la escuela obligatoria moderna?",
+                options: [
+                    "Acoger a sujetos inmensamente diversos aplicando un modelo y currículum concebidos históricamente para asimilar la variedad y homogeneizar.",
+                    "Intentar integrar conocimientos técnicos y humanísticos en un solo nivel educativo sin tener suficientes recursos económicos.",
+                    "La negativa de los profesores de la escuela secundaria a admitir estudiantes que provienen de escuelas elementales públicas.",
+                    "La dificultad de enseñar contenidos complejos a sujetos que carecen totalmente de la racionalidad requerida por el taylorismo."
+                ],
+                ans: 0,
+                exp: "El autor señala que una escuela que satisfaga el ideal de una educación igual para todos (currículum común) acogiendo sujetos diversos choca con la historia de la escuela, construida como un modelo para asimilar la variedad sometiéndola a un patrón de pensamiento normativo."
+            },
+            {
+                q: "¿A qué concepto recurre el autor, citando a Walzer, para explicar el derecho básico de los sujetos a recibir una enseñanza con contenidos y fines comunes?",
+                options: [
+                    "Igualdad simple.",
+                    "Biodiversidad cultural.",
+                    "Equidad taylorista.",
+                    "Jerarquización comprensiva."
+                ],
+                ans: 0,
+                exp: "El texto cita a Walzer (1993) refiriéndose a la 'igualdad simple', que es una enseñanza con contenidos y fines comunes, obligando a aceptar el reto de hacer compatible la educación para todos con la diversidad."
+            },
+            {
+                q: "Citando a Montaigne y Todorov, el autor explica que la variedad humana se produce en dos planos. ¿Cómo se manifiesta la variedad en el plano 'intraindividual'?",
+                options: [
+                    "Como una inconstancia y variación en las capacidades, forma de ser y de comportarse del propio individuo a lo largo de su vida.",
+                    "Como la diferencia evidente de coeficiente intelectual que existe entre sujetos de una misma clase social.",
+                    "Como el choque biológico entre las cualidades genéticas y los requerimientos del currículum escolar.",
+                    "Como la incapacidad temporal de los estudiantes para comprender la racionalidad eficiente de las escuelas."
+                ],
+                ans: 0,
+                exp: "En el plano individual (intraindividual), la variedad se hace evidente en forma de inconstancia en el modo de ser y de comportarse a lo largo de su vida; somos variados internamente."
+            },
+            {
+                q: "Ante el hecho empírico de la diversidad de las personas, el pensamiento común y el pensamiento científico reaccionan históricamente de la misma forma, la cual consiste en:",
+                options: [
+                    "Simplificar la dispersión imponiendo regularidades, categorías o tipologías para entender el mundo y anticipar comportamientos.",
+                    "Reconocer la individualidad extrema de cada sujeto para diseñar planes de educación únicos sin referentes normativos.",
+                    "Eliminar cualquier currículum estandarizado para permitir el libre flujo de la biodiversidad humana.",
+                    "Aceptar el relativismo absoluto donde ninguna norma o virtud ética puede ser definida como 'término medio'."
+                ],
+                ans: 0,
+                exp: "El texto indica que el pensamiento común y científico simplifican esa dispersión imponiendo regularidades o tipologías para entender lo diverso y anticipar el comportamiento de los demás."
+            },
+            {
+                q: "Para ilustrar la importancia de cultivar la singularidad individual como un ser vivo, el texto cita a John Stuart Mill, quien afirma que la naturaleza humana NO es:",
+                options: [
+                    "Una máquina que se construye según un modelo y dispuesta a hacer exactamente el trabajo prescrito.",
+                    "Un árbol que necesita crecer y desarrollarse por todos lados.",
+                    "Un entramado de interacciones culturales modificables.",
+                    "Una combinación irrepetible de condiciones inestables."
+                ],
+                ans: 0,
+                exp: "Stuart Mill (1970) sugiere: 'La naturaleza humana no es una máquina que se construye según un modelo... sino un árbol que necesita crecer... según las tendencias de sus fuerzas interiores'."
+            },
+            {
+                q: "Según Gimeno Sacristán, la educación escolar encierra funciones de carácter contradictorio porque pretende, de manera simultánea:",
+                options: [
+                    "Provocar la diferenciación individualizadora a la vez que exige una socialización homogeneizadora (compartir rasgos, reglas y valores).",
+                    "Aumentar el fracaso escolar al mismo tiempo que eleva los niveles de inteligencia estandarizados.",
+                    "Favorecer la escolarización universal obligatoria excluyendo a los sujetos atípicos del sistema.",
+                    "Mantener el control taylorista mientras elimina por completo las evaluaciones de rendimiento."
+                ],
+                ans: 0,
+                exp: "Se menciona la tensión/contradicción entre socialización en torno a un proyecto (compartir pautas, normas) y el respeto a la idiosincrasia (diferenciación) del sujeto."
+            },
+            {
+                q: "En relación a la diferencia y la desigualdad en la escuela, la posición pedagógica del autor sostiene rigurosamente que:",
+                options: [
+                    "Solo las diferencias que no desigualen o toleren la desigualdad pueden admitirse y estimularse en la escolaridad obligatoria.",
+                    "Cualquier diferencia, incluso si genera desigualdad económica futura, debe ser exaltada como riqueza de especie.",
+                    "La desigualdad es un constructo biológico natural que la escuela no tiene capacidad de corregir ni desconsiderar.",
+                    "Las instituciones escolares deben jerarquizar las diferencias para legitimar la selección social en sociedades posmodernas."
+                ],
+                ans: 0,
+                exp: "El texto especifica que 'solo las diferencias y las prácticas que las protegen que no desigualen o toleren la desigualdad pueden admitirse en la escolaridad obligatoria'."
+            },
+            {
+                q: "¿Qué función principal cumple el concepto moderno de 'fracaso escolar' dentro de las escuelas que han alcanzado la escolarización universal?",
+                options: [
+                    "Actúa como un mecanismo técnico normalizador que excluye y etiqueta a quienes permanecen dentro del sistema, legitimando la desigualdad bajo el mérito.",
+                    "Sirve como herramienta de diagnóstico precoz para trasladar automáticamente a los alumnos a la educación privada superior.",
+                    "Es una fase temporal en el desarrollo intraindividual que Aristóteles ya preveía como necesaria para alcanzar la madurez.",
+                    "Es un indicador exclusivo de la falta de dotación genética de un individuo frente a conocimientos abstractos."
+                ],
+                ans: 0,
+                exp: "Cuando la obligatoriedad se hace efectiva, el fracaso escolar se convierte en una vía de carácter más 'técnico' de exclusión. Etiqueta al que no supera la norma y legitima las desigualdades."
+            },
+            {
+                q: "Basándose en la autora Isambert-Jamati (1992), Gimeno Sacristán señala que la idea misma de 'fracaso escolar':",
+                options: [
+                    "Tiene una historia muy corta, poco más de medio siglo, paralela a la implementación de la escolarización universal real.",
+                    "Se remonta a las propuestas elitistas de las escuelas catedralicias de la Edad Media.",
+                    "Fue inventada por la psicología diferencial a finales del siglo XVIII para justificar la educación especial.",
+                    "Desapareció totalmente tras la instauración democrática y la llegada de la escuela comprensiva."
+                ],
+                ans: 0,
+                exp: "El texto menciona textualmente: 'La idea de fracaso escolar tiene muy corta historia, poco más de medio siglo (ISAMBERT-JAMATI, 1992); la misma que la de la escolarización universal real...'."
+            },
+            {
+                q: "De acuerdo con el texto, ¿en qué momento del proceso curricular desaparece prácticamente la flexibilidad diseñada en los planes docentes?",
+                options: [
+                    "En el último paso de su desarrollo, cuando se someten los aprendizajes a tareas idénticas y a un mismo ritmo de exigencia para todos.",
+                    "En el diseño ministerial primario, debido a la falta de consenso ideológico sobre lo que se debe evaluar.",
+                    "Cuando los profesores planifican anualmente las competencias transversales requeridas por la ley.",
+                    "En el momento en que se aplica la evaluación formativa y autoadministrada por ordenador."
+                ],
+                ans: 0,
+                exp: "La flexibilidad 'queda prácticamente anulada en el último paso de su desarrollo: cuando los aprendizajes secuenciados son idénticos para los estudiantes, quienes son sometidos a tareas idénticas y a unas mismas exigencias de ritmo...'."
+            },
+            {
+                q: "El autor identifica un choque cultural-institucional cuando la escolaridad obligatoria se prolonga hasta la etapa secundaria. ¿A qué se debe esto?",
+                options: [
+                    "Al choque entre la presencia de jóvenes sin seleccionar y la persistencia de una mentalidad elitista, académica y propedéutica histórica del nivel secundario.",
+                    "A que la escuela elemental no entrega suficientes recursos intelectuales, lo que causa el abandono masivo de la escuela pública.",
+                    "Al intento político de reducir el presupuesto de la escuela media, eliminando las materias propedéuticas para convertirlas en especialización laboral.",
+                    "A que los estudiantes rechazan de plano la educación obligatoria al cumplir los 14 años exigiendo escuelas privadas."
+                ],
+                ans: 0,
+                exp: "El autor afirma que es 'un efecto del choque entre el hecho sociológico imparable de la presencia en las instituciones escolares de jóvenes sin seleccionar, por un lado, y la mentalidad elitista que históricamente ha caracterizado a la enseñanza secundaria, por otro'."
+            },
+            {
+                q: "Históricamente, las instituciones tuvieron que adoptar formas graduadas para el tratamiento de los alumnos. Estas formas se fundamentaron principalmente en:",
+                options: [
+                    "El desarrollo de la psicología evolutiva/diferencial y la instauración de la racionalidad taylorista de eficiencia organizacional.",
+                    "El modelo filosófico socrático de la mayéutica y las exigencias de la ilustración kantiana sobre la autonomía.",
+                    "La revolución industrial y la teoría psicoanalítica que segregaba a los alumnos por desarrollo afectivo.",
+                    "La abolición completa de las escuelas normales para instaurar aulas abiertas autogestionadas por estudiantes."
+                ],
+                ans: 0,
+                exp: "El texto enumera dos apoyos fundamentales: 'a) el desarrollo de la psicología evolutiva y diferencial, y b) la instauración de la racionalidad taylorista en las organizaciones industriales modernas'."
+            },
+            {
+                q: "El psicólogo Claparède postuló la 'escuela a la medida del niño' comparando la labor de los educadores con la de un:",
+                options: [
+                    "Director de circo, que explora en cada animal la aptitud que rinde más según su naturaleza, en lugar de obligarlos a hacer cosas para las que no están dotados.",
+                    "Juez severo, que aplica normativas rígidas independientemente del entorno social del sentenciado.",
+                    "Arquitecto moderno, que construye un solo modelo de edificio y obliga a los habitantes a adaptarse al espacio.",
+                    "Médico cirujano, que amputa aquello que sobra o que es diferente en la homogeneidad humana."
+                ],
+                ans: 0,
+                exp: "Claparède es citado diciendo: 'el director de circo explorará en cada una de sus bestias, la aptitud que rinda más (...) Los educadores desgraciadamente... deberían tomar modelo de estos conocedores de animales'."
+            },
+            {
+                q: "Según el texto, ¿qué efecto genera la concepción del progreso escolar basado estrictamente en el eje de la 'edad mental' y cursos secuenciales?",
+                options: [
+                    "Construye una noción de normalidad estandarizada, provocando que quienes no siguen el ritmo sean etiquetados como 'retrasados' o 'adelantados' (anormales).",
+                    "Evita el fracaso escolar porque garantiza que el profesor atienda individualmente las debilidades cognitivas de los estudiantes lentos.",
+                    "Promueve una diversidad equitativa eliminando las jerarquías académicas en toda la educación secundaria.",
+                    "Desaparece la función selectiva de la escuela, cumpliendo plenamente con la igualdad simple de Walzer."
+                ],
+                ans: 0,
+                exp: "Seguir los hitos de ese eje de edad y conocimiento 'define la normalidad. Quienes se salgan del estándar normativo, quienes no sigan el ritmo y la secuencia caen en la anormalidad' (zonas negativas y positivas)."
+            },
+            {
+                q: "El autor advierte de un riesgo evidente en el principio de que 'tratar igual a los desiguales produce desigualdad'. ¿Bajo qué condición Perrenoud acepta diversificar la pedagogía?",
+                options: [
+                    "A condición de que la diferenciación pedagógica no introduzca más desigualdad en lugar de mitigarla.",
+                    "A condición de crear vías de formación profesional aceleradas solo para los alumnos clasificados con déficit.",
+                    "Bajo el supuesto de que el estado pague a profesores exclusivos para alumnos superdotados.",
+                    "Siempre y cuando se eliminen todas las evaluaciones formales para evitar etiquetar el fracaso."
+                ],
+                ans: 0,
+                exp: "El texto afirma que tratar igual a los desiguales produce desigualdad, siendo válido diversificar (Perrenoud), 'a condición de que la diferenciación no introduzca más desigualdad'."
+            },
+            {
+                q: "Gimeno Sacristán analiza propuestas como las de Dottrens sobre la 'enseñanza estrictamente individualizada' a través de fichas. ¿Cuál es su conclusión pedagógica?",
+                options: [
+                    "Que son tácticas útiles para situaciones puntuales o alumnos con necesidades específicas, pero impracticables como solución general para la masificación.",
+                    "Que constituyen el método definitivo y moderno para erradicar por completo la desigualdad sociológica de las escuelas públicas.",
+                    "Que provocan invariablemente daños emocionales porque aíslan al sujeto de la necesaria homogeneización taylorista.",
+                    "Que deben aplicarse universalmente utilizando ordenadores para sustituir la carga laboral de los profesores en el aula común."
+                ],
+                ans: 0,
+                exp: "Dice que la enseñanza individualizada 'solo son tácticas y recursos viables para situaciones puntuales y para estudiantes con necesidades muy específicas... no una solución general al problema'."
+            },
+            {
+                q: "De cara a la práctica en el aula para atender a la diversidad, ¿qué opina el autor sobre el uso del libro de texto único?",
+                options: [
+                    "Considera que hace imposible diferenciar la pedagogía, por lo que demanda diversificar y proveer recursos y materiales de apoyo de distinta índole.",
+                    "Considera que es la única herramienta capaz de asegurar la 'igualdad simple' entre niños de distintas escuelas urbanas.",
+                    "Es el modelo ideal derivado de la psicología diferencial, ya que homogeneiza cognitivamente a los sujetos.",
+                    "Es indispensable, pero siempre y cuando el profesor no añada ningún recurso extra para no distraer del currículum común."
+                ],
+                ans: 0,
+                exp: "Afirma que 'Con un solo libro de texto, idéntico para toda la clase... es imposible diferenciar la pedagogía', reclamando recursos diversificados y materiales que apoyen el trabajo independiente."
+            },
+            {
+                q: "Para que la escuela pública cumpla con su vocación igualadora e integradora sin generar nueva desigualdad externa, Gimeno Sacristán advierte que debe:",
+                options: [
+                    "Mantener niveles de calidad equiparables a las escuelas privadas, garantizando el derecho a la educación en las mismas condiciones.",
+                    "Renunciar a los contenidos curriculares académicos clásicos y transformarse en centros puramente de socialización afectiva.",
+                    "Prohibir legalmente la existencia de cualquier tipo de escuela privada o concertada en el país.",
+                    "Restablecer los exámenes rigurosos de exclusión en primaria para elevar el nivel medio del alumnado urbano."
+                ],
+                ans: 0,
+                exp: "Señala explícitamente: 'Si no mantiene niveles de calidad equiparables a las escuelas privadas, se estará produciendo una desigualdad ante el derecho fundamental a la educación'."
+            },
+            {
+                q: "¿Por qué el autor argumenta que las desigualdades externas (contextos urbanos desfavorecidos vs residenciales) no pueden ser remediadas totalmente por la escuela?",
+                options: [
+                    "Porque desde la educación no se pueden combatir eficazmente las desigualdades sociales estructurales, solo tomar conciencia, paliarlas y compensarlas.",
+                    "Porque la inteligencia general descrita por la psicometría está predeterminada genéticamente por la clase social.",
+                    "Porque los profesores de la educación secundaria no poseen herramientas de individualización para zonas rurales.",
+                    "Porque el currículum de la escuela universal excluye temas sociológicos en sus programas de estudio."
+                ],
+                ans: 0,
+                exp: "Evidencia que 'desde la educación no se pueden combatir las desigualdades sociales. Poco podemos hacer... aparte de tomar y dar conciencia crítica... y establecer políticas compensatorias que pueden paliar, pero no remediar'."
+            },
+            {
+                q: "En el documento se menciona la historia de la coeducación como un claro ejemplo de:",
+                options: [
+                    "Resistencia ideológica y cultural a superar la segregación escolar que operaba en la clasificación de estudiantes.",
+                    "La adopción temprana y natural de la escuela igualitaria basada en la psicología diferencial.",
+                    "El fracaso absoluto de las políticas del estado para unificar la escuela media preuniversitaria.",
+                    "Cómo los profesores adaptaron materiales didácticos taylorizados de manera exitosa para diferentes ritmos de aprendizaje."
+                ],
+                ans: 0,
+                exp: "Menciona: 'Un ejemplo muy acertado para poner en evidencia las resistencias ideológicas a cambiar esas segregaciones lo ofrece la historia de la coeducación'."
+            },
+            {
+                q: "Comenius en la 'Didáctica Magna', argumenta que existe una única naturaleza humana que debe orientarse a mismos fines educativos. Según él, ¿qué es la diversidad de cualidades de los sujetos?",
+                options: [
+                    "Es simplemente un exceso o defecto de la armonía natural humana dotada de los mismos órganos.",
+                    "Es una falacia producto de la división de clases instaurada en las monarquías absolutas europeas.",
+                    "Es la base para justificar que la educación debe ser esencialmente privada y dictada en el hogar.",
+                    "Es la consecuencia de aplicar métodos instruccionales erróneos sin diferenciar los ciclos etarios de aprendizaje."
+                ],
+                ans: 0,
+                exp: "En la cita de Comenius dice que todos tienen una única e igual naturaleza, y que 'la expresada diversidad de cualidades no es sino exceso o defecto de la armonía natural...'."
+            },
+            {
+                q: "En el contexto de la sociología de la educación, el autor cita a Baudelot y Establet (1990) para referirse a que las resistencias hacia una educación secundaria universal son, en fondo:",
+                options: [
+                    "La resistencia a morir del elitismo social histórico de ese nivel educativo.",
+                    "La evidencia de la ineficacia de la pedagogía comprensiva en asignaturas de ciencias naturales.",
+                    "Una muestra irrefutable de que no todos los adolescentes poseen capacidad para la lectoescritura.",
+                    "Un problema estricto de financiación pública derivado del encarecimiento de los materiales de enseñanza."
+                ],
+                ans: 0,
+                exp: "Al referirse al elitismo histórico de la secundaria, remata afirmando que su resistencia a la prolongación obligatoria 'Es también la resistencia a morir del elitismo social (BAUDELOT ESTABLET, 1990)'."
+            },
+            {
+                q: "En una de las vías de solución pedagógica que plantea Gimeno Sacristán, ¿qué recomienda respecto a los objetivos exigibles del currículum común?",
+                options: [
+                    "Debatir y lograr consensos sobre lo que debe ser obligatoriamente común para todos, distinguiéndolo de aquello que es valioso pero no necesariamente obligatorio.",
+                    "Exigir inflexiblemente la totalidad de los contenidos científicos tradicionales para no bajar el nivel académico.",
+                    "Abolir la idea de currículum común y dejar que cada alumno decida los contenidos según sus intereses intraindividuales.",
+                    "Asignar la definición del currículum común exclusivamente a psicólogos psicometristas para basarlo en cocientes intelectuales."
+                ],
+                ans: 0,
+                exp: "En sus soluciones dice: 'Debatir y lograr consensos acerca de lo que debe ser común para todos, distinguiéndolo de lo que, aun siendo valioso, no tiene que ser necesariamente parte del currículum común'."
+            },
+            {
+                q: "¿Qué crítica formula el autor sobre la organización taylorista de las escuelas respecto al tratamiento de la diversidad?",
+                options: [
+                    "Que parcela el proceso de aprendizaje y clasifica al estudiante en fases artificiales asumiendo equivocadamente un ritmo universal y lineal exigible a todos.",
+                    "Que es demasiado laxa y no provee a los profesores de diagnósticos claros sobre quiénes son superdotados y quiénes tienen déficits cognitivos.",
+                    "Que impide la elaboración de normativas estadísticas al rechazar las campanas de Gauss en la psicometría educativa.",
+                    "Que delega la responsabilidad de enseñar exclusivamente en la educación tutorial masificando los recursos hacia la élite."
+                ],
+                ans: 0,
+                exp: "La crítica al taylorismo y graduación es que establecen una línea de progreso parcelada, creando una idea de 'progreso lineal al que se tenderá a ver como natural y universal; por tanto, exigible a todos', creando atípicos o fracasados artificialmente."
+            },
+            {
+                q: "Para Durkheim, la enseñanza secundaria mantenía una impronta que la hacía chocar con la idea de formación general para cualquier adolescente. Esa esencia radicaba en su carácter de:",
+                options: [
+                    "Pre-universitaria o propedéutica, orientada a ejercer la reflexión, la razón y sin relación con la educación utilitaria directa.",
+                    "Institución puramente clerical diseñada para adoctrinar mediante el sometimiento de la diversidad espiritual.",
+                    "Escuela remedial para jóvenes con severo bajo rendimiento originario del periodo ilustrado.",
+                    "Entrenamiento taylorista de mano de obra barata para la nueva revolución industrial excluyendo la reflexión académica."
+                ],
+                ans: 0,
+                exp: "Según Durkheim, la secundaria se entendía como antesala universitaria, preservando 'su impronta académica de origen: ejercer la reflexión, el juicio, la razón... sin relación con la formación utilitaria'."
+            },
+            {
+                q: "¿Qué implica la 'inconstancia intraindividual' en el reto educativo de las sociedades posmodernas?",
+                options: [
+                    "Que la persona cambia en sus capacidades, modos de comportarse e intereses, lo que exige modelos educativos que acomoden la inestabilidad del sujeto.",
+                    "Que los alumnos posmodernos han perdido permanentemente la facultad de sostener la atención en tareas idénticas.",
+                    "Que la psicometría ya no es capaz de medir el coeficiente intelectual general en sujetos menores de 14 años.",
+                    "Que el currículum de la escuela pública se ha vaciado de contenidos y solo prioriza actitudes pasajeras."
+                ],
+                ans: 0,
+                exp: "El sujeto no es del todo estático (inconstancia intraindividual). En la posmodernidad 'esa complejidad e inestabilidad de cada persona se acentúan considerablemente', haciendo más difícil que la escuela fije categorías inamovibles."
+            },
+            {
+                q: "Rufino Blanco, citado por Viñao, establecía a principios de siglo que la esencia de la graduación escolar se fundamentaba principalmente en:",
+                options: [
+                    "La clasificación de los niños mediante el criterio rector de la edad, asumiendo su correspondencia con etapas de maduración.",
+                    "La separación de sexos mediante instituciones coeducativas segregadas por el taylorismo.",
+                    "La libre elección de progreso continuado sin grados académicos rigurosos.",
+                    "El abandono del libro de texto en favor de la instrucción compensatoria comunitaria."
+                ],
+                ans: 0,
+                exp: "Viñao (1990) cita que 'La esencia de la graduación... era la clasificación de los niños por el criterio de la edad... bajo el supuesto de que la edad se corresponde con un estado de maduración...'."
+            },
+            {
+                q: "Sobre la distribución del tiempo del profesorado, Gimeno Sacristán aconseja que la obsesión por enseñar 'a todos a la vez lo mismo en el mismo tiempo' conduce a:",
+                options: [
+                    "La exclusión de muchos rezagados que acabarán viéndose forzados a buscar ayudas paralelas externas a la escuela obligatoria.",
+                    "El éxito infalible del sistema propedéutico logrando la igualdad simple anhelada por Walzer.",
+                    "Un empobrecimiento inevitable de la socialización compensatoria para minorías.",
+                    "La erradicación final del concepto normativo de 'fracaso escolar' en la secundaria media."
+                ],
+                ans: 0,
+                exp: "Advierte que enseñar a todos lo mismo en el mismo tiempo 'es una aspiración que conduce a la exclusión de muchos, o a que los rezagados... tengan que buscar ayudas paralelas fuera de la escuela obligatoria'."
+            },
+            {
+                q: "Titone señalaba en su tratado didáctico que la respuesta organizativa y de aula a las aportaciones de la psicología diferencial era:",
+                options: [
+                    "Reclamar una pedagogía individualizada que establezca estrategias de enseñanza ajustadas a los rasgos y perfiles de cada alumno.",
+                    "Promover un currículum estandarizado basado estrictamente en el modelo del árbol y no en el de la máquina.",
+                    "Rechazar terminantemente los principios de individualidad de John Stuart Mill.",
+                    "Instituir un único examen de grado nacional para depurar estadísticamente la campana de Gauss."
+                ],
+                ans: 0,
+                exp: "Titone afirmaba que la psicología diferencial 'reclama una pedagogía individualizada' derivada de poner en evidencia factores de la inteligencia, personalidad, estilos cognitivos..."
+            },
+            {
+                q: "¿Qué conclusión central se deriva de la afirmación de que 'una pedagogía que trata igual a los que son desiguales produce desigualdad'?",
+                options: [
+                    "La necesidad ineludible de flexibilizar prácticas, introducir fórmulas de compensación y diferenciar pedagógicamente dentro del marco igualador escolar.",
+                    "La inoperancia de cualquier sistema educativo público y la superioridad del modelo de educación tutorial privado y elitista.",
+                    "La urgencia de retornar a los currículos rígidos pre-universitarios que no consideraban la variedad interindividual como un valor.",
+                    "Que la idea de igualdad en el derecho a la escolaridad obligatoria es un objetivo que atenta biológicamente contra la diversidad de la especie."
+                ],
+                ans: 0,
+                exp: "El principio sigue teniendo validez para buscar estrategias pedagógicas que diversifiquen y compensen, afirmando que 'en la flexibilidad se acomodan mejor los sujetos diferentes' sin abandonar la igualdad de derecho."
+            }
+        ];
+
+        /* ==========================================
+           ESTADO Y LÓGICA DE APLICACIÓN
+           ========================================== */
+        let appState = {
+            mode: null, // 'practice' | 'exam'
+            questions: [],
+            currentIndex: 0,
+            answers: {}, // { questionId_index: selectedOptionIndex }
+            marked: new Set(),
+            timeRemaining: 3600, // 60 min
+            timerId: null
+        };
+
+        // DOM Elements
+        const screens = {
+            home: document.getElementById('home-screen'),
+            sim: document.getElementById('simulator-screen'),
+            res: document.getElementById('results-screen')
+        };
+        const navbar = document.getElementById('sticky-navbar');
+        const timerEl = document.getElementById('timer');
+        const btnForceFinish = document.getElementById('btn-force-finish');
+
+        // Inicialización
+        function startApp(mode) {
+            appState.mode = mode;
+            // Shuffle preguntas y sus opciones
+            appState.questions = sourceQuestions.map((q, idx) => {
+                let optionsData = q.options.map((optText, oIdx) => ({
+                    text: optText,
+                    isCorrect: oIdx === q.ans
+                }));
+                // Mezclar opciones
+                optionsData = optionsData.sort(() => Math.random() - 0.5);
+
+                // Encontrar el nuevo indice correcto
+                let newCorrectIdx = optionsData.findIndex(o => o.isCorrect);
+
+                return {
+                    id: idx,
+                    originalQ: q.q,
+                    optionsData: optionsData,
+                    correctIdx: newCorrectIdx,
+                    exp: q.exp
+                };
+            }).sort(() => Math.random() - 0.5); // Mezclar orden de preguntas
+
+            appState.currentIndex = 0;
+            appState.answers = {};
+            appState.marked.clear();
+
+            screens.home.style.display = 'none';
+            screens.sim.style.display = 'grid';
+            navbar.classList.add('active');
+
+            document.getElementById('nav-mode-indicator').innerText = mode === 'practice' ? 'Modo Práctica' : 'Modo Simulacro';
+
+            if (mode === 'exam') {
+                appState.timeRemaining = 3600;
+                timerEl.style.display = 'inline';
+                btnForceFinish.style.display = 'inline-block';
+                document.getElementById('btn-check').style.display = 'none';
+                startTimer();
+            } else {
+                timerEl.style.display = 'none';
+                btnForceFinish.style.display = 'none';
+                document.getElementById('btn-check').style.display = 'inline-block';
+            }
+
+            renderSidebar();
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = appState.questions[appState.currentIndex];
+
+            document.getElementById('q-number').innerText = `Pregunta ${appState.currentIndex + 1} de 30`;
+            document.getElementById('q-text').innerText = q.originalQ;
+            document.getElementById('nav-progress').innerText = `Pregunta: ${appState.currentIndex + 1} / 30`;
+
+            // Checkbox revisión
+            document.getElementById('mark-review').checked = appState.marked.has(appState.currentIndex);
+
+            // Botones navegación
+            document.getElementById('btn-prev').disabled = appState.currentIndex === 0;
+
+            if (appState.currentIndex === 29) {
+                document.getElementById('btn-next').style.display = 'none';
+                if (appState.mode === 'practice') {
+                    document.getElementById('btn-finish-sidebar').style.display = 'block';
+                }
+            } else {
+                document.getElementById('btn-next').style.display = 'inline-block';
+            }
+
+            // Options render
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            let answeredOpt = appState.answers[appState.currentIndex];
+            let isCheckedInPractice = appState.mode === 'practice' && q.checked;
+
+            q.optionsData.forEach((opt, idx) => {
+                const optDiv = document.createElement('div');
+                optDiv.className = 'option-item';
+
+                // Letra de opción (A, B, C, D)
+                const letterSpan = document.createElement('strong');
+                letterSpan.style.marginRight = '15px';
+                letterSpan.style.color = 'var(--secondary-blue)';
+                letterSpan.innerText = String.fromCharCode(65 + idx) + ') ';
+
+                optDiv.appendChild(letterSpan);
+                optDiv.appendChild(document.createTextNode(opt.text));
+
+                if (answeredOpt === idx) optDiv.classList.add('selected');
+
+                if (isCheckedInPractice) {
+                    optDiv.style.pointerEvents = 'none'; // Bloquear click si ya revisó
+                    if (idx === q.correctIdx) optDiv.classList.add('correct');
+                    else if (answeredOpt === idx && idx !== q.correctIdx) optDiv.classList.add('incorrect');
+                } else {
+                    optDiv.onclick = () => selectOption(idx);
+                }
+
+                container.appendChild(optDiv);
+            });
+
+            // Feedback panel behavior
+            const fbPanel = document.getElementById('feedback-panel');
+            if (isCheckedInPractice) {
+                fbPanel.style.display = 'block';
+                fbPanel.querySelector('#feedback-title').innerText = (answeredOpt === q.correctIdx) ? '¡Correcto!' : 'Respuesta Incorrecta';
+                fbPanel.querySelector('#feedback-title').style.color = (answeredOpt === q.correctIdx) ? 'var(--success)' : 'var(--danger)';
+                fbPanel.querySelector('#feedback-text').innerText = q.exp;
+                document.getElementById('btn-check').style.display = 'none';
+            } else {
+                fbPanel.style.display = 'none';
+                if (appState.mode === 'practice') document.getElementById('btn-check').style.display = 'inline-block';
+            }
+
+            updateSidebarHighlight();
+        }
+
+        function selectOption(idx) {
+            appState.answers[appState.currentIndex] = idx;
+            const options = document.querySelectorAll('.option-item');
+            options.forEach(o => o.classList.remove('selected'));
+            options[idx].classList.add('selected');
+
+            // Actualizar grid
+            const btn = document.getElementById(`nav-btn-${appState.currentIndex}`);
+            btn.classList.add('answered');
+            updateSidebarCounts();
+        }
+
+        function checkAnswer() {
+            if (appState.answers[appState.currentIndex] === undefined) {
+                alert("Por favor selecciona una opción antes de comprobar.");
+                return;
+            }
+            appState.questions[appState.currentIndex].checked = true;
+            loadQuestion(); // Re-render for colors
+        }
+
+        function changeQuestion(dir) {
+            appState.currentIndex += dir;
+            loadQuestion();
+        }
+
+        function toggleMarkReview() {
+            const isChecked = document.getElementById('mark-review').checked;
+            const btn = document.getElementById(`nav-btn-${appState.currentIndex}`);
+
+            if (isChecked) {
+                appState.marked.add(appState.currentIndex);
+                btn.classList.add('marked');
+            } else {
+                appState.marked.delete(appState.currentIndex);
+                btn.classList.remove('marked');
+            }
+            updateSidebarCounts();
+        }
+
+        /* ==========================================
+           NAVEGACIÓN LATERAL (Sidebar)
+           ========================================== */
+        function renderSidebar() {
+            const grid = document.getElementById('grid-nav');
+            grid.innerHTML = '';
+            for (let i = 0; i < 30; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'nav-btn';
+                btn.id = `nav-btn-${i}`;
+                btn.innerText = i + 1;
+                btn.onclick = () => { appState.currentIndex = i; loadQuestion(); };
+                grid.appendChild(btn);
+            }
+            updateSidebarCounts();
+        }
+
+        function updateSidebarHighlight() {
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`nav-btn-${appState.currentIndex}`).classList.add('active');
+        }
+
+        function updateSidebarCounts() {
+            let answered = Object.keys(appState.answers).length;
+            document.getElementById('count-answered').innerText = answered;
+            document.getElementById('count-marked').innerText = appState.marked.size;
+        }
+
+        /* ==========================================
+           CRONÓMETRO (Simulacro)
+           ========================================== */
+        function startTimer() {
+            clearInterval(appState.timerId);
+            updateTimerDisplay();
+            appState.timerId = setInterval(() => {
+                appState.timeRemaining--;
+                updateTimerDisplay();
+                if (appState.timeRemaining <= 0) {
+                    clearInterval(appState.timerId);
+                    alert("¡Tiempo agotado! El simulacro finalizará automáticamente.");
+                    finishExam();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            let min = Math.floor(appState.timeRemaining / 60);
+            let sec = appState.timeRemaining % 60;
+            timerEl.innerText = `⏱️ ${min.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+            if (appState.timeRemaining < 300) timerEl.style.color = 'darkred'; // < 5 mins
+        }
+
+        function endSimulatorPrompt() {
+            let answered = Object.keys(appState.answers).length;
+            let msg = answered < 30 ? `Has respondido ${answered} de 30 preguntas.\n¿Estás seguro de finalizar y ver tus resultados?` : "¿Deseas finalizar la prueba y ver tus resultados?";
+            if (confirm(msg)) finishExam();
+        }
+
+        /* ==========================================
+           SISTEMA DE RESULTADOS
+           ========================================== */
+        function finishExam() {
+            clearInterval(appState.timerId);
+
+            // Ocultar layout principal, mostrar resultados
+            screens.sim.style.display = 'none';
+            navbar.classList.remove('active');
+            screens.res.style.display = 'block';
+
+            let correctCount = 0;
+            const reportContainer = document.getElementById('detailed-report');
+            reportContainer.innerHTML = '<h3 style="margin-bottom: 20px; border-bottom: 2px solid var(--border-color); padding-bottom: 10px;">Revisión Detallada</h3>';
+
+            appState.questions.forEach((q, idx) => {
+                let userAnsIdx = appState.answers[idx];
+                let isCorrect = userAnsIdx === q.correctIdx;
+                if (isCorrect) correctCount++;
+
+                // Generar reporte
+                const itemDiv = document.createElement('div');
+                itemDiv.className = `report-item ${isCorrect ? 'correct' : 'incorrect'}`;
+
+                let userAnsText = userAnsIdx !== undefined ? q.optionsData[userAnsIdx].text : "<i>No respondida</i>";
+                let correctAnsText = q.optionsData[q.correctIdx].text;
+
+                itemDiv.innerHTML = `
+                    <h4>Pregunta ${idx + 1}</h4>
+                    <p style="font-weight: 500; margin-bottom: 15px;">${q.originalQ}</p>
+                    <p><strong>Tu respuesta:</strong> <span style="color: ${isCorrect ? 'var(--success)' : 'var(--danger)'}">${userAnsText}</span></p>
+                    ${!isCorrect ? `<p><strong>Respuesta correcta:</strong> ${correctAnsText}</p>` : ''}
+                    <div class="report-explanation"><strong>Fundamentación:</strong> ${q.exp}</div>
+                `;
+                reportContainer.appendChild(itemDiv);
+            });
+
+            // Animación del círculo SVG y cálculo de puntaje
+            const percentage = Math.round((correctCount / 30) * 100);
+            document.getElementById('correct-count').innerText = correctCount;
+            document.getElementById('score-text').innerText = `${percentage}%`;
+
+            // Stroke dasharray format: "valor_pintado, total" (total = 100 en el circulo configurado)
+            setTimeout(() => {
+                document.getElementById('svg-circle').setAttribute('stroke-dasharray', `${percentage}, 100`);
+                // Colorear círculo según resultado
+                document.getElementById('svg-circle').style.stroke = percentage >= 70 ? 'var(--success)' : 'var(--danger)';
+            }, 300);
+
+            // Badge de Aprobación
+            const badge = document.getElementById('status-badge');
+            if (percentage >= 70) {
+                badge.className = 'status-badge status-aprobado';
+                badge.innerText = '¡Aprobado! Nivel de Excelencia';
+            } else {
+                badge.className = 'status-badge status-reprobado';
+                badge.innerText = 'Reprobado. Se requiere repaso profundo';
+            }
+
+            // Scroll arriba
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+<script src="protect.js"></script>
+</body>
+
+</html>

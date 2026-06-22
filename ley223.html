@@ -1,0 +1,1589 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Examen - Ley N.º 223</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-dark: #0f172a;
+            --primary-blue: #1d4ed8;
+            --primary-light: #3b82f6;
+            --bg-body: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-main: #334155;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --success: #10b981;
+            --success-light: #d1fae5;
+            --error: #ef4444;
+            --error-light: #fee2e2;
+            --marked: #f59e0b;
+            --marked-light: #fef3c7;
+            --font-family: 'Inter', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-family);
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* --- Encabezado Superior --- */
+        .top-header {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary-blue));
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-inicio {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-inicio:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-1px);
+        }
+
+        /* --- Navbar Sticky --- */
+        .sticky-nav {
+            position: sticky;
+            top: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 24px;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex: 1;
+        }
+
+        /* Toggle Modo */
+        .mode-toggle {
+            display: flex;
+            background: var(--bg-body);
+            border-radius: 8px;
+            padding: 4px;
+            border: 1px solid var(--border-color);
+        }
+
+        .mode-btn {
+            padding: 6px 16px;
+            border: none;
+            background: transparent;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .mode-btn.active {
+            background: var(--primary-light);
+            color: white;
+            box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
+        }
+
+        /* Progreso y Tiempo */
+        .progress-wrapper {
+            flex: 1;
+            max-width: 400px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .progress-bar-container {
+            flex: 1;
+            height: 8px;
+            background: var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary-blue);
+            width: 0%;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .timer {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            color: var(--primary-dark);
+            background: var(--bg-body);
+            padding: 6px 12px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-terminar {
+            color: var(--error);
+            background: transparent;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 8px;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+
+        .btn-terminar:hover {
+            background: var(--error-light);
+        }
+
+        /* --- Contenedor Principal --- */
+        .main-container {
+            max-width: 1200px;
+            margin: 32px auto;
+            padding: 0 24px;
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 24px;
+            flex: 1;
+        }
+
+        .premium-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+            padding: 32px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        /* --- Área de Pregunta (Izquierda) --- */
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .category-pill {
+            background: #e0e7ff;
+            color: var(--primary-blue);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .mark-review {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .mark-review input {
+            cursor: pointer;
+            width: 16px;
+            height: 16px;
+            accent-color: var(--marked);
+        }
+
+        .question-text {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--primary-dark);
+            margin-bottom: 24px;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 16px 20px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.95rem;
+        }
+
+        .option-label:hover {
+            border-color: #cbd5e1;
+            background: #f8fafc;
+        }
+
+        .option-label input {
+            display: none;
+        }
+
+        .option-indicator {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--text-muted);
+            border-radius: 50%;
+            margin-right: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        /* Estados de Opción */
+        .option-label.selected {
+            border-color: var(--primary-blue);
+            background: #eff6ff;
+        }
+
+        .option-label.selected .option-indicator {
+            border-color: var(--primary-blue);
+            background: var(--primary-blue);
+            color: white;
+        }
+
+        .option-label.correct-reveal {
+            border-color: var(--success);
+            background: var(--success-light);
+        }
+
+        .option-label.correct-reveal .option-indicator {
+            border-color: var(--success);
+            background: var(--success);
+            color: white;
+        }
+
+        .option-label.error-reveal {
+            border-color: var(--error);
+            background: var(--error-light);
+        }
+
+        .option-label.error-reveal .option-indicator {
+            border-color: var(--error);
+            background: var(--error);
+            color: white;
+        }
+
+        /* Botones de Navegación */
+        .action-buttons {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--border-color);
+            padding-top: 24px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: none;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--border-color);
+            color: var(--text-main);
+        }
+
+        .btn-outline:hover:not(:disabled) {
+            background: var(--bg-body);
+            border-color: #cbd5e1;
+        }
+
+        .btn-primary {
+            background: var(--primary-blue);
+            color: white;
+            box-shadow: 0 4px 6px rgba(29, 78, 216, 0.2);
+        }
+
+        .btn-primary:hover {
+            background: #1e40af;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Feedback Práctica */
+        .feedback-panel {
+            margin-top: 20px;
+            padding: 16px;
+            border-radius: 8px;
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .feedback-panel.show {
+            display: block;
+        }
+
+        .feedback-title {
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .feedback-text {
+            font-size: 0.9rem;
+            color: #475569;
+        }
+
+        /* --- Panel de Control (Derecha) --- */
+        .panel-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--primary-dark);
+            border-bottom: 2px solid var(--bg-body);
+            padding-bottom: 10px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .stat-box {
+            background: var(--bg-body);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-blue);
+        }
+
+        .stat-value.marked {
+            color: var(--marked);
+        }
+
+        .nav-grid-title {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+
+        .grid-numbers {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .grid-btn {
+            aspect-ratio: 1;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: white;
+            color: var(--text-main);
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .grid-btn:hover {
+            background: var(--bg-body);
+        }
+
+        .grid-btn.answered {
+            background: #e0e7ff;
+            border-color: #a5b4fc;
+            color: var(--primary-blue);
+        }
+
+        .grid-btn.marked {
+            background: var(--marked-light);
+            border-color: #fcd34d;
+            color: #b45309;
+        }
+
+        .grid-btn.marked.answered {
+            background: linear-gradient(135deg, var(--marked-light) 50%, #e0e7ff 50%);
+        }
+
+        .grid-btn.current {
+            border: 2px solid var(--primary-blue);
+            box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.2);
+        }
+
+        .btn-finish-exam {
+            width: 100%;
+            justify-content: center;
+            background: var(--primary-blue);
+            padding: 14px;
+            font-size: 1rem;
+        }
+
+        .info-box {
+            margin-top: 24px;
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .info-box h4 {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+        }
+
+        .info-box p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-align: justify;
+        }
+
+        /* --- Vista de Resultados --- */
+        .results-container {
+            display: none;
+            flex-direction: column;
+            gap: 24px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .score-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 24px;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 150px;
+            height: 150px;
+        }
+
+        .chart-svg {
+            transform: rotate(-90deg);
+            width: 100%;
+            height: 100%;
+        }
+
+        .chart-bg {
+            fill: none;
+            stroke: var(--border-color);
+            stroke-width: 8;
+        }
+
+        .chart-progress {
+            fill: none;
+            stroke-width: 8;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1.5s ease-out;
+        }
+
+        .chart-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .chart-text span {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .score-details h2 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+
+        .score-details p {
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .status-aprobado {
+            background: var(--success-light);
+            color: #065f46;
+        }
+
+        .status-reprobado {
+            background: var(--error-light);
+            color: #991b1b;
+        }
+
+        .report-item {
+            border-bottom: 1px solid var(--border-color);
+            padding: 20px 0;
+        }
+
+        .report-item:last-child {
+            border-bottom: none;
+        }
+
+        .report-q {
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .report-ans {
+            font-size: 0.9rem;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .report-icon {
+            margin-top: 2px;
+        }
+
+        .ans-user {
+            color: var(--text-muted);
+        }
+
+        .ans-correct {
+            color: var(--success);
+            font-weight: 500;
+        }
+
+        .report-foundation {
+            margin-top: 12px;
+            padding: 12px;
+            background: #f8fafc;
+            border-left: 4px solid var(--primary-light);
+            border-radius: 0 6px 6px 0;
+            font-size: 0.85rem;
+            color: #475569;
+        }
+
+        /* --- Footer --- */
+        footer {
+            margin-top: auto;
+            text-align: center;
+            padding: 24px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* Utilidades */
+        .hidden {
+            display: none !important;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+
+            .sticky-nav {
+                flex-direction: column;
+                gap: 12px;
+                align-items: stretch;
+            }
+
+            .nav-controls {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .progress-wrapper {
+                max-width: 100%;
+            }
+
+            .score-card {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .top-header {
+                flex-direction: column;
+                gap: 12px;
+                text-align: center;
+            }
+
+            .action-buttons {
+                flex-direction: column-reverse;
+                gap: 12px;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="top-header">
+        <div class="header-title">📖 Ley 223 Personas con discapacidad</div>
+        <a href="index.html" class="btn-inicio">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
+            INICIO
+        </a>
+    </header>
+
+    <nav class="sticky-nav" id="quiz-nav">
+        <div class="nav-controls">
+            <div class="mode-toggle">
+                <button class="mode-btn active" id="btn-mode-simulacro"
+                    onclick="setMode('simulacro')">Simulacro</button>
+                <button class="mode-btn" id="btn-mode-practica" onclick="setMode('practica')">Práctica</button>
+            </div>
+
+            <div class="progress-wrapper">
+                <span>Pregunta <span id="current-q-num">1</span>/<span id="total-q-num">25</span></span>
+                <div class="progress-bar-container">
+                    <div class="progress-fill" id="progress-bar"></div>
+                </div>
+            </div>
+
+            <div class="timer" id="timer-display">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <span id="time-text">30:00</span>
+            </div>
+        </div>
+
+        <button class="btn-terminar" onclick="confirmFinish()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+            Terminar
+        </button>
+    </nav>
+
+    <main class="main-container">
+
+        <!-- VISTA DEL CUESTIONARIO -->
+        <div id="quiz-view" style="display: contents;">
+            <!-- Área de la Pregunta -->
+            <div class="premium-card" id="question-card">
+                <div class="question-header">
+                    <span class="category-pill">Ley N.º 223</span>
+                    <label class="mark-review">
+                        <input type="checkbox" id="mark-checkbox" onchange="toggleMark()">
+                        Marcar para revisión
+                    </label>
+                </div>
+
+                <div class="question-text" id="question-text">
+                    Cargando pregunta...
+                </div>
+
+                <div class="options-container" id="options-container">
+                    <!-- Opciones generadas por JS -->
+                </div>
+
+                <!-- Panel de retroalimentación (Solo en Modo Práctica) -->
+                <div id="feedback-panel" class="feedback-panel">
+                    <div class="feedback-title" id="feedback-title"></div>
+                    <div class="feedback-text" id="feedback-text"></div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-outline" id="btn-prev" onclick="navigate(-1)">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="m15 18-6-6 6-6" />
+                        </svg>
+                        Anterior
+                    </button>
+
+                    <button class="btn btn-primary hidden" id="btn-check" onclick="checkAnswerPractice()">
+                        Comprobar
+                    </button>
+
+                    <button class="btn btn-primary" id="btn-next" onclick="navigate(1)">
+                        Siguiente
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="m9 18 6-6-6-6" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Panel de Control Lateral -->
+            <div>
+                <div class="premium-card" style="padding: 24px;">
+                    <div class="panel-title">Panel de Control</div>
+
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <div class="stat-label">Respondidas</div>
+                            <div class="stat-value"><span id="stat-answered">0</span>/25</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">Marcadas</div>
+                            <div class="stat-value marked" id="stat-marked">0</div>
+                        </div>
+                    </div>
+
+                    <div class="nav-grid-title">Navegación Directa</div>
+                    <div class="grid-numbers" id="grid-numbers">
+                        <!-- Botones de grilla generados por JS -->
+                    </div>
+
+                    <button class="btn btn-primary btn-finish-exam" onclick="confirmFinish()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                        </svg>
+                        Finalizar y Calificar
+                    </button>
+                </div>
+
+                <div class="info-box">
+                    <h4>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary-blue)"
+                            stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="16" x2="12" y2="12"></line>
+                            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                        </svg>
+                        ¿Sabías que?
+                    </h4>
+                    <p>La Ley N.º 223 tiene por objeto garantizar a las personas con discapacidad, el ejercicio pleno de
+                        sus derechos y deberes en igualdad de condiciones y equiparación de oportunidades, bajo un
+                        sistema de protección integral.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- VISTA DE RESULTADOS -->
+        <div id="results-view" class="results-container premium-card" style="grid-column: 1 / -1;">
+            <div class="score-card">
+                <div class="chart-container">
+                    <svg class="chart-svg" viewBox="0 0 100 100">
+                        <circle class="chart-bg" cx="50" cy="50" r="40"></circle>
+                        <circle class="chart-progress" id="score-circle" cx="50" cy="50" r="40" stroke-dasharray="251.2"
+                            stroke-dashoffset="251.2"></circle>
+                    </svg>
+                    <div class="chart-text">
+                        <span id="score-percentage">0%</span>
+                        <span>Precisión</span>
+                    </div>
+                </div>
+
+                <div class="score-details">
+                    <h2>Resultados del Examen</h2>
+                    <p>Has completado el simulador de la Ley N.º 223.</p>
+                    <div class="stats-grid" style="margin-bottom: 16px;">
+                        <div class="stat-box">
+                            <div class="stat-label">Correctas</div>
+                            <div class="stat-value" style="color:var(--success)" id="res-correct">0</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">Incorrectas</div>
+                            <div class="stat-value" style="color:var(--error)" id="res-incorrect">0</div>
+                        </div>
+                    </div>
+                    <div id="status-badge" class="status-badge status-aprobado">APROBADO</div>
+                </div>
+
+                <div>
+                    <button class="btn btn-outline" onclick="location.reload()"
+                        style="margin-bottom: 12px; width: 100%; justify-content: center;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                            <path d="M3 3v5h5" />
+                        </svg>
+                        Reintentar Examen
+                    </button>
+                </div>
+            </div>
+
+            <div style="margin-top: 32px;">
+                <h3 style="border-bottom: 2px solid var(--border-color); padding-bottom: 12px; margin-bottom: 24px;">
+                    Reporte Detallado y Fundamentos</h3>
+                <div id="detailed-report">
+                    <!-- Reporte generado por JS -->
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer>
+        Créditos: Camino hacia la excelencia-67366949
+    </footer>
+
+    <script>
+        // --- BASE DE DATOS DE PREGUNTAS ---
+        const questionsData = [
+            {
+                id: 1,
+                text: "Según el artículo 1 de la Ley N.º 223, el objeto principal de la Ley es:",
+                options: [
+                    "Establecer beneficios económicos para las personas con discapacidad.",
+                    "Regular exclusivamente la educación especial.",
+                    "Garantizar el ejercicio pleno de derechos y deberes en igualdad de condiciones y equiparación de oportunidades.",
+                    "Crear instituciones de rehabilitación en todos los municipios."
+                ],
+                correct: 2,
+                foundation: "Art. 1. (OBJETO). El objeto de la presente Ley es garantizar a las personas con discapacidad, el ejercicio pleno de sus derechos y deberes en igualdad de condiciones y equiparación de oportunidades, trato preferente bajo un sistema de protección integral."
+            },
+            {
+                id: 2,
+                text: "¿Cuál de los siguientes NO constituye un fin de la Ley N.º 223?",
+                options: [
+                    "Promover el respeto de la dignidad de las personas con discapacidad.",
+                    "Mejorar la calidad de vida reduciendo la exclusión social.",
+                    "Promover políticas públicas en diferentes ámbitos sociales.",
+                    "Sustituir las competencias de los gobiernos autónomos."
+                ],
+                correct: 3,
+                foundation: "Art. 2. (FINES). La sustitución de competencias no es un fin. La ley busca lograr inclusión en todos los niveles del Estado sin sustituir competencias constitucionales."
+            },
+            {
+                id: 3,
+                text: "El ámbito de aplicación de la Ley N.º 223 comprende:",
+                options: [
+                    "Únicamente instituciones públicas.",
+                    "Solo instituciones educativas.",
+                    "Entidades públicas y privadas de carácter lucrativo.",
+                    "Todo el territorio del Estado y todas las instituciones públicas, privadas, cooperativas y de economía mixta."
+                ],
+                correct: 3,
+                foundation: "Art. 3. (ÁMBITO DE APLICACIÓN). La presente Ley es aplicable en todo el territorio del Estado Plurinacional y de cumplimiento obligatorio por todos los Órganos del Estado, así como por las instituciones; sean estas públicas, privadas, cooperativas y/o de economía mixta."
+            },
+            {
+                id: 4,
+                text: "El principio de “Accesibilidad” en la ley N.º 223 implica que:",
+                options: [
+                    "Solo las edificaciones públicas deben adaptarse.",
+                    "Se priorice únicamente el acceso económico.",
+                    "Los servicios de la sociedad puedan ser utilizados por las personas con discapacidad sin restricciones arquitectónicas, físicas, sociales o comunicacionales.",
+                    "Las personas con discapacidad reciban subsidios especiales."
+                ],
+                correct: 2,
+                foundation: "Art. 4 inc. d. Accesibilidad: Por el que los servicios que goza la sociedad puedan también acomodarse para ser accedidos por las personas con discapacidad, sin restricción alguna, sean arquitectónicas, físicas, sociales, económicas, culturales, comunicacionales."
+            },
+            {
+                id: 5,
+                text: "El principio de “Asistencia Económica Estatal” en la ley N.º 223 establece que:",
+                options: [
+                    "Todas las personas con discapacidad reciben una renta universal.",
+                    "El Estado promueve una renta solidaria para personas con discapacidad grave y muy grave.",
+                    "Solo las personas con discapacidad visual reciben apoyo económico.",
+                    "La asistencia económica es responsabilidad exclusiva de los municipios."
+                ],
+                correct: 1,
+                foundation: "Art. 4 inc. h. Asistencia Económica Estatal: Por el que el Estado promueve una renta solidaria para las personas con discapacidad grave y muy grave; y asistencia económica mediante planes, programas y proyectos a las personas con discapacidad."
+            },
+            {
+                id: 6,
+                text: "Según la Ley N.º 223, la discapacidad es el resultado de:",
+                options: [
+                    "Una enfermedad permanente.",
+                    "Una limitación física exclusivamente.",
+                    "La interacción de una persona con deficiencias y diversas barreras físicas, psicológicas, sociales, culturales y comunicacionales.",
+                    "Una condición médica certificada."
+                ],
+                correct: 2,
+                foundation: "Art. 5 inc. a. Discapacidad: Es el resultado de la interacción de la persona, con deficiencias de función físicas, psíquicas, intelectuales y/o sensoriales... con diversas barreras físicas, psicológicas, sociales, culturales y comunicacionales."
+            },
+            {
+                id: 7,
+                text: "¿Cuál de las siguientes definiciones corresponde a “Trato Preferente” según la ley N.º 223?",
+                options: [
+                    "Beneficios económicos especiales.",
+                    "Acciones integradoras destinadas a eliminar desventajas y garantizar igualdad y equiparación.",
+                    "Atención médica prioritaria.",
+                    "Asistencia jurídica gratuita."
+                ],
+                correct: 1,
+                foundation: "Art. 5 inc. b. Trato Preferente: Son las acciones integradoras que procuran eliminar las desventajas de las personas con discapacidad, garantizando su equiparación e igualdad con el resto de las personas con carácter de primacía."
+            },
+            {
+                id: 8,
+                text: "Según la ley N.º 223, una persona que requiere asistencia permanente de otra para realizar actividades de la vida diaria posee:",
+                options: [
+                    "Discapacidad moderada.",
+                    "Discapacidad grave.",
+                    "Discapacidad múltiple.",
+                    "Discapacidad muy grave."
+                ],
+                correct: 3,
+                foundation: "Art. 5 inc. n. Grado de Discapacidad muy Grave: Calificación que se refiere a personas con síntomas, signos o secuelas que imposibilitan la realización de las actividades de la vida diaria y requiere asistencia permanente de otra persona."
+            },
+            {
+                id: 9,
+                text: "¿Cuál de las siguientes actividades pertenece al concepto de actividades de la vida diaria de acuerdo a la ley N.º 223?",
+                options: [
+                    "Exclusivamente el autocuidado.",
+                    "Solo las actividades laborales.",
+                    "Comunicación, actividad física, funciones manuales, transporte y actividades sociales.",
+                    "Únicamente vestirse y alimentarse."
+                ],
+                correct: 2,
+                foundation: "Art. 5 inc. o. Actividades de la Vida Diaria: ...y otras actividades de la vida diaria (comunicación, actividad física, actividad sensorial, funciones manuales, transporte, función sexual, sueño, actividades sociales y de ocio)."
+            },
+            {
+                id: 10,
+                text: "La educación inclusiva según la ley N.º 223, debe responder a la diversidad mediante:",
+                options: [
+                    "La creación exclusiva de centros especiales.",
+                    "La separación de estudiantes según discapacidad.",
+                    "Adaptaciones físicas, curriculares y personas de apoyo para reducir la exclusión educativa.",
+                    "Evaluaciones diferenciadas únicamente."
+                ],
+                correct: 2,
+                foundation: "Art. 5 inc. r. Educación Inclusiva: La educación debe dar respuesta a la diversidad mediante adaptaciones físicas, curriculares y personas de apoyo buscando mayor participación en el aprendizaje, las culturas y las comunidades para reducir la exclusión."
+            },
+            {
+                id: 11,
+                text: "Según el artículo 7 de la ley N.º 223, la familia:",
+                options: [
+                    "Puede limitar derechos para proteger a la persona con discapacidad.",
+                    "Tiene funciones únicamente económicas.",
+                    "Debe promover la autonomía y respetar la autodeterminación de la persona con discapacidad.",
+                    "Sustituye al Estado en la protección de derechos."
+                ],
+                correct: 2,
+                foundation: "Art. 7. I. La familia siendo el primer espacio de inclusión está obligada a proporcionar protección y bienestar a la persona con discapacidad promoviendo su autonomía y respetando su autodeterminación."
+            },
+            {
+                id: 12,
+                text: "Según la Ley general para personas con discapacidad, el derecho a la educación garantiza:",
+                options: [
+                    "El ingreso a centros de educación especial únicamente.",
+                    "Becas universitarias obligatorias.",
+                    "El acceso y permanencia en el Sistema Educativo Plurinacional en el marco de la educación inclusiva e integral.",
+                    "La educación gratuita exclusivamente."
+                ],
+                correct: 2,
+                foundation: "Art. 10. (DERECHO A LA EDUCACIÓN). El Estado Plurinacional de Bolivia garantiza el acceso y permanencia de estudiantes con discapacidad en el Sistema Educativo Plurinacional, en el marco de la educación inclusiva e integral."
+            },
+            {
+                id: 13,
+                text: "¿Qué institución debe introducir ajustes razonables para garantizar el voto de las personas con discapacidad?",
+                options: [
+                    "Ministerio de Justicia.",
+                    "Defensoría del Pueblo.",
+                    "Tribunal Supremo Electoral.",
+                    "Ministerio de Gobierno."
+                ],
+                correct: 2,
+                foundation: "Art. 18. II. El Tribunal Supremo Electoral introducirá en los actos eleccionarios los ajustes razonables necesarios para que las personas con discapacidad voten libre y conscientemente."
+            },
+            {
+                id: 14,
+                text: "Las personas con discapacidad intelectual y mental leve o moderada tienen derecho a:",
+                options: [
+                    "Delegar todas sus decisiones a sus familiares.",
+                    "Ser representadas obligatoriamente por un tutor.",
+                    "Ser consultadas respecto a las decisiones relacionadas con su vida, salud, educación y familia.",
+                    "Renunciar a la toma de decisiones."
+                ],
+                correct: 2,
+                foundation: "Art. 20. (DERECHO A TOMAR DECISIONES INDEPENDIENTES). Las personas con discapacidad intelectual y mental, leve y/o moderada, tienen el derecho a ser consultadas respecto a todas las decisiones que se refieran a su vida, salud, educación, familia..."
+            },
+            {
+                id: 15,
+                text: "Según la ley N.º 223, Una causal de pérdida de beneficios para familiares o allegados es:",
+                options: [
+                    "No participar en organizaciones sociales.",
+                    "Cambiar de domicilio.",
+                    "Impedir la participación de la persona con discapacidad en actividades sociales, educativas o laborales.",
+                    "No recibir capacitación estatal."
+                ],
+                correct: 2,
+                foundation: "Art. 21 inc. e. Se impida o limite su participación en actividades sociales, laborales, educativas, culturales, políticas, deportivas o recreacionales de las personas con discapacidad."
+            },
+            {
+                id: 16,
+                text: "¿Cuál de los siguientes es un deber de las personas con discapacidad?",
+                options: [
+                    "Financiar programas de inclusión social.",
+                    "Elaborar políticas públicas.",
+                    "Conocer, cumplir y hacer cumplir la Constitución Política del Estado y las normas vigentes.",
+                    "Supervisar a los gobiernos autónomos."
+                ],
+                correct: 2,
+                foundation: "Art. 22 inc. a. Conocer, cumplir y hacer cumplir la Constitución Política del Estado, la presente ley y otras normas vigentes del Estado Plurinacional."
+            },
+            {
+                id: 17,
+                text: "El acceso al crédito promovido por el Estado para las personas con discapacidad tiene como finalidad principal:",
+                options: [
+                    "Financiar únicamente estudios universitarios.",
+                    "Cubrir gastos médicos.",
+                    "Financiar proyectos de autoempleo y emprendimientos económicos.",
+                    "Otorgar subsidios permanentes."
+                ],
+                correct: 2,
+                foundation: "Art. 25. I. Con la finalidad de superar la exclusión financiera... el Estado promoverá el acceso a programas de créditos y/o microcréditos, destinado al financiamiento de proyectos de autoempleo, y emprendimientos económicos en general."
+            },
+            {
+                id: 18,
+                text: "¿Quiénes no podrán percibir la renta solidaria establecida en el artículo 28 de la ley N.º 223?",
+                options: [
+                    "Personas con discapacidad física.",
+                    "Personas con discapacidad auditiva.",
+                    "Personas con discapacidad visual y quienes desempeñen funciones en el sector público.",
+                    "Personas con discapacidad múltiple."
+                ],
+                correct: 2,
+                foundation: "Art. 28. II. En ningún caso, las personas con discapacidad visual podrán percibir la Renta Solidaria, ni aquellas personas con discapacidad mientras desempeñen funciones en el sector público."
+            },
+            {
+                id: 19,
+                text: "En base a la ley N.º 223, Según el ámbito educativo, el Estado debe introducir en los planes de estudio contenidos psicopedagógicos para:",
+                options: [
+                    "Formar médicos especialistas.",
+                    "Crear nuevas carreras universitarias.",
+                    "Habilitar a maestras y maestros para la enseñanza personalizada a estudiantes con discapacidad.",
+                    "Sustituir la educación especial."
+                ],
+                correct: 2,
+                foundation: "Art. 31. III. El Estado Plurinacional, introducirá en todos los planes de estudio, psicopedagógicos que habiliten a todos los maestros y maestras, en formación para la enseñanza personalizada a todos los estudiantes con discapacidad."
+            },
+            {
+                id: 20,
+                text: "Las universidades públicas y privadas deben extender gratuitamente a las personas con discapacidad:",
+                options: [
+                    "Certificados de estudio.",
+                    "Libretas académicas.",
+                    "Diplomas académicos y títulos en provisión nacional.",
+                    "Becas de posgrado."
+                ],
+                correct: 2,
+                foundation: "Art. 31. VIII. Todas las Universidades Públicas y Privadas deberán extender de manera gratuita los diplomas académicos, y títulos en provisión nacional a las personas con discapacidad."
+            },
+            {
+                id: 21,
+                text: "En el ámbito de la salud, a las personas con discapacidad el Estado debe otorgar gratuitamente:",
+                options: [
+                    "Todo tipo de medicamentos.",
+                    "Medicamentos de venta libre.",
+                    "Medicamentos e insumos de necesidad permanente relacionados con la discapacidad cuando no existan otros mecanismos de provisión.",
+                    "Medicamentos únicamente a menores de edad."
+                ],
+                correct: 2,
+                foundation: "Art. 32. II. El Estado Plurinacional de Bolivia, otorgará medicamentos e insumos de necesidad permanente relacionados con la discapacidad de manera gratuita para personas con discapacidad, cuando no cuenten con otros mecanismos de provisión..."
+            },
+            {
+                id: 22,
+                text: "La inamovilidad laboral garantizada por la Ley N.º 223 beneficia a:",
+                options: [
+                    "Solo personas con discapacidad.",
+                    "Solo padres de hijos con discapacidad.",
+                    "Personas con discapacidad, cónyuges, padres, madres y/o tutores de hijos con discapacidad.",
+                    "Todos los trabajadores del sector público."
+                ],
+                correct: 2,
+                foundation: "Art. 34. II. El Estado Plurinacional de Bolivia garantizará la inamovilidad laboral a las personas con discapacidad, cónyuges, padres, madres y/o tutores de hijos con discapacidad..."
+            },
+            {
+                id: 23,
+                text: "Según la ley N.º 223, en materia de comunicación, las instituciones públicas, servicios privados y unidades educativas están obligadas a:",
+                options: [
+                    "Utilizar exclusivamente lengua de señas.",
+                    "Contratar intérpretes para todos los actos cotidianos.",
+                    "Incorporar comunicación alternativa e intérpretes de Lengua de Señas Boliviana en actos de relevancia.",
+                    "Traducir todos los documentos al sistema braille."
+                ],
+                correct: 2,
+                foundation: "Art. 36. I. Las instituciones públicas, servicios privados y Unidades Educativas están obligadas a incorporar la comunicación alternativa y un intérprete en Lengua de Señas Boliviana (LSB)... en actos de relevancia..."
+            },
+            {
+                id: 24,
+                text: "¿Bajo qué ministerio se encuentra el CONALPEDIS?",
+                options: [
+                    "Ministerio de Educación.",
+                    "Ministerio de Salud y Deportes.",
+                    "Ministerio de Trabajo, Empleo y Previsión Social.",
+                    "Ministerio de Justicia."
+                ],
+                correct: 3,
+                foundation: "Art. 45. I. El Comité Nacional para Personas con Discapacidad - CONALPEDIS... bajo tuición del Ministerio de Justicia, está encargado de la planificación estratégica en materia de discapacidad."
+            },
+            {
+                id: 25,
+                text: "Una atribución del CONALPEDIS es:",
+                options: [
+                    "Aprobar leyes nacionales.",
+                    "Designar ministros de Estado.",
+                    "Administrar el sistema judicial.",
+                    "Impulsar el ejercicio pleno de los derechos de las personas con discapacidad y hacerlos exigibles ante la autoridad competente."
+                ],
+                correct: 3,
+                foundation: "Art. 46 inc. b. Impulsar el ejercicio pleno de los derechos de las personas con discapacidad y hacerlos exigibles ante la autoridad competente."
+            }
+        ];
+
+        // --- ESTADO DE LA APLICACIÓN ---
+        const state = {
+            currentIndex: 0,
+            answers: new Array(questionsData.length).fill(null),
+            marked: new Set(),
+            mode: 'simulacro', // 'simulacro' o 'practica'
+            practiceChecked: new Array(questionsData.length).fill(false),
+            timer: null,
+            timeLeft: 30 * 60, // 45 minutos en segundos
+            isFinished: false
+        };
+
+        const alphabet = ['A', 'B', 'C', 'D'];
+
+        // --- INICIALIZACIÓN ---
+        function init() {
+            document.getElementById('total-q-num').textContent = questionsData.length;
+            renderGrid();
+            renderQuestion();
+            startTimer();
+        }
+
+        // --- RENDERIZADO ---
+        function renderQuestion() {
+            const q = questionsData[state.currentIndex];
+            document.getElementById('current-q-num').textContent = state.currentIndex + 1;
+            document.getElementById('question-text').textContent = `${state.currentIndex + 1}. ${q.text}`;
+
+            // Checkbox marcado
+            document.getElementById('mark-checkbox').checked = state.marked.has(state.currentIndex);
+
+            // Opciones
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            q.options.forEach((optText, index) => {
+                const isSelected = state.answers[state.currentIndex] === index;
+                const isPracticeChecked = state.mode === 'practica' && state.practiceChecked[state.currentIndex];
+
+                let extraClass = '';
+                if (isPracticeChecked) {
+                    if (index === q.correct) extraClass = 'correct-reveal';
+                    else if (isSelected) extraClass = 'error-reveal';
+                } else if (isSelected) {
+                    extraClass = 'selected';
+                }
+
+                // Deshabilitar en práctica si ya se comprobó
+                const disabledStyle = isPracticeChecked ? 'pointer-events: none;' : '';
+
+                const optionHTML = `
+                    <label class="option-label ${extraClass}" style="${disabledStyle}">
+                        <input type="radio" name="option" value="${index}" ${isSelected ? 'checked' : ''} onchange="selectOption(${index})">
+                        <div class="option-indicator">${alphabet[index]}</div>
+                        <div class="option-text">${optText}</div>
+                    </label>
+                `;
+                optionsContainer.insertAdjacentHTML('beforeend', optionHTML);
+            });
+
+            // Botones de navegación
+            document.getElementById('btn-prev').disabled = state.currentIndex === 0;
+            const btnNext = document.getElementById('btn-next');
+            if (state.currentIndex === questionsData.length - 1) {
+                btnNext.innerHTML = 'Finalizar <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l5 5l10 -10"/></svg>';
+                btnNext.onclick = confirmFinish;
+            } else {
+                btnNext.innerHTML = 'Siguiente <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>';
+                btnNext.onclick = () => navigate(1);
+            }
+
+            // Modo Práctica: Botón Comprobar y Feedback
+            const btnCheck = document.getElementById('btn-check');
+            const feedbackPanel = document.getElementById('feedback-panel');
+
+            if (state.mode === 'practica') {
+                btnCheck.classList.remove('hidden');
+                if (state.practiceChecked[state.currentIndex]) {
+                    btnCheck.disabled = true;
+                    showFeedback(q);
+                } else {
+                    btnCheck.disabled = state.answers[state.currentIndex] === null;
+                    feedbackPanel.classList.remove('show');
+                }
+            } else {
+                btnCheck.classList.add('hidden');
+                feedbackPanel.classList.remove('show');
+            }
+
+            updateProgress();
+            updateGridHighlights();
+        }
+
+        function renderGrid() {
+            const grid = document.getElementById('grid-numbers');
+            grid.innerHTML = '';
+            for (let i = 0; i < questionsData.length; i++) {
+                const btn = document.createElement('button');
+                btn.className = `grid-btn id-grid-${i}`;
+                btn.textContent = i + 1;
+                btn.onclick = () => goToQuestion(i);
+                grid.appendChild(btn);
+            }
+        }
+
+        function updateGridHighlights() {
+            let answeredCount = 0;
+            for (let i = 0; i < questionsData.length; i++) {
+                const btn = document.querySelector(`.id-grid-${i}`);
+                if (!btn) continue;
+
+                btn.className = `grid-btn id-grid-${i}`; // reset
+
+                if (state.answers[i] !== null) {
+                    btn.classList.add('answered');
+                    answeredCount++;
+                }
+                if (state.marked.has(i)) {
+                    btn.classList.add('marked');
+                }
+                if (i === state.currentIndex) {
+                    btn.classList.add('current');
+                }
+            }
+
+            document.getElementById('stat-answered').textContent = answeredCount;
+            document.getElementById('stat-marked').textContent = state.marked.size;
+        }
+
+        function updateProgress() {
+            const answeredCount = state.answers.filter(a => a !== null).length;
+            const percentage = (answeredCount / questionsData.length) * 100;
+            document.getElementById('progress-bar').style.width = `${percentage}%`;
+        }
+
+        // --- INTERACCIONES ---
+        function selectOption(index) {
+            state.answers[state.currentIndex] = index;
+            renderQuestion();
+        }
+
+        function toggleMark() {
+            if (state.marked.has(state.currentIndex)) {
+                state.marked.delete(state.currentIndex);
+            } else {
+                state.marked.add(state.currentIndex);
+            }
+            updateGridHighlights();
+        }
+
+        function navigate(dir) {
+            const newIndex = state.currentIndex + dir;
+            if (newIndex >= 0 && newIndex < questionsData.length) {
+                // Animación suave
+                const card = document.getElementById('question-card');
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(10px)';
+
+                setTimeout(() => {
+                    state.currentIndex = newIndex;
+                    renderQuestion();
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, 200);
+            }
+        }
+
+        function goToQuestion(index) {
+            if (index !== state.currentIndex) {
+                state.currentIndex = index;
+                renderQuestion();
+            }
+        }
+
+        // --- MODOS DE JUEGO ---
+        function setMode(mode) {
+            if (state.isFinished) return;
+            state.mode = mode;
+
+            document.getElementById('btn-mode-simulacro').classList.toggle('active', mode === 'simulacro');
+            document.getElementById('btn-mode-practica').classList.toggle('active', mode === 'practica');
+
+            renderQuestion();
+        }
+
+        function checkAnswerPractice() {
+            if (state.answers[state.currentIndex] === null) return;
+            state.practiceChecked[state.currentIndex] = true;
+            renderQuestion(); // Re-renderizará con los colores correctos y mostrará feedback
+        }
+
+        function showFeedback(q) {
+            const panel = document.getElementById('feedback-panel');
+            const title = document.getElementById('feedback-title');
+            const text = document.getElementById('feedback-text');
+
+            const isCorrect = state.answers[state.currentIndex] === q.correct;
+
+            if (isCorrect) {
+                panel.style.backgroundColor = 'var(--success-light)';
+                panel.style.border = '1px solid var(--success)';
+                title.style.color = '#065f46';
+                title.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> ¡Respuesta Correcta!';
+            } else {
+                panel.style.backgroundColor = 'var(--error-light)';
+                panel.style.border = '1px solid var(--error)';
+                title.style.color = '#991b1b';
+                title.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> Respuesta Incorrecta';
+            }
+
+            text.innerHTML = `<strong>Fundamento:</strong> ${q.foundation}`;
+            panel.classList.add('show');
+        }
+
+        // --- TEMPORIZADOR ---
+        function startTimer() {
+            updateTimerDisplay();
+            state.timer = setInterval(() => {
+                if (state.timeLeft > 0) {
+                    state.timeLeft--;
+                    updateTimerDisplay();
+                } else {
+                    clearInterval(state.timer);
+                    alert("¡Tiempo agotado! El examen se enviará automáticamente.");
+                    finishExam();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(state.timeLeft / 60);
+            const seconds = state.timeLeft % 60;
+            const display = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            document.getElementById('time-text').textContent = display;
+
+            if (state.timeLeft < 300) { // 5 minutos
+                document.getElementById('timer-display').style.color = 'var(--error)';
+                document.getElementById('timer-display').style.borderColor = 'var(--error)';
+            }
+        }
+
+        // --- FINALIZACIÓN Y RESULTADOS ---
+        function confirmFinish() {
+            const answeredCount = state.answers.filter(a => a !== null).length;
+            if (answeredCount < questionsData.length) {
+                if (!confirm(`Aún tienes ${questionsData.length - answeredCount} preguntas sin responder. ¿Seguro que deseas terminar?`)) return;
+            } else {
+                if (!confirm("¿Deseas finalizar y calificar el simulacro?")) return;
+            }
+            finishExam();
+        }
+
+        function finishExam() {
+            state.isFinished = true;
+            clearInterval(state.timer);
+
+            document.getElementById('quiz-view').style.display = 'none';
+            document.getElementById('quiz-nav').style.display = 'none';
+            const resultsView = document.getElementById('results-view');
+            resultsView.style.display = 'flex';
+
+            calculateResults();
+        }
+
+        function calculateResults() {
+            let correct = 0;
+            let reportHTML = '';
+
+            questionsData.forEach((q, i) => {
+                const userAns = state.answers[i];
+                const isCorrect = userAns === q.correct;
+                if (isCorrect) correct++;
+
+                const userText = userAns !== null ? q.options[userAns] : '<em>Sin responder</em>';
+                const icon = isCorrect
+                    ? `<svg class="report-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`
+                    : `<svg class="report-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--error)" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`;
+
+                reportHTML += `
+                    <div class="report-item">
+                        <div class="report-q">${i + 1}. ${q.text}</div>
+                        <div class="report-ans">
+                            ${icon}
+                            <div>
+                                <div class="ans-user">Tu respuesta: ${userText}</div>
+                                ${!isCorrect ? `<div class="ans-correct">Respuesta correcta: ${q.options[q.correct]}</div>` : ''}
+                            </div>
+                        </div>
+                        <div class="report-foundation">
+                            <strong>Fundamento Jurídico:</strong> ${q.foundation}
+                        </div>
+                    </div>
+                `;
+            });
+
+            const percentage = Math.round((correct / questionsData.length) * 100);
+
+            // Actualizar UI de Resultados
+            document.getElementById('res-correct').textContent = correct;
+            document.getElementById('res-incorrect').textContent = questionsData.length - correct;
+            document.getElementById('detailed-report').innerHTML = reportHTML;
+
+            // Animar círculo SVG (Circunferencia = 2 * pi * r = 2 * 3.14159 * 40 = 251.2)
+            const circle = document.getElementById('score-circle');
+            const circumference = 251.2;
+            const offset = circumference - (percentage / 100) * circumference;
+
+            // Delay para la animación CSS
+            setTimeout(() => {
+                circle.style.strokeDashoffset = offset;
+
+                // Animación de contador de números
+                let currentNum = 0;
+                const interval = setInterval(() => {
+                    if (currentNum >= percentage) {
+                        clearInterval(interval);
+                        document.getElementById('score-percentage').textContent = `${percentage}%`;
+                    } else {
+                        currentNum++;
+                        document.getElementById('score-percentage').textContent = `${currentNum}%`;
+                    }
+                }, 15);
+
+                // Colores basados en resultado
+                if (percentage >= 70) {
+                    circle.style.stroke = 'var(--success)';
+                    document.getElementById('score-percentage').style.color = 'var(--success)';
+                } else {
+                    circle.style.stroke = 'var(--error)';
+                    document.getElementById('score-percentage').style.color = 'var(--error)';
+                    const badge = document.getElementById('status-badge');
+                    badge.textContent = 'REPROBADO';
+                    badge.className = 'status-badge status-reprobado';
+                }
+            }, 100);
+        }
+
+        // Iniciar app
+        window.onload = init;
+
+    </script>
+<script src="protect.js"></script>
+</body>
+
+</html>
